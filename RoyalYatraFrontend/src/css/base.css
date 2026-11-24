@@ -1,26 +1,29 @@
 :root {
-  --forest: #294343;
-  --forest-deep: #172f32;
-  --forest-soft: #365450;
-  --orange: #a54d2f;
-  --orange-dark: #843821;
-  --paper: #f4eee4;
-  --paper-light: #fcf9f4;
-  --muted: #525c58;
-  --muted-soft: #636d65;
-  --line: #e4dbce;
-  --line-soft: #f0e8dc;
-  --ink: #23332f;
+  --forest: #1d5144;
+  --forest-deep: #15382e;
+  --forest-soft: #356455;
+  --orange: #a7462d;
+  --orange-dark: #8c3723;
+  --paper: #f4f1e8;
+  --paper-light: #fbf9f3;
+  --sage: #e6eee4;
+  --sand: #f1e8d9;
+  --muted: #47574e;
+  --muted-soft: #55665b;
+  --line: #d6dbce;
+  --line-soft: #e8ebe2;
+  --ink: #223b30;
   --white: #fff;
   --serif: 'Playfair Display', Georgia, serif;
   --sans: 'DM Sans', system-ui, sans-serif;
-  --radius: 19px;
-  --radius-sm: 10px;
-  --shadow-soft: 0 18px 48px -24px rgb(23 47 50 / .29);
-  --shadow-card: 0 8px 24px -17px rgb(23 47 50 / .25);
+  --radius: 15px;
+  --radius-sm: 8px;
+  --shadow-soft: 0 18px 48px -24px rgb(21 56 46 / .28);
+  --shadow-card: 0 9px 24px -17px rgb(21 56 46 / .24);
   --transition: .22s ease;
-  --rail: max(clamp(20px, 5vw, 84px), calc((100vw - 1320px) / 2));
-  --header-height: 78px;
+  --rail: max(clamp(16px, 4.8vw, 76px), calc((100vw - 1280px) / 2));
+  --header-height: 76px;
+  --contents-height: 50px;
 }
 
 * { box-sizing: border-box; }
@@ -72,18 +75,18 @@ img { display: block; max-width: 100%; height: auto; }
 .section-heading h2 {
   margin: 0;
   color: var(--forest-deep);
-  font: 500 clamp(31px, 4.4vw, 52px)/1.1 var(--serif);
+  font: 500 clamp(2rem, 4vw, 3.5rem)/1.08 var(--serif);
   letter-spacing: -.035em;
 }
-.section-heading p { margin: 10px 0 0; color: var(--muted); font-size: 15px; }
+.section-heading p { margin: 11px 0 0; color: var(--muted); font-size: 1rem; line-height: 1.6; }
 .section-heading > .text-link { flex-shrink: 0; margin-bottom: 4px; }
 
 .eyebrow {
   display: inline-block;
   color: var(--orange-dark);
-  font-size: 11px;
+  font-size: .8125rem;
   font-weight: 700;
-  letter-spacing: .16em;
+  letter-spacing: .11em;
   text-transform: uppercase;
 }
 .text-link {

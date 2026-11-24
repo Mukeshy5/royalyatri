@@ -1,7 +1,9 @@
 import Breadcrumbs from './Breadcrumbs.jsx'
 import { featuredTourPackages } from '../../seo/featuredTourPackages.js'
 import { findTravelPage, getLandingAction } from '../../seo/travelPages.js'
-import { getPageAssetImages } from '../../assetLibrary.js'
+import { getTravelPhotography } from '../../travelPhotography.js'
+import { PageContents, PageMasthead } from './PageMasthead.jsx'
+import { TravelGallery } from './TravelPhoto.jsx'
 
 export function TourPackageLinks({ heading, packages }) {
   return (
@@ -11,7 +13,7 @@ export function TourPackageLinks({ heading, packages }) {
         {packages.map((tour) => (
           <li key={tour.path}>
             <a href={tour.path}>
-              <span className="tour-package-link-name">{tour.menuLabel} <span aria-hidden="true">&#8599;</span></span>
+              <span className="tour-package-link-name">{tour.menuLabel}</span>
               <span className="tour-package-link-route">{tour.route} · {tour.itinerary.length} days</span>
             </a>
           </li>
@@ -24,50 +26,37 @@ export function TourPackageLinks({ heading, packages }) {
 export default function TourPackageLanding({ page }) {
   const action = getLandingAction(page)
   const related = featuredTourPackages.filter(({ path }) => path !== page.path)
-  const credit = page.heroCredit
-  const pageImages = getPageAssetImages(page.path)
-  const heroImage = pageImages[0]?.src ?? page.heroImage
+  const { hero, gallery } = getTravelPhotography(page.path)
+  const heroPhoto = hero ?? {
+    src: page.heroImage, alt: page.heroAlt, caption: page.heroAlt, credit: page.heroCredit,
+  }
+  const contents = [
+    ['itinerary', 'Day-by-day itinerary'],
+    ...(gallery.length ? [['travel-photos', 'In pictures']] : []),
+    ['tour-faqs', 'Tour FAQs'],
+  ]
 
   return (
     <article className="tour-package-page">
       <Breadcrumbs page={page} />
-      <section className="section tour-package-hero">
-        <div className="tour-package-hero-copy">
-          <h1>{page.title}</h1>
-          <p>{page.intro}</p>
-          <dl className="tour-package-facts">
-            <div><dt>Suggested duration</dt><dd>{page.itinerary.length} days</dd></div>
-            <div><dt>Route</dt><dd>{page.route}</dd></div>
-          </dl>
-          <div className="tour-package-actions">
-            <a className="button button-orange" href={action.href}>{action.label} <span aria-hidden="true">&#8599;</span></a>
-            <a className="text-link" href="#itinerary">View itinerary <span aria-hidden="true">&#8595;</span></a>
-          </div>
+      <PageMasthead label="Tour itinerary" title={page.title} intro={page.intro} photo={heroPhoto} variant="tour">
+        <dl className="tour-package-facts">
+          <div><dt>Suggested duration</dt><dd>{page.itinerary.length} days</dd></div>
+          <div><dt>Route</dt><dd>{page.route}</dd></div>
+        </dl>
+        <div className="travel-masthead-actions">
+          <a className="button button-light" href={action.href}>{action.label}</a>
         </div>
-        <figure className="tour-package-photo">
-          <img src={heroImage} alt={page.heroAlt} fetchPriority="high" />
-          {credit && pageImages.length === 0 && <figcaption><a href={credit.source}>{credit.author}</a> · <a href={credit.licenseUrl}>{credit.license}</a></figcaption>}
-        </figure>
-      </section>
-      {pageImages.length > 1 && (
-        <section className="section page-asset-gallery" aria-label={page.title + ' photo gallery'}>
-          <div className="section-heading"><div><span className="eyebrow">A CLOSER LOOK</span><h2>Explore the route</h2></div></div>
-          <div className="page-asset-gallery-grid">
-            {pageImages.slice(1, 4).map(({ src, path }, index) => (
-              <figure key={path}><img src={src} alt={page.heroAlt + ' — view ' + (index + 2)} loading="lazy" /></figure>
-            ))}
-          </div>
-        </section>
-      )}
-      <div className="section tour-package-details">
-        <section id="itinerary">
+      </PageMasthead>
+      <PageContents links={contents} />
+      <div className="section tour-package-details" id="itinerary">
+        <section>
           <h2>Suggested itinerary</h2>
           <ol className="tour-package-days" role="list">
             {page.itinerary.map(([title, detail], index) => (
               <li key={title}>
                 <span className="tour-package-day">Day {index + 1}</span>
-                <h3>{title}</h3>
-                <p>{detail}</p>
+                <div><h3>{title}</h3><p>{detail}</p></div>
               </li>
             ))}
           </ol>
@@ -85,7 +74,8 @@ export default function TourPackageLanding({ page }) {
           </ul>
         </aside>
       </div>
-      <section className="section tour-package-questions">
+      <TravelGallery photos={gallery} title="What to see along the route" />
+      <section className="section tour-package-questions" id="tour-faqs">
         <h2>Tour FAQs</h2>
         <div className="seo-faq-list">
           {page.faqs.map(({ question, answer }) => (

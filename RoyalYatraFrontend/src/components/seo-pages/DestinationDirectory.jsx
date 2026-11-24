@@ -8,36 +8,40 @@ import {
   featuredDestinationPaths,
 } from '../../seo/destinationDirectory.js'
 import { findTravelPage, getLandingAction } from '../../seo/travelPages.js'
-import { getAssetFromFolder, getPageAssetImages } from '../../assetLibrary.js'
+import { getTravelPhotography } from '../../travelPhotography.js'
+import Search from 'lucide-react/icons/search'
+import { PageContents, PageMasthead } from './PageMasthead.jsx'
+import { TravelGallery } from './TravelPhoto.jsx'
+
+const directoryContents = [
+  ['destination-finder', 'Find a destination'],
+  ['regions', 'Regions'],
+  ['popular-destinations', 'Popular destinations'],
+  ['states', 'States'],
+  ['destination-tours', 'Tour packages'],
+]
 
 function DestinationCard({ page, label }) {
-  const image = getPageAssetImages(page.path)[0]
+  const { hero } = getTravelPhotography(page.path)
   return (
     <a className="destination-directory-card" href={page.path}>
-      {image && <img className="destination-directory-card-image" src={image.src} alt={page.title + ' travel destination'} loading="lazy" />}
-      <span className="eyebrow">{label}</span>
-      <strong>{page.title}</strong>
-      <span>{page.description}</span>
-      <span className="destination-directory-arrow" aria-hidden="true">&#8599;</span>
+      {hero && <img className="destination-directory-card-image" src={hero.src} alt={hero.alt} loading="lazy" />}
+      <span className="destination-directory-card-copy">
+        <span className="eyebrow">{label}</span>
+        <strong>{page.breadcrumbLabel ?? page.title}</strong>
+        <span>{page.description}</span>
+      </span>
     </a>
   )
 }
 
 function RegionCard({ region }) {
   const states = destinationStatePages.filter(({ parentPath }) => parentPath === destinationRegionPath(region))
-  const regionFolder = {
-    'north-india': 'destinations-in-india/himachal-pradesh',
-    'south-india': 'destinations-in-india/kerala',
-    'east-india': 'destinations-in-india/sikkim',
-    'west-india': 'destinations-in-india/goa',
-    'central-india': 'destinations-in-india/madhya-pradesh',
-    'northeast-india': 'destinations-in-india/nagaland',
-  }[region.slug]
-  const image = regionFolder ? getAssetFromFolder(regionFolder) : ''
+  const path = destinationRegionPath(region)
+  const { hero } = getTravelPhotography(path)
   return (
-    <a className="destination-region-card" href={destinationRegionPath(region)}>
-      <img src={image || (region.image.startsWith('/') ? region.image : 'https://images.unsplash.com/' + region.image + '?auto=format&fit=crop&w=800&q=85')}
-        alt={region.alt} loading="lazy" />
+    <a className="destination-region-card" href={path}>
+      {hero && <img src={hero.src} alt={hero.alt} loading="lazy" />}
       <span className="destination-region-card-copy">
         <strong>{region.name}</strong>
         <span>{states.length} state travel guides</span>
@@ -49,6 +53,7 @@ function RegionCard({ region }) {
 export default function DestinationDirectoryPage({ page, tours, error, loading }) {
   const [query, setQuery] = useState('')
   const action = getLandingAction(page)
+  const { hero, gallery } = getTravelPhotography(page.path)
   const searchResults = useMemo(() => {
     const term = query.trim().toLocaleLowerCase()
     if (!term) return []
@@ -64,20 +69,23 @@ export default function DestinationDirectoryPage({ page, tours, error, loading }
     <article className="destination-directory">
       <Breadcrumbs page={page} />
 
-      <section className="directory-hero">
-        <div>
-          <span className="eyebrow">A COUNTRY OF MANY WORLDS</span>
-          <h1>{page.title}</h1>
-          <p>{page.intro}</p>
-          <a className="button button-orange" href={action.href}>{action.label} <span aria-hidden="true">&#8599;</span></a>
+      <PageMasthead label="Destination directory" title={page.title} intro={page.intro} photo={hero} variant="directory">
+        <div className="travel-masthead-actions">
+          <a className="button button-dark" href="#destination-finder">Find a destination</a>
+          <a className="button button-ghost" href={action.href}>{action.label}</a>
         </div>
-        <img src={getAssetFromFolder('destinations-in-india/rajasthan')} alt={page.heroAlt} fetchPriority="high" />
-      </section>
+      </PageMasthead>
+      <PageContents links={directoryContents} />
 
-      <section className="section directory-search-section">
-        <label htmlFor="destination-search">Search India destinations</label>
-        <input id="destination-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)}
-          placeholder="Try a state, city or region" autoComplete="off" />
+      <section className="section directory-search-section" id="destination-finder">
+        <div className="directory-search-form">
+          <label htmlFor="destination-search">Search India destinations</label>
+          <div className="directory-search-field">
+            <Search size={20} aria-hidden="true" />
+            <input id="destination-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)}
+              placeholder="Try Jaipur or Kerala" autoComplete="off" />
+          </div>
+        </div>
         {query.trim() && (
           <div className="directory-search-results" aria-live="polite">
             {searchResults.length
@@ -87,18 +95,18 @@ export default function DestinationDirectoryPage({ page, tours, error, loading }
         )}
       </section>
 
-      <section className="section directory-region-section">
+      <section className="section directory-region-section" id="regions">
         <div className="section-heading">
-          <div><span className="eyebrow">START WITH A REGION</span><h2>Explore by region</h2></div>
+          <div><h2>Explore by region</h2></div>
         </div>
         <div className="destination-region-grid">
           {destinationRegions.map((region) => <RegionCard key={region.slug} region={region} />)}
         </div>
       </section>
 
-      <section className="section directory-featured-section">
+      <section className="section directory-featured-section" id="popular-destinations">
         <div className="section-heading">
-          <div><span className="eyebrow">A FEW PLACES TO BEGIN</span><h2>Popular destinations</h2>
+          <div><h2>Popular destinations</h2>
             <p>A curated starting list from the destination guides; use the search or regional pages to explore further.</p></div>
         </div>
         <div className="destination-directory-grid">
@@ -106,9 +114,12 @@ export default function DestinationDirectoryPage({ page, tours, error, loading }
         </div>
       </section>
 
-      <section className="section directory-state-section">
+      <TravelGallery photos={gallery} title="Choose the landscape for your next trip"
+        copy="Backwaters, coastal towns and hill country suit different kinds of days. Start with one setting and see which nearby places you can comfortably connect." />
+
+      <section className="section directory-state-section" id="states">
         <div className="section-heading">
-          <div><span className="eyebrow">STATE-BY-STATE PLANNING</span><h2>Explore by state</h2>
+          <div><h2>Explore by state</h2>
             <p>Open a state guide for places, seasons, gateways and route ideas.</p></div>
         </div>
         {destinationRegions.map((region) => {
@@ -124,9 +135,9 @@ export default function DestinationDirectoryPage({ page, tours, error, loading }
         })}
       </section>
 
-      <section className="section directory-packages-section">
+      <section className="section directory-packages-section" id="destination-tours">
         <div className="section-heading">
-          <div><span className="eyebrow">PUBLISHED ITINERARIES</span><h2>India tour packages</h2>
+          <div><h2>India tour packages</h2>
             <p>Browse the current tour catalogue and confirm dates and inclusions before booking.</p></div>
         </div>
         {loading && <p className="api-state">Finding current tour listings...</p>}
@@ -138,7 +149,7 @@ export default function DestinationDirectoryPage({ page, tours, error, loading }
                 <span>{tour.region}</span>
                 <strong>{tour.name}</strong>
                 <p>{tour.summary}</p>
-                <span>{tour.duration} <b aria-hidden="true">&#8599;</b></span>
+                <span>{tour.duration}</span>
               </a>
             ))}
           </div>
@@ -150,7 +161,7 @@ export default function DestinationDirectoryPage({ page, tours, error, loading }
 
       <section className="section directory-inspiration-section">
         <div className="section-heading">
-          <div><span className="eyebrow">TRAVEL INSPIRATION</span><h2>Choose a travel style</h2></div>
+          <div><h2>Choose a travel style</h2></div>
         </div>
         <div className="destination-directory-grid">
           {[
@@ -166,7 +177,7 @@ export default function DestinationDirectoryPage({ page, tours, error, loading }
       </section>
 
       <section className="section directory-cta-section">
-        <div><span className="eyebrow">PLAN AT YOUR PACE</span><h2>Need help connecting the route?</h2>
+        <div><h2>Need help connecting the route?</h2>
           <p>Share your dates, starting city and interests. The team can help you compare a realistic route and current service details.</p>
         </div>
         <a className="button button-light" href={action.href}>{action.label}</a>

@@ -37,8 +37,29 @@ export const redirects = {
   '/budget-tour-packages-india': '/packages/category/budget',
 }
 
-const honeymoonCategory = { path: '/packages/category/honeymoon', title: 'Honeymoon packages', description: 'Plan a trip for two, from slow coastal days to evenings in Rajasthan?s palace cities.', links: [packagesPath] }
-const budgetCategory = { path: '/packages/category/budget', title: 'Budget tour packages', description: 'Make your budget go further with nearby stops, simple stays and convenient rail connections.', links: [packagesPath] }
+const honeymoonCategory = {
+  path: '/packages/category/honeymoon',
+  title: 'Honeymoon packages',
+  description: 'Plan a trip for two, from slow coastal days to evenings in Rajasthan’s palace cities.',
+  planning: {
+    title: 'Choose how you want to spend time together',
+    intro: 'A beach stay gives you long afternoons in one place. A route through the palace cities suits couples who want to mix guided outings with evenings of their own.',
+    items: ['Choose one or two bases and decide where you want an extra night.', 'Ask about the exact room type, meals and transfers before settling on a stay.'],
+  },
+  links: [packagesPath],
+}
+
+const budgetCategory = {
+  path: '/packages/category/budget',
+  title: 'Budget tour packages',
+  description: 'Make your budget go further with nearby stops, simple stays and convenient rail connections.',
+  planning: {
+    title: 'Keep the route simple',
+    intro: 'Start by comparing the total cost of a route. A convenient station or a hotel close to the sights can save on transfers as well as travel time.',
+    items: ['Share a budget range and the experiences you want to prioritise.', 'Ask for an itemised quote and check which admissions and meals are included.'],
+  },
+  links: [packagesPath],
+}
 
 export const categories = [
   tourPackagePages.find(({ path }) => path === familyToursPath),
@@ -63,12 +84,60 @@ const packageSeoPages = [
 ]
 
 export const internationalDestinations = [
-  { path: '/international-tours/thailand', title: 'Thailand', description: 'Begin in Bangkok?s markets and temples, then choose between northern Chiang Mai and the southern coast.' },
-  { path: '/international-tours/nepal', title: 'Nepal', description: 'Pair Kathmandu Valley?s heritage sites with time by the lake in Pokhara.' },
-  { path: '/international-tours/bhutan', title: 'Bhutan', description: 'Explore Paro, Thimphu and Punakha, with time for monasteries and Himalayan valleys.' },
-  { path: '/international-tours/dubai', title: 'Dubai', description: 'Spend time in the souks around Dubai Creek, then explore downtown architecture or the desert beyond the city.' },
-  { path: '/international-tours/singapore', title: 'Singapore', description: 'Plan days around hawker centres, heritage neighbourhoods and the waterfront at Marina Bay.' },
-  { path: '/international-tours/europe', title: 'Europe', description: 'Start with one region or a few well-connected cities and build in time to explore each stop.' },
+  {
+    path: '/international-tours/thailand', title: 'Thailand',
+    description: 'Begin in Bangkok’s markets and temples, then choose between northern Chiang Mai and the southern coast.',
+    planning: {
+      title: 'Build a route from Bangkok',
+      intro: 'Set aside a day for the riverside temples and another to explore Bangkok’s markets and neighbourhoods. If you have time for a second base, choose it around the part of Thailand you most want to experience.',
+      items: ['Leave time for transfers between the airport, city and any onward island stay.', 'Tell us whether temples, food, nature or beach time should take priority.'],
+    },
+  },
+  {
+    path: '/international-tours/nepal', title: 'Nepal',
+    description: 'Pair Kathmandu Valley’s heritage sites with time by the lake in Pokhara.',
+    planning: {
+      title: 'Plan time in the Kathmandu Valley',
+      intro: 'Choose a temple square or neighbourhood for each outing in Kathmandu, then consider a separate day for Bhaktapur or Patan. Add Pokhara if you have time for the transfer and a few unhurried days by the lake.',
+      items: ['Allow for traffic when visiting different parts of the valley.', 'Share your walking preferences if you want to add hill viewpoints or a guided trek.'],
+    },
+  },
+  {
+    path: '/international-tours/bhutan', title: 'Bhutan',
+    description: 'Explore Paro, Thimphu and Punakha, with time for monasteries and Himalayan valleys.',
+    planning: {
+      title: 'Choose a pace for the valleys',
+      intro: 'Use Paro for monastery visits and walks, then make time for Thimphu and Punakha. A flexible schedule leaves space for stops along the mountain roads.',
+      items: ['Give the Tiger’s Nest outing a day of its own if you plan to walk up.', 'Share your preferred pace and which valley stays are most important to you.'],
+    },
+  },
+  {
+    path: '/international-tours/dubai', title: 'Dubai',
+    description: 'Spend time in the souks around Dubai Creek, then explore downtown architecture or the desert beyond the city.',
+    planning: {
+      title: 'Spend time on both sides of the creek',
+      intro: 'Pair an abra crossing with a walk through the souks and older neighbourhoods. Give downtown or a desert excursion its own block of time so the day has room for transfers.',
+      items: ['Choose a hotel base near the places you expect to visit most.', 'Mention whether you prefer a short city break or want time for a desert outing.'],
+    },
+  },
+  {
+    path: '/international-tours/singapore', title: 'Singapore',
+    description: 'Plan days around hawker centres, heritage neighbourhoods and the waterfront at Marina Bay.',
+    planning: {
+      title: 'Connect waterfront and neighbourhood days',
+      intro: 'A Marina Bay evening fits well after a slower day around the city. Give a separate morning to a heritage neighbourhood and plan a meal at a nearby hawker centre.',
+      items: ['Group sights by neighbourhood so you can walk between nearby stops.', 'Share whether your group prefers gardens, museums, food stops or family attractions.'],
+    },
+  },
+  {
+    path: '/international-tours/europe', title: 'Europe',
+    description: 'Start with one region or a few well-connected cities and build in time to explore each stop.',
+    planning: {
+      title: 'Connect cities with workable travel days',
+      intro: 'A rail journey can be part of the trip, especially if you want to see the Alps or travel between nearby cities. Check where trains arrive and how long you’ll have at each overnight base.',
+      items: ['Share your starting and finishing cities and how many nights you have.', 'Choose which cities need multiple nights and which make better day trips.'],
+    },
+  },
 ]
 
 export const indiaDestinations = [
@@ -104,18 +173,40 @@ const registeredPages = [
   { path: '/india/states', title: 'India by state', description: 'Start with Rajasthan?s historic cities, hilltop forts and desert landscapes.', links: [rajasthan.path, '/india'] },
   rajasthan,
   ...indiaDestinations.map((page) => ({ ...page, links: ['/india', packagesPath] })),
-  { path: internationalPath, title: 'International tours', description: 'Explore journeys through Asia, the Middle East and Europe. Pick a destination to start shaping your plans.', links: internationalDestinations.map(({ path }) => path) },
+  {
+    path: internationalPath,
+    title: 'International tours',
+    description: 'Explore journeys through Asia, the Middle East and Europe. Pick a destination to start shaping your plans.',
+    galleryTitle: 'Compare destinations by travel style',
+    planning: {
+      title: 'Decide what you want from the trip',
+      intro: 'A city break can revolve around neighbourhoods and food. If you’d like to connect cities, valleys or islands, compare the travel days before deciding how many bases to include.',
+      items: ['Share your departure city, travel window and group size.', 'Tell us which activities or destinations are fixed and where you can be flexible.'],
+    },
+    links: internationalDestinations.map(({ path }) => path),
+  },
   ...internationalDestinations.map((page) => ({ ...page, links: [internationalPath] })),
   {
     path: buddhistToursPath,
     title: 'Buddhist Tours in India',
     description: 'Plan a Buddhist pilgrimage through Bodh Gaya, Sarnath and Kushinagar, with time for monasteries and heritage sites along the way.',
+    galleryTitle: 'Buddhist heritage on the route and beyond',
+    planning: {
+      title: 'Allow time at the pilgrimage sites',
+      intro: 'Give each main stop time for a quiet visit, then plan road or rail days between them. Tell us which monasteries, museums or sacred sites you’d like to spend longer exploring.',
+      items: ['Choose your arrival city and the pilgrimage sites you most want to visit.', 'Leave room for temple customs, quieter visits and rest between transfers.'],
+    },
     links: ['/destinations/varanasi', '/india', packagesPath],
   },
   {
     path: onlinePaymentPath,
     title: 'Online payment',
     description: 'For a confirmed booking, contact Royal Yatri with your booking reference to request payment instructions.',
+    planning: {
+      title: 'Have your booking details ready',
+      intro: 'Include the booking reference when you contact us so the team can identify your itinerary and confirm which payment instructions apply to it.',
+      items: ['Keep the latest written itinerary and booking reference with your enquiry.', 'Ask the team to confirm the amount due and where to send your payment reference.'],
+    },
     action: { href: '/contact', label: 'Ask about payment' },
     links: [],
   },

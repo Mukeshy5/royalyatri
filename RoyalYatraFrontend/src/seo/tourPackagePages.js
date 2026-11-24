@@ -16,6 +16,7 @@ export const tourPackagePages = [
     requestLabel: 'Start a travel enquiry',
     planning: {
       title: 'What to share before booking',
+      intro: 'If your flights or trains are already booked, use those times to anchor the first and last days. We can then plan around the time you actually have at each stop.',
       items: ['List your arrival and departure cities and any dates that are fixed.', 'Tell us which services you need together and what you have already arranged.'],
     },
     links: [packagesPath, '/hotel-booking-india', '/taxi-booking-india'],
@@ -27,6 +28,7 @@ export const tourPackagePages = [
     requestLabel: 'Request hotel options',
     planning: {
       title: 'Plan your stays',
+      intro: 'A hotel near the station can make an early departure easier. For a longer stay, look for a neighbourhood close to the sights, restaurants or beach you expect to use most.',
       items: ['Share the check-in and check-out dates for each stop, plus the number of rooms and guests.', 'Mention room preferences such as breakfast, step-free access or connecting rooms.'],
     },
     links: ['/travel-booking-india', luxuryToursPath, familyToursPath],
@@ -38,6 +40,7 @@ export const tourPackagePages = [
     requestLabel: 'Plan an India holiday',
     planning: {
       title: 'Choose your holiday style',
+      intro: 'Think about how you want your mornings and evenings to feel. A coastal stay leaves time to unwind, while a hill base can put short walks and viewpoints within easy reach.',
       items: ['For a short break, start with one base and use day trips for nearby sights.', 'For a longer holiday, choose a few stops and leave time for rest between travel days.'],
     },
     links: [packagesPath, '/india', '/customized-tour-packages'],
@@ -60,6 +63,7 @@ export const tourPackagePages = [
     requestLabel: 'Request a private tour',
     planning: {
       title: 'Plan private sightseeing',
+      intro: 'Keep sights in the same neighbourhood together. A guide can help you decide how much time to allow at each stop and where to break for lunch or a rest.',
       items: ['Send the city, dates and monuments you would like to include.', 'List any pickup times or walks you want to keep flexible, and tell us where a guide would help.'],
     },
     links: [privateToursPath, packagesPath, '/customized-tour-packages'],
@@ -83,6 +87,7 @@ export const tourPackagePages = [
     requestLabel: 'Plan a destination itinerary',
     planning: {
       title: 'Build a shortlist',
+      intro: 'Choose one setting to anchor the trip before deciding what to add. For example, you can build a short route around two heritage cities or spend the same time exploring one stretch of coast.',
       items: ['Pair Jaipur and Agra if you want to explore historic cities on one route.', 'Choose Goa for coastal time or Varanasi for old-city walks and visits to the ghats.'],
     },
     links: ['/destinations/jaipur', '/destinations/agra', '/destinations/goa', '/destinations/varanasi'],
@@ -94,6 +99,7 @@ export const tourPackagePages = [
     requestLabel: 'Request a private tour',
     planning: {
       title: 'Build a private itinerary',
+      intro: 'Treat each move between cities as part of the itinerary. A late arrival or early checkout can leave less time on the ground than the number of nights suggests.',
       items: ['Share your arrival and departure cities, group size and the places you want to connect.', 'Choose where you prefer rail, private road transfers, or extra nights between stops.'],
     },
     links: [packagesPath, '/customized-tour-packages', '/taxi-booking-india'],
@@ -105,6 +111,7 @@ export const tourPackagePages = [
     requestLabel: 'Ask for planning help',
     planning: {
       title: 'Before you finalise the route',
+      intro: 'Mark any fixed visits or onward connections before choosing hotels. That makes it easier to spot tight travel days and decide where an extra night would help.',
       items: ['Plot arrival and departure points first, then check how long transfers between stops will take.', 'Check opening times for the sights on your list before fixing the order of your days.'],
     },
     links: ['/places-to-visit-in-india', '/things-to-do-in-india', '/india'],
@@ -116,6 +123,7 @@ export const tourPackagePages = [
     requestLabel: 'Customize a tour',
     planning: {
       title: 'Shape your itinerary',
+      intro: 'Tell us about one or two experiences you’d be sorry to miss. Those priorities give us a starting point for deciding where to spend longer and which stops to combine.',
       items: ['Share the places and experiences you want to keep, plus the details you can be flexible about.', 'Decide which stays, transfers and guided visits to include in the enquiry.'],
     },
     links: [packagesPath, privateToursPath, '/travel-booking-india'],
@@ -127,6 +135,7 @@ export const tourPackagePages = [
     requestLabel: 'Request a sightseeing tour',
     planning: {
       title: 'Plan a day of sightseeing',
+      intro: 'If you have a full day, pick a main stop for the morning and one area to explore after lunch. For a shorter visit, a walk in a single neighbourhood can make better use of your time.',
       items: ['Share the city, date, pickup point and your must-see stops.', 'Mention whether you prefer a walking route, a local guide or transport between sights.'],
     },
     links: ['/destinations/jaipur', '/golden-triangle-tour', '/taxi-booking-india'],
@@ -138,6 +147,7 @@ export const tourPackagePages = [
     requestLabel: 'Request adventure options',
     planning: {
       title: 'Choose your activities',
+      intro: 'Plan some breathing room around outdoor days. For activities that depend on visibility, river levels or snow, it helps to have a nearby alternative ready.',
       items: ['Share the region you want to explore, your dates and the activities that interest you.', 'Mention the experience level of your group and the preferred length and pace of each outing.'],
     },
     links: ['/things-to-do-in-india', '/customized-tour-packages', '/india-travel-guide'],
@@ -149,6 +159,7 @@ export const tourPackagePages = [
     requestLabel: 'Request a luxury itinerary',
     planning: {
       title: 'Choose the details that matter',
+      intro: 'Decide which stays are part of the experience in their own right. An extra night at a heritage property or resort gives you time to use the facilities and explore nearby.',
       items: ['Tell us which heritage hotels, settings or room features would make the trip special.', 'Plan where you want private transfers, local guides and time to explore at your own pace.'],
     },
     links: ['/hotel-booking-india', privateToursPath, packagesPath],
@@ -160,6 +171,7 @@ export const tourPackagePages = [
     requestLabel: 'Plan a family tour',
     planning: {
       title: 'Make the route work for everyone',
+      intro: 'Plan something the whole group can enjoy each day, then leave time for meals and rest. Short outings from the same hotel make the schedule easier to adapt.',
       items: ['Share the ages of children, room preferences and any accessibility requirements.', 'Choose one or two priorities for each stop so you can keep the rest of the day flexible.'],
     },
     links: ['/india-holiday-packages', '/hotel-booking-india', packagesPath],
@@ -182,6 +194,7 @@ export const tourPackagePages = [
     requestLabel: 'Request a taxi or transfer',
     planning: {
       title: 'What to include in a transfer enquiry',
+      intro: 'A pickup at a busy terminal takes different planning from a hotel transfer. Note where the driver should meet you and flag any extra stops before the vehicle is booked.',
       items: ['Share your pickup and drop-off locations, date and approximate pickup time.', 'Tell us the number of passengers, luggage and any planned stops.'],
     },
     links: ['/travel-booking-india', '/sightseeing-tours-india', privateToursPath],
@@ -193,6 +206,7 @@ export const tourPackagePages = [
     requestLabel: 'Plan your experiences',
     planning: {
       title: 'Put experiences on the itinerary',
+      intro: 'Give each outing a time of day that suits it. A market walk, a riverside visit and a museum all work differently if you’re trying to fit them around transfers or meals.',
       items: ['Choose a few things you care about in each city, such as a market, museum or neighbourhood walk.', 'Leave space for outdoor time or a guided visit and avoid stacking too many activities into one day.'],
     },
     links: ['/sightseeing-tours-india', '/india-cultural-tours', '/adventure-tours-india'],

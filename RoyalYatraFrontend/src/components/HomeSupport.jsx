@@ -29,9 +29,10 @@ const supportIcons = {
   ),
 }
 
-export default function HomeSupport() {
+export default function HomeSupport({ floating = false }) {
   return (
-    <nav className="home-support" aria-label="Social links">
+    <nav className={floating ? 'home-support home-support--floating' : 'home-support'}
+      aria-label={floating ? 'Quick contact and social links' : 'Social links'}>
       {supportLinks.map(({ id, label, href }) => (
         <a
           key={id}

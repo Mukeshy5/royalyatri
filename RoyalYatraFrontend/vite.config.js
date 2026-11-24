@@ -74,6 +74,15 @@ function travelSeo(verification) {
         if (!seoBlock.test(template) || !template.includes(rootElement)) {
           throw new Error('The SEO template is missing its metadata block or React root.')
         }
+        const assetUrls = Object.fromEntries(Object.values(bundle).flatMap((entry) => {
+          if (entry.type !== 'asset') return []
+          return entry.originalFileNames
+            .map((name) => name.replaceAll('\\', '/').match(/(?:^|\/)src\/(assets\/.+)$/)?.[1])
+            .filter(Boolean)
+            .map((name) => [name, '/' + entry.fileName])
+        }))
+        const { setPrerenderAssets } = await import('./src/assetLibrary.js')
+        setPrerenderAssets(assetUrls)
         const { renderSitePage } = await import('./src/seo/prerender.jsx')
         const documentFor = (pathname) => template
           .replace(seoBlock, () => renderPageHead(pathname))
@@ -115,6 +124,7 @@ export default defineConfig(({ mode }) => {
     server: { proxy: apiProxy },
     preview: { proxy: apiProxy },
     build: {
+      assetsInlineLimit: (filePath) => /[\\/]src[\\/]assets[\\/]/.test(filePath) ? false : undefined,
       rolldownOptions: {
         output: {
           codeSplitting: {

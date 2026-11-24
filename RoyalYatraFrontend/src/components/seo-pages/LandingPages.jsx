@@ -1,7 +1,9 @@
 import Breadcrumbs from './Breadcrumbs.jsx'
 import { getPackageCatalogLink } from '../../seo/seoLandingPages.js'
 import { findTravelPage, getLandingAction } from '../../seo/travelPages.js'
-import { getPageAssetImages } from '../../assetLibrary.js'
+import { getTravelPhotography } from '../../travelPhotography.js'
+import { PageContents, PageMasthead } from './PageMasthead.jsx'
+import { TravelGallery } from './TravelPhoto.jsx'
 
 function imageUrl(image) {
   if (image.startsWith('/') || image.startsWith('http') || image.startsWith('data:')) return image
@@ -11,61 +13,41 @@ function imageUrl(image) {
 function LandingPage({ page, audienceLabel }) {
   const action = getLandingAction(page)
   const packageLink = getPackageCatalogLink(page)
-  const pageImages = getPageAssetImages(page.path)
-  const heroImage = pageImages[0]?.src ?? imageUrl(page.heroImage)
+  const { hero, gallery } = getTravelPhotography(page.path, { city: page.pageType === 'city' })
+  const heroPhoto = hero ?? {
+    src: imageUrl(page.heroImage), alt: page.heroAlt, caption: page.heroAlt, credit: page.heroCredit,
+  }
   const travelFacts = [
     ['Nearest airport', page.airport],
     ['Nearest railway station', page.railway],
     ['Local culture and food', page.culture],
     ['Recommended duration', page.duration],
   ].filter(([, value]) => value)
+  const contents = [
+    ['places', 'Places to explore'],
+    ...(gallery.length ? [['travel-photos', 'In pictures']] : []),
+    ['experiences', 'Experiences'],
+    ['travel-information', 'Travel information'],
+    ['tour-ideas', 'Tours'],
+    ['questions', 'FAQs'],
+  ]
 
   return (
     <article className="seo-landing-page">
       <Breadcrumbs page={page} />
 
-      <section className="seo-landing-hero">
-        <div className="seo-landing-hero-copy">
-          <span className="eyebrow">{audienceLabel}</span>
-          <h1>{page.title}</h1>
-          <p>{page.intro}</p>
-          <a className="button button-orange" href={action.href}>
-            {action.label} <span aria-hidden="true">&#8599;</span>
-          </a>
+      <PageMasthead label={audienceLabel} title={page.title} intro={page.intro} photo={heroPhoto}>
+        <div className="travel-masthead-actions">
+          <a className="button button-dark" href={action.href}>{action.label}</a>
+          <a className="button button-ghost" href="#places">Explore this guide</a>
         </div>
-        <figure className="seo-hero-media">
-          <img src={heroImage} alt={page.heroAlt} fetchPriority="high" />
-          {page.heroCredit && pageImages.length === 0 && (
-            <figcaption>
-              <a href={page.heroCredit.source}>Photo by {page.heroCredit.author}</a>
-              <span aria-hidden="true"> &middot; </span>
-              <a href={page.heroCredit.licenseUrl}>{page.heroCredit.license}</a>
-            </figcaption>
-          )}
-        </figure>
-      </section>
+      </PageMasthead>
 
-      {pageImages.length > 1 && (
-        <section className="section page-asset-gallery" aria-label={page.title + ' photo gallery'}>
-          <div className="section-heading">
-            <div><span className="eyebrow">A CLOSER LOOK</span><h2>Discover the details</h2></div>
-          </div>
-          <div className="page-asset-gallery-grid">
-            {pageImages.slice(1, 4).map(({ src, path }, index) => (
-              <figure key={path}>
-                <img src={src} alt={page.heroAlt + ' — view ' + (index + 2)} loading="lazy" />
-              </figure>
-            ))}
-          </div>
-        </section>
-      )}
+      <PageContents links={contents} />
 
-      <section className="section seo-content-section">
+      <section className="section seo-content-section" id="places">
         <div className="section-heading">
-          <div>
-            <span className="eyebrow">A THOUGHTFUL FIRST LOOK</span>
-            <h2>Places to explore</h2>
-          </div>
+          <div><h2>Places to explore</h2></div>
         </div>
         <div className="seo-highlight-grid">
           {page.highlights.map(({ title, detail }) => (
@@ -77,16 +59,16 @@ function LandingPage({ page, audienceLabel }) {
         </div>
       </section>
 
-      <section className="section seo-experiences-section">
-        <span className="eyebrow">MAKE THE MOST OF YOUR TIME</span>
-        <h2>Things to do and experiences</h2>
+      <TravelGallery photos={gallery} title={page.galleryTitle ?? 'Ideas for your itinerary'} />
+
+      <section className="section seo-experiences-section" id="experiences">
+        <h2>Things to do</h2>
         <ul className="seo-experiences-list">
           {page.experiences.map((experience) => <li key={experience}>{experience}</li>)}
         </ul>
       </section>
 
-      <section className="section seo-travel-info-section">
-        <span className="eyebrow">PLAN YOUR VISIT</span>
+      <section className="section seo-travel-info-section" id="travel-information">
         <h2>Travel information</h2>
         <div className="seo-travel-info-grid">
           <article><h3>Best time to visit</h3><p>{page.bestTime}</p></article>
@@ -98,18 +80,18 @@ function LandingPage({ page, audienceLabel }) {
         {page.officialReference && <p className="seo-official-reference">Check current visitor information with <a href={page.officialReference[1]}>{page.officialReference[0]}</a>.</p>}
       </section>
 
-      <section className="section seo-package-section">
+      <section className="section seo-package-section" id="tour-ideas">
         <div>
-          <span className="eyebrow">PLAN WITH ROYAL YATRI</span>
           <h2>Tour packages and experiences</h2>
           <p>{page.tourInfo}</p>
-          <a className="button button-dark" href={packageLink.href}>{packageLink.label}</a>
+        </div>
+        <div className="seo-package-actions">
+          <a className="button button-light" href={packageLink.href}>{packageLink.label}</a>
           <a className="seo-secondary-cta" href={action.href}>{action.label}</a>
         </div>
       </section>
 
-      <section className="section seo-faq-section">
-        <span className="eyebrow">HELPFUL DETAILS</span>
+      <section className="section seo-faq-section" id="questions">
         <h2>Frequently asked questions</h2>
         <div className="seo-faq-list">
           {page.faqs.map(({ question, answer }) => (
@@ -123,7 +105,6 @@ function LandingPage({ page, audienceLabel }) {
 
       {page.links.length > 0 && (
         <section className="section travel-links-section seo-related-section">
-          <span className="eyebrow">CONTINUE EXPLORING</span>
           <h2>Related destinations and tours</h2>
           <div className="travel-links">
             {page.links.map((path) => {
@@ -131,7 +112,6 @@ function LandingPage({ page, audienceLabel }) {
               return (
                 <a href={path} key={path}>
                   <strong>{relatedPage?.title ?? path}</strong>
-                  <span aria-hidden="true">&#8599;</span>
                 </a>
               )
             })}

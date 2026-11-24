@@ -7,6 +7,7 @@ require('dotenv').config()
 const express = require('express')
 const rateLimit = require('express-rate-limit')
 const helmet = require('helmet')
+const packages = require('./tourCatalogue.json')
 
 const app = express()
 const port = Number(process.env.PORT) || 5000
@@ -15,53 +16,6 @@ const allowedOrigins = (process.env.CORS_ORIGIN || 'http://localhost:5173')
   .split(',')
   .map((origin) => origin.trim())
   .filter(Boolean)
-
-const packages = [
-  {
-    id: 'golden-triangle',
-    name: 'The Golden Triangle, Unhurried',
-    region: 'Delhi · Agra · Jaipur',
-    duration: '6 days · 5 nights',
-    rating: '4.9',
-    price: 54900,
-    tag: 'GUEST FAVOURITE',
-    summary: 'Three iconic cities, with time for the lovely little detours.',
-    image: 'photo-1564507592333-c60657eea523',
-  },
-  {
-    id: 'kerala-slow-days',
-    name: "Kerala, at the Water's Edge",
-    region: 'Kochi · Munnar · Alleppey',
-    duration: '7 days · 6 nights',
-    rating: '4.9',
-    price: 62800,
-    tag: 'SLOW TRAVEL',
-    summary: 'Tea-scented hills, a houseboat night and nowhere to hurry.',
-    image: 'photo-1602216056096-3b40cc0c9944',
-  },
-  {
-    id: 'rajasthan-royal-trail',
-    name: 'A Royal Rajasthan Trail',
-    region: 'Jaipur · Jodhpur · Udaipur',
-    duration: '8 days · 7 nights',
-    rating: '4.8',
-    price: 78600,
-    tag: 'CULTURE & HERITAGE',
-    summary: 'Colourful bazaars, old forts and evenings worth lingering over.',
-    image: 'photo-1477587458883-47145ed94245',
-  },
-  {
-    id: 'himachal-mountain-air',
-    name: 'A Breath of Mountain Air',
-    region: 'Himachal · Shimla · Manali',
-    duration: '6 days · 5 nights',
-    rating: '4.8',
-    price: 48900,
-    tag: 'MOUNTAIN ESCAPE',
-    summary: 'Pine-scented walks, cosy stays and the long way around.',
-    image: 'photo-1626621341517-bbf3d9990a23',
-  },
-]
 
 app.disable('x-powered-by')
 app.use(helmet())

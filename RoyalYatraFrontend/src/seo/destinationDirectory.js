@@ -526,11 +526,11 @@ export function destinationRegionPath(region) {
 }
 
 function pageBase({
-  path, parentPath, pageType, breadcrumbLabel, title, description, intro, image, alt, highlights, experiences,
+  path, parentPath, pageType, breadcrumbLabel, title, description, intro, image, alt, galleryTitle, highlights, experiences,
   bestTime, reach, airport, railway, stay, transport, culture, duration, links, faqs,
 }) {
   return {
-    path, parentPath, pageType, breadcrumbLabel, title, description, intro, heroImage: image, heroAlt: alt,
+    path, parentPath, pageType, breadcrumbLabel, title, description, intro, heroImage: image, heroAlt: alt, galleryTitle,
     highlights, experiences, bestTime, reach, airport, railway, stay, transport, culture, duration,
     tourInfo: 'Browse the published India tour catalogue for current itineraries. Destination-specific dates, inclusions and quotations are confirmed by the travel team; enquire if this place is not listed.',
     links, faqs,
@@ -555,6 +555,7 @@ for (const state of stateData) {
       intro: place.intro,
       image: place.image || state.image,
       alt: `${place.name} destination and landscape in ${state.name}`,
+      galleryTitle: `More to see in ${state.name}`,
       highlights: place.highlights.map((highlight) => {
         const [title, detail] = highlight.split('::')
         return { title, detail }
@@ -590,6 +591,7 @@ export const destinationRegionPages = destinationRegions.map((region) => {
     intro: region.intro,
     image: region.image,
     alt: region.alt,
+    galleryTitle: `Get to know ${region.name}`,
     highlights: region.highlights,
     experiences: region.experiences,
     bestTime: region.bestTime,
@@ -619,6 +621,7 @@ export const destinationStatePages = stateData.map((state) => {
     intro: state.intro,
     image: state.image,
     alt: state.alt,
+    galleryTitle: `More to see in ${state.name}`,
     highlights: state.places.map(([title, detail]) => ({ title, detail })),
     experiences: state.experiences,
     bestTime: state.bestTime,
@@ -657,6 +660,7 @@ const intentPages = stateData.flatMap((state) => {
       intro: intent.intro(state, cities),
       image: state.image,
       alt: state.alt,
+      galleryTitle: `Ideas for your ${state.name} itinerary`,
       highlights: state.places.map(([highlightTitle, detail]) => ({ title: highlightTitle, detail })),
       experiences: intent.experiences(state, cities),
       bestTime: state.bestTime,
