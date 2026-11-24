@@ -1,6 +1,7 @@
 import Breadcrumbs from './Breadcrumbs.jsx'
 import { featuredTourPackages } from '../../seo/featuredTourPackages.js'
 import { findTravelPage, getLandingAction } from '../../seo/travelPages.js'
+import { getPageAssetImages } from '../../assetLibrary.js'
 
 export function TourPackageLinks({ heading, packages }) {
   return (
@@ -24,6 +25,8 @@ export default function TourPackageLanding({ page }) {
   const action = getLandingAction(page)
   const related = featuredTourPackages.filter(({ path }) => path !== page.path)
   const credit = page.heroCredit
+  const pageImages = getPageAssetImages(page.path)
+  const heroImage = pageImages[0]?.src ?? page.heroImage
 
   return (
     <article className="tour-package-page">
@@ -42,10 +45,20 @@ export default function TourPackageLanding({ page }) {
           </div>
         </div>
         <figure className="tour-package-photo">
-          <img src={page.heroImage} alt={page.heroAlt} fetchPriority="high" />
-          {credit && <figcaption><a href={credit.source}>{credit.author}</a> · <a href={credit.licenseUrl}>{credit.license}</a></figcaption>}
+          <img src={heroImage} alt={page.heroAlt} fetchPriority="high" />
+          {credit && pageImages.length === 0 && <figcaption><a href={credit.source}>{credit.author}</a> · <a href={credit.licenseUrl}>{credit.license}</a></figcaption>}
         </figure>
       </section>
+      {pageImages.length > 1 && (
+        <section className="section page-asset-gallery" aria-label={page.title + ' photo gallery'}>
+          <div className="section-heading"><div><span className="eyebrow">A CLOSER LOOK</span><h2>Explore the route</h2></div></div>
+          <div className="page-asset-gallery-grid">
+            {pageImages.slice(1, 4).map(({ src, path }, index) => (
+              <figure key={path}><img src={src} alt={page.heroAlt + ' — view ' + (index + 2)} loading="lazy" /></figure>
+            ))}
+          </div>
+        </section>
+      )}
       <div className="section tour-package-details">
         <section id="itinerary">
           <h2>Suggested itinerary</h2>

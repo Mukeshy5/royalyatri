@@ -8,10 +8,13 @@ import {
   featuredDestinationPaths,
 } from '../../seo/destinationDirectory.js'
 import { findTravelPage, getLandingAction } from '../../seo/travelPages.js'
+import { getAssetFromFolder, getPageAssetImages } from '../../assetLibrary.js'
 
 function DestinationCard({ page, label }) {
+  const image = getPageAssetImages(page.path)[0]
   return (
     <a className="destination-directory-card" href={page.path}>
+      {image && <img className="destination-directory-card-image" src={image.src} alt={page.title + ' travel destination'} loading="lazy" />}
       <span className="eyebrow">{label}</span>
       <strong>{page.title}</strong>
       <span>{page.description}</span>
@@ -22,9 +25,18 @@ function DestinationCard({ page, label }) {
 
 function RegionCard({ region }) {
   const states = destinationStatePages.filter(({ parentPath }) => parentPath === destinationRegionPath(region))
+  const regionFolder = {
+    'north-india': 'destinations-in-india/himachal-pradesh',
+    'south-india': 'destinations-in-india/kerala',
+    'east-india': 'destinations-in-india/sikkim',
+    'west-india': 'destinations-in-india/goa',
+    'central-india': 'destinations-in-india/madhya-pradesh',
+    'northeast-india': 'destinations-in-india/nagaland',
+  }[region.slug]
+  const image = regionFolder ? getAssetFromFolder(regionFolder) : ''
   return (
     <a className="destination-region-card" href={destinationRegionPath(region)}>
-      <img src={region.image.startsWith('/') ? region.image : 'https://images.unsplash.com/' + region.image + '?auto=format&fit=crop&w=800&q=85'}
+      <img src={image || (region.image.startsWith('/') ? region.image : 'https://images.unsplash.com/' + region.image + '?auto=format&fit=crop&w=800&q=85')}
         alt={region.alt} loading="lazy" />
       <span className="destination-region-card-copy">
         <strong>{region.name}</strong>
@@ -59,7 +71,7 @@ export default function DestinationDirectoryPage({ page, tours, error, loading }
           <p>{page.intro}</p>
           <a className="button button-orange" href={action.href}>{action.label} <span aria-hidden="true">&#8599;</span></a>
         </div>
-        <img src="/amber-fort-hero.webp" alt={page.heroAlt} fetchPriority="high" />
+        <img src={getAssetFromFolder('destinations-in-india/rajasthan')} alt={page.heroAlt} fetchPriority="high" />
       </section>
 
       <section className="section directory-search-section">

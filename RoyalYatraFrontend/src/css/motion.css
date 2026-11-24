@@ -1,0 +1,78 @@
+@keyframes route-page-enter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes header-enter {
+  from { opacity: 0; transform: translateY(-7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes menu-enter {
+  from { opacity: 0; transform: translateY(7px) scale(.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.route-page-enter { animation: route-page-enter .42s cubic-bezier(.2, .7, .2, 1) both; }
+.site-header { animation: header-enter .38s ease-out both; }
+.navigation-menu-panel { transform-origin: top center; animation: menu-enter .2s ease-out both; }
+
+.reveal-on-scroll {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity .58s ease var(--reveal-delay, 0ms), transform .58s cubic-bezier(.2, .7, .2, 1) var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+.reveal-on-scroll.is-revealed { opacity: 1; transform: translateY(0); will-change: auto; }
+
+:where(.destination-directory-card, .directory-package-card, .seo-highlight-card, .seo-travel-info-grid article,
+.planning-detail-grid article, .leadership-card, .tour-package-links a, .travel-links a) {
+  transition: transform .24s ease, box-shadow .24s ease, border-color .24s ease;
+}
+:where(.destination-directory-card, .directory-package-card, .seo-highlight-card, .seo-travel-info-grid article,
+.planning-detail-grid article, .leadership-card, .tour-package-links a, .travel-links a):hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-soft);
+}
+
+.seo-hero-media img, .tour-package-photo img, .directory-hero > img, .page-hero-with-image > img,
+.story-image img, .leadership-card img, .destination-directory-card-image, .page-asset-gallery-grid img {
+  transition: transform .55s cubic-bezier(.2, .7, .2, 1), filter .35s ease;
+}
+:where(.seo-hero-media, .tour-package-photo, .directory-hero, .page-hero-with-image, .story-image,
+.leadership-card, .destination-directory-card, .page-asset-gallery-grid figure):hover img {
+  transform: scale(1.025);
+}
+:where(.seo-hero-media, .tour-package-photo, .directory-hero, .page-hero-with-image, .story-image,
+.leadership-card, .destination-directory-card, .page-asset-gallery-grid figure) { overflow: hidden; }
+
+.site-header .brand, .header-support, .header-booking, .footer-column a, .footer-bottom a,
+.text-link, .seo-secondary-cta, .contact-detail a, .home-support-link {
+  transition: color .2s ease, background-color .2s ease, transform .2s ease, filter .2s ease;
+}
+.header-booking:hover, .home-support-link:hover { transform: translateY(-2px) scale(1.035); }
+.contact-form input, .contact-form select, .contact-form textarea,
+.search-field input, .search-field select, .newsletter-form input {
+  transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
+}
+.contact-form input:focus, .contact-form select:focus, .contact-form textarea:focus,
+.search-field input:focus, .search-field select:focus, .newsletter-form input:focus {
+  border-color: #83a7a0;
+  box-shadow: 0 0 0 4px rgb(41 100 91 / .11);
+}
+.faq-list details, .seo-faq-list details { transition: border-color .22s ease, box-shadow .22s ease, transform .22s ease; }
+.faq-list details:hover, .seo-faq-list details:hover { border-color: #c9b8a4; box-shadow: var(--shadow-card); }
+.faq-list details[open], .seo-faq-list details[open] { border-color: #b9c9c3; }
+.faq-list details > p, .seo-faq-list details > p { animation: menu-enter .24s ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .route-page-enter, .site-header, .navigation-menu-panel, .faq-list details > p, .seo-faq-list details > p { animation: none !important; }
+  .reveal-on-scroll, .reveal-on-scroll.is-revealed { opacity: 1 !important; transform: none !important; transition: none !important; }
+  :where(.destination-directory-card, .directory-package-card, .seo-highlight-card, .seo-travel-info-grid article,
+  .planning-detail-grid article, .leadership-card, .tour-package-links a, .travel-links a):hover,
+  .header-booking:hover, .home-support-link:hover { transform: none !important; }
+  .seo-hero-media img, .tour-package-photo img, .directory-hero > img, .page-hero-with-image > img,
+  .story-image img, .leadership-card img, .destination-directory-card-image, .page-asset-gallery-grid img {
+    transition: none !important;
+  }
+}

@@ -1,15 +1,18 @@
 import Breadcrumbs from './Breadcrumbs.jsx'
 import { getPackageCatalogLink } from '../../seo/seoLandingPages.js'
 import { findTravelPage, getLandingAction } from '../../seo/travelPages.js'
+import { getPageAssetImages } from '../../assetLibrary.js'
 
 function imageUrl(image) {
-  if (image.startsWith('/')) return image
+  if (image.startsWith('/') || image.startsWith('http') || image.startsWith('data:')) return image
   return 'https://images.unsplash.com/' + image + '?auto=format&fit=crop&w=1200&q=85'
 }
 
 function LandingPage({ page, audienceLabel }) {
   const action = getLandingAction(page)
   const packageLink = getPackageCatalogLink(page)
+  const pageImages = getPageAssetImages(page.path)
+  const heroImage = pageImages[0]?.src ?? imageUrl(page.heroImage)
   const travelFacts = [
     ['Nearest airport', page.airport],
     ['Nearest railway station', page.railway],
@@ -31,8 +34,8 @@ function LandingPage({ page, audienceLabel }) {
           </a>
         </div>
         <figure className="seo-hero-media">
-          <img src={imageUrl(page.heroImage)} alt={page.heroAlt} fetchPriority="high" />
-          {page.heroCredit && (
+          <img src={heroImage} alt={page.heroAlt} fetchPriority="high" />
+          {page.heroCredit && pageImages.length === 0 && (
             <figcaption>
               <a href={page.heroCredit.source}>Photo by {page.heroCredit.author}</a>
               <span aria-hidden="true"> &middot; </span>
@@ -41,6 +44,21 @@ function LandingPage({ page, audienceLabel }) {
           )}
         </figure>
       </section>
+
+      {pageImages.length > 1 && (
+        <section className="section page-asset-gallery" aria-label={page.title + ' photo gallery'}>
+          <div className="section-heading">
+            <div><span className="eyebrow">A CLOSER LOOK</span><h2>Discover the details</h2></div>
+          </div>
+          <div className="page-asset-gallery-grid">
+            {pageImages.slice(1, 4).map(({ src, path }, index) => (
+              <figure key={path}>
+                <img src={src} alt={page.heroAlt + ' — view ' + (index + 2)} loading="lazy" />
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="section seo-content-section">
         <div className="section-heading">

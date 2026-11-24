@@ -630,7 +630,7 @@
 .travel-links a {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: flex-start;
   gap: 10px;
   padding: 14px;
   border: 1px solid var(--line);
@@ -638,7 +638,9 @@
   background: #fffdf9;
   color: var(--forest-deep);
 }
-.travel-links strong { font-size: 15px; font-weight: 700; }
+.travel-link-copy { display: grid; gap: 5px; color: var(--forest-deep); }
+.travel-links strong { color: var(--forest-deep); font-size: 15px; font-weight: 700; }
+.travel-link-description { color: var(--muted); font-size: 13px; line-height: 1.55; }
 .travel-links a > span { color: var(--orange-dark); }
 .travel-links a:hover { border-color: #b98c74; }
 .travel-planning-section ul { max-width: 72ch; margin: 0; padding-inline-start: 20px; list-style: disc; color: var(--muted); }

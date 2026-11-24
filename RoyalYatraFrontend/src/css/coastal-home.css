@@ -259,6 +259,16 @@
 .coastal-why-grid h3 { margin: 17px 0 8px; color: var(--forest-deep); font-size: 17px; letter-spacing: -.025em; }
 .coastal-why-grid p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
 
+.coastal-services { background: #f7f9f9; }
+.service-highlight-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.service-highlight-card { display: grid; grid-template-columns: minmax(105px, .75fr) minmax(0, 1fr); align-items: center; gap: 15px; min-width: 0; padding: 11px; border: 1px solid #e5ebed; border-radius: 13px; background: #fff; box-shadow: var(--shadow-card); transition: transform .2s ease, border-color .2s ease; }
+.service-highlight-card:hover { transform: translateY(-3px); border-color: #9aafa9; }
+.service-highlight-card > img { width: 100%; height: 128px; border-radius: 9px; object-fit: cover; }
+.service-highlight-copy { display: grid; gap: 6px; }
+.service-highlight-copy > strong { color: var(--forest-deep); font-size: 16px; letter-spacing: -.02em; }
+.service-highlight-copy > span { color: var(--muted); font-size: 12px; line-height: 1.5; }
+.service-highlight-copy > b { display: flex; align-items: center; gap: 5px; margin-top: 2px; color: var(--orange-dark); font-size: 11px; }
+
 .coastal-offers { background: #fff; }
 .coastal-offer-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 17px; }
 .coastal-offer-card { position: relative; display: block; min-height: 310px; overflow: hidden; border-radius: 14px; background: #164a59; color: #fff; isolation: isolate; }
@@ -274,6 +284,14 @@
 .coastal-international h2 { font-family: var(--sans); font-weight: 650; letter-spacing: -.045em; }
 .coastal-international .button-light { border-radius: 9px; }
 .coastal-international .world-destinations a { border-radius: 8px; }
+
+@media (max-width: 950px) {
+  .service-highlight-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .service-highlight-grid { grid-template-columns: minmax(0, 1fr); }
+  .service-highlight-card > img { height: 110px; }
+}
 
 .coastal-testimonials { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; gap: clamp(32px, 7vw, 95px); background: var(--paper); }
 .coastal-testimonial-intro h2, .coastal-newsletter h2 { margin: 8px 0 15px; color: var(--forest-deep); font: 650 clamp(32px, 4.3vw, 50px)/1.05 var(--sans); letter-spacing: -.05em; }

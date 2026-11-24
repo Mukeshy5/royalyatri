@@ -25,6 +25,7 @@ import Breadcrumbs from './seo-pages/Breadcrumbs.jsx'
 import TourPackageMenu from './layout/TourPackageMenu.jsx'
 import { TourPackageLinks } from './seo-pages/TourPackageLanding.jsx'
 import { featuredTourPackages } from '../seo/featuredTourPackages.js'
+import { getAssetByFileName, getAssetForLabel, getAssetFromFolder, getPageAssetImages } from '../assetLibrary.js'
 import {
   findTravelPage,
   internationalDestinations,
@@ -34,7 +35,7 @@ import {
   priorityTourPackagePages,
 } from '../seo/travelPages.js'
 
-const homeHeroImage = 'photo-1551632811-561732d1e306'
+const homeHeroImage = getAssetFromFolder('destinations-in-india/rajasthan')
 const currentYear = new Date().getFullYear()
 const earliestTravelDate = new Date().toISOString().slice(0, 10)
 
@@ -43,17 +44,17 @@ const navItems = [
   { label: 'Packages', href: packagesPath },
   { label: 'Destinations', href: '/destinations-in-india' },
   { label: 'India Trip', href: '/india' },
-  { label: 'Services', href: '/#travel-experiences' },
+  { label: 'Services', href: '/#travel-services' },
   { label: 'About us', href: '/about' },
   { label: 'Contact', href: '/contact' },
 ]
 
 const destinations = [
-  { name: 'Himachal Pradesh', detail: 'Snowy peaks & green valleys', image: 'photo-1626621341517-bbf3d9990a23', href: '/destinations-in-india/himachal-pradesh' },
-  { name: 'Kerala', detail: 'Backwaters & quiet houseboats', image: 'photo-1602216056096-3b40cc0c9944', href: '/destinations/kerala' },
-  { name: 'Goa', detail: 'Palm-lined shores & slow days', image: 'photo-1512343879784-a960bf40e7f2', href: '/destinations/goa' },
-  { name: 'Rajasthan', detail: 'Palaces, forts & desert skies', image: 'photo-1477587458883-47145ed94245', href: '/destinations-in-india/rajasthan' },
-  { name: 'Ladakh', detail: 'High passes & brilliant blue lakes', image: 'photo-1501785888041-af3ef285b470', href: '/contact?destination=Ladakh' },
+  { name: 'Himachal Pradesh', detail: 'Snowy peaks & green valleys', image: getAssetFromFolder('destinations-in-india/himachal-pradesh'), href: '/destinations-in-india/himachal-pradesh' },
+  { name: 'Kerala', detail: 'Backwaters & quiet houseboats', image: getAssetFromFolder('destinations-in-india/kerala'), href: '/destinations/kerala' },
+  { name: 'Goa', detail: 'Palm-lined shores & slow days', image: getAssetFromFolder('destinations-in-india/goa'), href: '/destinations/goa' },
+  { name: 'Rajasthan', detail: 'Palaces, forts & desert skies', image: getAssetFromFolder('destinations-in-india/rajasthan'), href: '/destinations-in-india/rajasthan' },
+  { name: 'Kashmir', detail: 'Alpine lakes & mountain valleys', image: getAssetFromFolder('tour-packages/kashmir'), href: '/destinations/kashmir' },
 ]
 
 const bookingCategories = [
@@ -64,7 +65,8 @@ const bookingCategories = [
 ]
 
 function imageUrl(id, width = 900) {
-  if (id.startsWith('/')) return id
+  if (!id) return getAssetFromFolder('destinations-in-india/rajasthan')
+  if (id.startsWith('/') || id.startsWith('http') || id.startsWith('data:')) return id
   return 'https://images.unsplash.com/' + id + '?auto=format&fit=crop&w=' + width + '&q=85'
 }
 
@@ -79,7 +81,7 @@ function Header({ pathname }) {
   return (
     <header className="site-header">
       <a className="brand" href="/" aria-label="Royal Yatri home">
-        <img className="brand-logo" src="/logo.webp" width={360} height={120} alt="Royal Yatri" />
+        <img className="brand-logo" src={getAssetByFileName('logo.png') || '/logo.webp'} width={360} height={120} alt="Royal Yatri" />
       </a>
       <button
         type="button"
@@ -133,8 +135,8 @@ function Footer() {
     <footer className="site-footer">
       <div className="footer-main">
         <div className="footer-about">
-          <a className="brand brand-footer" href="/"><img className="brand-logo" src="/logo.webp" width={360} height={120} alt="Royal Yatri" /></a>
-          <p>India, a little closer. We make thoughtful journeys for curious people.</p>
+          <a className="brand brand-footer" href="/"><img className="brand-logo" src={getAssetByFileName('logo.png') || '/logo.webp'} width={360} height={120} alt="Royal Yatri" /></a>
+          <p>India, a little closer. Thoughtful journeys by Royal Yatri, founded by Anshika Yadav and led by CEO Mukesh Yadav.</p>
         </div>
         <div className="footer-column">
           <h3>Explore</h3>
@@ -143,6 +145,10 @@ function Footer() {
           <a href={internationalPath}>International tours</a>
           <a href="/buddhist-tours-in-india">Buddhist tours</a>
           <a href={onlinePaymentPath}>Online payment</a>
+          <a href="/family-tour-packages-india">Family holidays</a>
+          <a href="/hotel-booking-india">Hotels and stays</a>
+          <a href="/taxi-booking-india">Taxi and transfers</a>
+          <a href="/customized-tour-packages">Custom itineraries</a>
           <a href="/india">Explore India</a>
           <a href="/about">Our story</a>
         </div>
@@ -171,11 +177,40 @@ function Footer() {
 }
 
 export function SiteLayout({ pathname, children }) {
+  const mainRef = React.useRef(null)
+
+  React.useEffect(() => {
+    const main = mainRef.current
+    const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    if (!main || prefersReducedMotion || !('IntersectionObserver' in window)) return undefined
+
+    const targets = [...main.querySelectorAll(
+      '.section, .page-hero-with-image, .seo-landing-hero, .tour-package-hero, .directory-hero, .values-strip, .callout',
+    )].filter((element) => !element.closest('.coastal-home'))
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return
+        entry.target.classList.add('is-revealed')
+        observer.unobserve(entry.target)
+      })
+    }, { threshold: 0.08, rootMargin: '0px 0px -35px 0px' })
+
+    targets.forEach((element, index) => {
+      element.style.setProperty('--reveal-delay', Math.min(index * 35, 175) + 'ms')
+      element.classList.add('reveal-on-scroll')
+      observer.observe(element)
+    })
+
+    return () => observer.disconnect()
+  }, [pathname])
+
   return (
     <>
       <a className="skip-link" href="#main-content">Skip to content</a>
       <Header key={pathname} pathname={pathname} />
-      <main id="main-content" tabIndex={-1}>{children}</main>
+      <main id="main-content" ref={mainRef} tabIndex={-1}>
+        <div className="route-page-enter" key={pathname}>{children}</div>
+      </main>
       <Footer />
     </>
   )
@@ -208,10 +243,11 @@ function DestinationCard({ place, index }) {
 
 function PackageCard({ tour }) {
   const enquiryHref = '/contact?tour=' + encodeURIComponent(tour.name)
+  const tourImage = getAssetForLabel(tour.name + ' ' + tour.region) || imageUrl(tour.image, 780)
   return (
     <article className="tour-card">
       <a className="tour-image" href={enquiryHref} aria-label={'Enquire about ' + tour.name}>
-        <img src={imageUrl(tour.image, 780)} alt={tour.name} loading="lazy" />
+        <img src={tourImage} alt={tour.name} loading="lazy" />
         {tour.tag && <span className="tour-tag">{tour.tag}</span>}
         <span className="tour-image-arrow"><Arrow diagonal /></span>
       </a>
@@ -323,43 +359,56 @@ function PhotoCredit({ credit, className }) {
 function FeaturedPackageCards() {
   return (
     <div className="featured-tour-grid">
-      {featuredTourPackages.map((tour) => (
-        <article className="featured-tour-card" key={tour.path}>
-          <a href={tour.path} className="featured-tour-link">
-            <div className="featured-tour-media">
-              <img src={tour.heroImage} alt="" loading="lazy" />
-              <span className="featured-tour-duration">{tour.itinerary.length} days</span>
-            </div>
-            <div className="featured-tour-copy">
-              <div><h3>{tour.menuLabel}</h3><p>{tour.route}</p></div>
-              <span className="featured-tour-arrow"><Arrow diagonal /></span>
-            </div>
-          </a>
-          <PhotoCredit credit={tour.heroCredit} className="featured-tour-credit" />
-        </article>
-      ))}
+      {featuredTourPackages.map((tour) => {
+        const localImage = getPageAssetImages(tour.path)[0]
+        const image = localImage?.src ?? tour.heroImage
+        return (
+          <article className="featured-tour-card" key={tour.path}>
+            <a href={tour.path} className="featured-tour-link">
+              <div className="featured-tour-media">
+                <img src={image} alt={tour.heroAlt} loading="lazy" />
+                <span className="featured-tour-duration">{tour.itinerary.length} days</span>
+              </div>
+              <div className="featured-tour-copy">
+                <div><h3>{tour.menuLabel}</h3><p>{tour.route}</p></div>
+                <span className="featured-tour-arrow"><Arrow diagonal /></span>
+              </div>
+            </a>
+            {!localImage && <PhotoCredit credit={tour.heroCredit} className="featured-tour-credit" />}
+          </article>
+        )
+      })}
     </div>
   )
 }
 
 const travelExperiences = [
-  { title: 'Mountain adventures', copy: 'Follow highland trails, hill towns and open Himalayan skies.', image: 'photo-1464822759023-fed622ff2c3b', href: '/destinations-in-india/himachal-pradesh' },
-  { title: 'Coastal slow living', copy: 'Trade the clock for warm water, local food and easy-going shores.', image: 'photo-1512343879784-a960bf40e7f2', href: '/destinations/goa' },
-  { title: 'A touch of royal', copy: 'Take the long way through Rajasthan’s forts, palaces and old cities.', image: 'photo-1477587458883-47145ed94245', href: '/destinations-in-india/rajasthan' },
+  { title: 'Mountain adventures', copy: 'Follow highland trails, hill towns and open Himalayan skies.', image: getAssetFromFolder('india/adventure-activities-india'), href: '/adventure-tours-india' },
+  { title: 'Coastal slow living', copy: 'Trade the clock for warm water, local food and easy-going shores.', image: getAssetFromFolder('destinations-in-india/goa'), href: '/destinations/goa' },
+  { title: 'A touch of royal', copy: 'Take the long way through Rajasthan’s forts, palaces and old cities.', image: getAssetFromFolder('tour-packages/rajasthan-tour'), href: '/destinations-in-india/rajasthan' },
 ]
 
 const seasonalJourneys = [
-  { title: 'Himalayan hideaways', season: 'For crisp mountain air', image: 'photo-1626621341517-bbf3d9990a23', destination: 'Himachal Pradesh' },
-  { title: 'Kerala, by water', season: 'For slower days', image: 'photo-1602216056096-3b40cc0c9944', destination: 'Kerala' },
-  { title: 'The Goa coastline', season: 'For sea-side escapes', image: 'photo-1512343879784-a960bf40e7f2', destination: 'Goa' },
+  { title: 'Himalayan hideaways', season: 'For crisp mountain air', image: getAssetFromFolder('destinations-in-india/himachal-pradesh'), destination: 'Himachal Pradesh' },
+  { title: 'Kerala, by water', season: 'For slower days', image: getAssetFromFolder('destinations-in-india/kerala'), destination: 'Kerala' },
+  { title: 'The Goa coastline', season: 'For sea-side escapes', image: getAssetFromFolder('destinations-in-india/goa'), destination: 'Goa' },
 ]
 
 const galleryImages = [
-  { image: 'photo-1477587458883-47145ed94245', alt: 'Historic palace architecture in Rajasthan' },
-  { image: 'photo-1602216056096-3b40cc0c9944', alt: 'A boat on Kerala backwaters' },
-  { image: 'photo-1512343879784-a960bf40e7f2', alt: 'Palm-lined beach in Goa' },
-  { image: 'photo-1626621341517-bbf3d9990a23', alt: 'Mountain scenery in Himachal Pradesh' },
-  { image: 'photo-1564507592333-c60657eea523', alt: 'The Taj Mahal in Agra' },
+  { image: getAssetFromFolder('destinations-in-india/rajasthan'), alt: 'Historic palace architecture in Rajasthan' },
+  { image: getAssetFromFolder('destinations-in-india/kerala'), alt: 'Kerala backwaters and tropical landscapes' },
+  { image: getAssetFromFolder('destinations-in-india/goa'), alt: 'Goa coastline and beach landscape' },
+  { image: getAssetFromFolder('destinations-in-india/himachal-pradesh'), alt: 'Mountain scenery in Himachal Pradesh' },
+  { image: getAssetFromFolder('tour-packages/golden-triangle'), alt: 'The Golden Triangle route through North India' },
+]
+
+const serviceHighlights = [
+  { title: 'Family holidays', detail: 'Comfortable routes, flexible days and stays that fit your group.', image: getAssetFromFolder('india/family-tour-package-india'), href: '/family-tour-packages-india' },
+  { title: 'Hotel booking', detail: 'Compare stays by city, dates, room needs and travel style.', image: getAssetFromFolder('india/hotel-booking-india'), href: '/hotel-booking-india' },
+  { title: 'Taxi & transfers', detail: 'Plan airport pickups, local journeys and intercity drives.', image: getAssetFromFolder('india/taxi-booking-india'), href: '/taxi-booking-india' },
+  { title: 'Sightseeing tours', detail: 'Build a city day around the sights and pace you prefer.', image: getAssetFromFolder('india/sightseeing-tour-booking'), href: '/sightseeing-tours-india' },
+  { title: 'Custom itineraries', detail: 'Connect destinations, stays and experiences around your plans.', image: getAssetFromFolder('india/customized-tour-packages'), href: '/customized-tour-packages' },
+  { title: 'Adventure activities', detail: 'Find outdoor experiences that suit your dates and group.', image: getAssetFromFolder('india/adventure-activities-india'), href: '/adventure-tours-india' },
 ]
 
 function NewsletterSignup({ apiUrl }) {
@@ -454,9 +503,8 @@ export function HomePage({ tours, error, loading, apiUrl = '/api' }) {
     <LazyMotion features={domAnimation}>
       <div className="coastal-home">
       <section className="coastal-hero" aria-labelledby="hero-title">
-        <img className="coastal-hero-image" src={imageUrl(homeHeroImage, 1440)}
-          srcSet={[640, 960, 1440, 1920].map((width) => imageUrl(homeHeroImage, width) + ' ' + width + 'w').join(', ')}
-          sizes="100vw" alt="Travellers walking together through a dramatic mountain landscape" fetchPriority="high" />
+        <img className="coastal-hero-image" src={homeHeroImage}
+          alt="Rajasthan's historic forts and colourful city architecture" fetchPriority="high" />
         <div className="coastal-hero-content">
           <div>
             <span className="coastal-hero-badge"><Sparkles size={14} aria-hidden="true" /> TRAVEL <i /> EXPLORE <i /> DISCOVER</span>
@@ -530,7 +578,7 @@ export function HomePage({ tours, error, loading, apiUrl = '/api' }) {
       <m.section className="section home-destinations coastal-regions" {...revealProps}>
         <figure className="home-destination-spotlight">
           <a className="home-destination-photo" href="/destinations/goa/south-goa">
-            <img src="/images/seo/palolem.jpg" alt="Palolem Beach on Goa’s palm-fringed coastline" loading="lazy" />
+            <img src={getAssetFromFolder('destinations-in-india/goa', 2) || getAssetFromFolder('destinations-in-india/goa')} alt="Goa’s palm-fringed coastline" loading="lazy" />
             <span>Palolem Beach, Goa <ArrowUpRight size={15} aria-hidden="true" /></span>
           </a>
         </figure>
@@ -554,6 +602,18 @@ export function HomePage({ tours, error, loading, apiUrl = '/api' }) {
           <article><span><Headphones size={21} aria-hidden="true" /></span><h3>Personal support</h3><p>Talk through your plans with a real person who can help shape your journey.</p></article>
         </div>
       </section>
+
+      <m.section className="section coastal-services" {...revealProps} id="travel-services">
+        <SectionHeading eyebrow="THE DETAILS, TAKEN CARE OF" title="Everything for a smoother trip." copy="Choose the support you need, from family-friendly stays and local transfers to a day of guided sightseeing." />
+        <div className="service-highlight-grid">
+          {serviceHighlights.map((service) => (
+            <a className="service-highlight-card" href={service.href} key={service.title}>
+              <img src={service.image} alt="" loading="lazy" />
+              <span className="service-highlight-copy"><strong>{service.title}</strong><span>{service.detail}</span><b>Explore service <ArrowUpRight size={14} aria-hidden="true" /></b></span>
+            </a>
+          ))}
+        </div>
+      </m.section>
 
       <m.section className="section coastal-offers" {...revealProps} id="seasonal-journeys">
         <SectionHeading eyebrow="A GOOD TIME TO GET AWAY" title="Seasonal journey ideas" copy="A few ways to make the most of your next escape. Ask us about dates and availability." />
@@ -644,7 +704,7 @@ export function DestinationsPage() {
   return (
     <>
       <PageHero eyebrow="A COUNTRY OF MANY WORLDS" title={<>Find your kind<br />of <em>wonder.</em></>}
-        copy="From the Himalaya to the Indian Ocean, find the place that feels like it has been waiting for you." image="photo-1477587458883-47145ed94245" />
+        copy="From the Himalaya to the Indian Ocean, find the place that feels like it has been waiting for you." image={getAssetFromFolder('destinations-in-india/rajasthan')} />
       <section className="section page-section">
         <SectionHeading eyebrow="TAKE THE SCENIC ROUTE" title="India, in all its colours" copy="Pick a place to begin. We'll help you find everything that comes after." />
         <div className="destination-grid destination-grid-large">
@@ -680,7 +740,7 @@ export function ToursPage({ tours, error, loading, search }) {
   return (
     <>
       <Breadcrumbs page={page} />
-      <PageHero eyebrow="JOURNEYS ACROSS INDIA" title={page.title} copy={page.description} image="/amber-fort-hero.webp" />
+      <PageHero eyebrow="JOURNEYS ACROSS INDIA" title={page.title} copy={page.description} image={getPageAssetImages(packagesPath)[0]?.src ?? '/amber-fort-hero.webp'} />
       <section className="section page-section">
         <nav className="category-links" aria-label="Other India tour packages">
           {relatedTrips.map(({ path, title }) => <a key={path} href={path}>{title} <Arrow diagonal /></a>)}
@@ -709,13 +769,30 @@ export function ToursPage({ tours, error, loading, search }) {
 }
 
 export function AboutPage() {
+  const leaders = [
+    {
+      name: 'Anshika Yadav',
+      role: 'Founder',
+      image: getAssetFromFolder('companyfounder'),
+      alt: 'Founder Anshika Yadav',
+      description: 'Founded Royal Yatri to make it easier for travellers to experience India through personal, thoughtfully planned journeys.',
+    },
+    {
+      name: 'Mukesh Yadav',
+      role: 'Chief Executive Officer',
+      image: getAssetFromFolder('companyCeo'),
+      alt: 'CEO Mukesh Yadav',
+      description: 'Leads Royal Yatri and helps the team turn each traveller’s ideas into clear, well-organised trip plans.',
+    },
+  ]
+
   return (
     <>
       <PageHero eyebrow="A LITTLE ABOUT US" title={<>Meet your India<br /><em>travel team.</em></>}
-        copy="We're a small team of curious people who believe the best way to know India is to take your time." image="/amber-fort-hero.webp" />
+        copy="We're a small team of curious people who believe the best way to know India is to take your time." image={getAssetFromFolder('india/india-travel-guide')} />
       <section className="story-section about-story">
         <div className="story-image">
-          <img src={imageUrl('photo-1599661046827-dacff0c0f09a', 1100)} alt="Ornate architecture in Jaipur" loading="lazy" />
+          <img src={getAssetFromFolder('destinations-in-india/rajasthan', 1) || getAssetFromFolder('destinations-in-india/rajasthan')} alt="Rajasthan architecture and heritage" loading="lazy" />
         </div>
         <div className="story-copy">
           <span className="eyebrow">WHY WE DO THIS</span>
@@ -723,6 +800,20 @@ export function AboutPage() {
           <p>Royal Yatri started with a simple idea: travel should open doors, not just tick boxes. Today, we bring together local hosts, thoughtful planners and travellers ready to look a little closer.</p>
           <p>We make the plans. You make the memories. And if the best bit is the unplanned chai stop along the way, we'll call that a win.</p>
           <a className="text-link" href="/contact">Let's plan something <Arrow /></a>
+        </div>
+      </section>
+      <section className="section leadership-section" aria-labelledby="leadership-heading">
+        <div className="section-heading">
+          <div><span className="eyebrow">THE PEOPLE BEHIND ROYAL YATRI</span><h2 id="leadership-heading">Meet our leadership</h2>
+            <p>Royal Yatri is shaped by the people who lead it and the travellers whose stories bring each journey to life.</p></div>
+        </div>
+        <div className="leadership-grid">
+          {leaders.map((leader) => (
+            <article className="leadership-card" key={leader.name}>
+              <img src={leader.image} alt={leader.alt} loading="lazy" />
+              <div><span className="eyebrow">{leader.role}</span><h3>{leader.name}</h3><p>{leader.description}</p></div>
+            </article>
+          ))}
         </div>
       </section>
       <section className="values-strip">
@@ -778,7 +869,7 @@ export function ContactPage({ search, apiUrl }) {
   return (
     <>
       <PageHero eyebrow="LET'S TALK ABOUT YOUR TRIP" title={<>Plan your<br /><em>India trip.</em></>}
-        copy="Tell us what you're dreaming up. A real person from our team will help you find your way." image="/amber-fort-hero.webp" />
+        copy="Tell us what you're dreaming up. A real person from our team will help you find your way." image={getAssetFromFolder('india/india-travel-booking')} />
       <section className="section contact-section">
         <div className="contact-intro">
           <span className="eyebrow">WE'RE ALL EARS</span>
@@ -826,13 +917,17 @@ const faqs = [
   ['Are your tours private or group journeys?', 'We offer both. Many itineraries can be arranged as private journeys, and some departures are shared with a small group.'],
   ['What is included in a tour package?', 'Your itinerary will show the accommodation, transport, experiences and meals included, along with anything you may want to add.'],
   ['Can you help with hotels and local transport?', 'Yes. We can discuss stays, airport transfers, private drivers and local experiences as part of your journey.'],
+  ['What should I include in my enquiry?', 'Share your preferred dates, destinations, group size, travel pace and approximate budget. Mention room, meal, mobility or activity needs so the first itinerary can be more useful.'],
+  ['When is a tour booking confirmed?', 'An enquiry begins the planning conversation. Review the final itinerary, itemised services, payment instructions and booking terms, then look for written confirmation from the travel team.'],
+  ['Can I request changes to a proposed itinerary?', 'Yes. Send your preferred changes before confirming the trip. The team can discuss what is possible for your dates, route and selected services.'],
+  ['Can you plan for children or accessibility needs?', 'Share the ages of children, walking preferences, mobility needs and room requirements early so the itinerary and stays can be considered accordingly.'],
 ]
 
 export function FAQPage() {
   return (
     <>
       <PageHero eyebrow="THE LITTLE DETAILS" title={<>India tour<br /><em>planning FAQs.</em></>}
-        copy="The practical bits, answered. Still curious? We are only a message away." image="/amber-fort-hero.webp" />
+        copy="The practical bits, answered. Still curious? We are only a message away." image={getAssetFromFolder('india/things-to-do-in-india')} />
       <section className="section faq-section">
         <div className="faq-heading">
           <span className="eyebrow">GOOD TO KNOW</span>
