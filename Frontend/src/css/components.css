@@ -491,6 +491,20 @@
 .form-message.form-message-success { color: #2f6b3a; }
 .form-message.form-message-error { color: #943c26; }
 
+.contact-form .form-message {
+  display: grid;
+  gap: 5px;
+  margin: 4px 0 2px;
+  padding: 14px 16px;
+  border: 1px solid;
+  border-radius: 8px;
+  text-align: left;
+}
+.contact-form .form-message-success { border-color: #cfe3d2; background: #f1f8f2; }
+.contact-form .form-message-error { border-color: #efc5bb; background: #fff5f1; }
+.contact-form .form-message strong { font-size: 15px; }
+.contact-form .form-message a { color: inherit; font-weight: 700; text-decoration: underline; }
+
 .form-submit {
   margin-top: 8px;
   width: auto;

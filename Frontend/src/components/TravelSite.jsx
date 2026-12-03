@@ -816,6 +816,7 @@ export function ContactPage({ search, apiUrl = '/api' }) {
     const enquiry = Object.fromEntries(formData)
     setStatus('submitting')
     setMessage('')
+    setWhatsappLink('')
     const whatsappMessage = [
       'Hello Royal Yatri! I want to plan a trip.',
       '',
@@ -841,7 +842,7 @@ export function ContactPage({ search, apiUrl = '/api' }) {
         message: enquiry.message,
       })
       setStatus('success')
-      setMessage('Your enquiry has been saved. You can also send the trip details through WhatsApp.')
+      setMessage('Thank you! Our travel team will contact you soon. You can also send the trip details through WhatsApp.')
       setWhatsappLink(whatsappUrl)
       form.reset()
     } catch (error) {
@@ -893,9 +894,11 @@ export function ContactPage({ search, apiUrl = '/api' }) {
             <textarea name="message" defaultValue={draft} rows="5" required minLength="10" maxLength="2000"
               placeholder="Share travel dates, trip duration, preferred hotels, budget and any special requirements." />
           </label>
-          {message && <p className={'form-message form-message-' + (status === 'error' ? 'error' : 'success')} role="status">
-            {message}{whatsappLink && <> <a href={whatsappLink} target="_blank" rel="noopener noreferrer">Open WhatsApp</a></>}
-          </p>}
+          {message && <div className={'form-message form-message-' + (status === 'error' ? 'error' : 'success')}
+            role={status === 'error' ? 'alert' : 'status'} aria-live={status === 'error' ? 'assertive' : 'polite'}>
+            {status === 'success' && <strong>Enquiry submitted successfully!</strong>}
+            <span>{message}{whatsappLink && <> <a href={whatsappLink} target="_blank" rel="noopener noreferrer">Open WhatsApp</a></>}</span>
+          </div>}
           <button className="button button-dark form-submit" type="submit" disabled={status === 'submitting'}>
             {status === 'submitting' ? 'Sending enquiry…' : 'Send enquiry'}
           </button>
