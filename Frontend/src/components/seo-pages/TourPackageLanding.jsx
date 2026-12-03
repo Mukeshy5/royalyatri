@@ -1,4 +1,5 @@
 import Breadcrumbs from './Breadcrumbs.jsx'
+import { getBrandLogoUrl } from '../../assetLibrary.js'
 import { featuredTourPackages } from '../../seo/featuredTourPackages.js'
 import { findTravelPage, getLandingAction } from '../../seo/travelPages.js'
 import { getTravelPhotography } from '../../travelPhotography.js'
@@ -28,7 +29,10 @@ export default function TourPackageLanding({ page }) {
   const related = featuredTourPackages.filter(({ path }) => path !== page.path)
   const { hero, gallery } = getTravelPhotography(page.path)
   const heroPhoto = hero ?? {
-    src: page.heroImage, alt: page.heroAlt, caption: page.heroAlt, credit: page.heroCredit,
+    src: page.heroImage === '/logo.webp' || page.heroImage === '/logo.png'
+      ? getBrandLogoUrl()
+      : page.heroImage,
+    alt: page.heroAlt, caption: page.heroAlt, credit: page.heroCredit,
   }
   const contents = [
     ['itinerary', 'Day-by-day itinerary'],

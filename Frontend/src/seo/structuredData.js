@@ -1,3 +1,4 @@
+import { getBrandLogoUrl } from '../assetLibrary.js'
 import { supportEmail, supportWhatsAppNumber, supportWhatsAppUrl } from '../contactDetails.js'
 import { canonicalUrl, siteLanguage, siteName } from './canonical.js'
 import { getPageBreadcrumbs } from './seoLandingPages.js'
@@ -30,7 +31,7 @@ export function getStructuredData(pathname, metadata) {
       ...organization,
       name: siteName,
       url: canonicalUrl('/'),
-      logo: { '@type': 'ImageObject', url: canonicalUrl('/logo.png') },
+      logo: { '@type': 'ImageObject', url: canonicalUrl(getBrandLogoUrl()) },
       email: supportEmail,
       telephone: supportWhatsAppNumber.replaceAll(' ', ''),
       areaServed: { '@type': 'Country', name: 'India' },

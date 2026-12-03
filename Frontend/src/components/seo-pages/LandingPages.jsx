@@ -1,4 +1,5 @@
 import Breadcrumbs from './Breadcrumbs.jsx'
+import { getBrandLogoUrl } from '../../assetLibrary.js'
 import { getPackageCatalogLink } from '../../seo/seoLandingPages.js'
 import { findTravelPage, getLandingAction } from '../../seo/travelPages.js'
 import { getTravelPhotography } from '../../travelPhotography.js'
@@ -6,6 +7,7 @@ import { PageContents, PageMasthead } from './PageMasthead.jsx'
 import { TravelGallery } from './TravelPhoto.jsx'
 
 function imageUrl(image) {
+  if (image === '/logo.webp' || image === '/logo.png') return getBrandLogoUrl()
   if (image.startsWith('/') || image.startsWith('http') || image.startsWith('data:')) return image
   return 'https://images.unsplash.com/' + image + '?auto=format&fit=crop&w=1200&q=85'
 }

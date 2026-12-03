@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { Download, ImagePlus, Plus, Printer, Share2, Trash2, X } from 'lucide-react'
+import { getBrandLogoUrl } from '../assetLibrary.js'
 import { supportWhatsAppNumber } from '../contactDetails.js'
 import { siteOrigin } from '../seo/canonical.js'
 import '../css/invoice-builder.css'
@@ -134,7 +135,7 @@ function DocumentPage({
   return (
     <article className="invoice-paper" style={style} ref={paperRef} onClick={addTextAtPoint}>
       {showHeader && <header className="invoice-paper-header">
-        <img src="/logo.png" alt="Royal Yatri logo" />
+        <img src={getBrandLogoUrl()} alt="Royal Yatri logo" />
         <div>
           <strong>ROYAL YATRI</strong>
           <span>Phone: {supportWhatsAppNumber}</span>

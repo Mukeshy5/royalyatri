@@ -1,3 +1,4 @@
+import { getBrandLogoUrl } from '../assetLibrary.js'
 import { canonicalUrl, siteName } from './canonical.js'
 import { findTravelPage } from './travelPages.js'
 
@@ -20,7 +21,6 @@ const sitePages = {
   },
 }
 
-const defaultImage = '/logo.webp'
 const defaultImageAlt = 'Royal Yatri logo'
 
 export function getMetadata(pathname) {
@@ -34,7 +34,9 @@ export function getMetadata(pathname) {
   const hasPageDetails = page.pageType === 'tour' ? page.itinerary?.length : page.highlights?.length
   const incompleteGuide = page.pageType && page.pageType !== 'directory' &&
     !(page.intro && page.heroImage && hasPageDetails && page.faqs?.length)
-  const heroImage = page.heroImage ?? defaultImage
+  const heroImage = page.heroImage === '/logo.webp' || page.heroImage === '/logo.png'
+    ? getBrandLogoUrl()
+    : page.heroImage ?? getBrandLogoUrl()
   const image = heroImage === '/amber-fort-hero.webp' ? '/images/seo/amber-fort-social.jpg' : heroImage
 
   return {

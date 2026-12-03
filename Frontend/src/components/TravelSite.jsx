@@ -23,7 +23,7 @@ import { PageContents, PageMasthead } from './seo-pages/PageMasthead.jsx'
 import TourPackageMenu from './layout/TourPackageMenu.jsx'
 import { PhotoCaption, TravelGallery, TravelPhoto } from './seo-pages/TravelPhoto.jsx'
 import { featuredTourPackages } from '../seo/featuredTourPackages.js'
-import { getAssetByFileName, getAssetForLabel, getAssetFromFolder } from '../assetLibrary.js'
+import { getAssetForLabel, getAssetFromFolder, getBrandLogoUrl } from '../assetLibrary.js'
 import { getTravelPhotography, homeHero } from '../travelPhotography.js'
 import {
   findTravelPage,
@@ -36,7 +36,7 @@ import {
 
 const currentYear = new Date().getFullYear()
 const earliestTravelDate = new Date().toISOString().slice(0, 10)
-const brandImage = getAssetByFileName('logo.webp') || getAssetByFileName('logo.png') || '/logo.webp'
+const brandImage = getBrandLogoUrl()
 
 const navItems = [
   { label: 'Home', href: '/' },
@@ -360,7 +360,11 @@ function FeaturedPackageCards() {
           <article className="featured-tour-card" key={tour.path}>
             <a href={tour.path} className="featured-tour-link">
               <div className="featured-tour-media">
-                <img src={hero?.src ?? tour.heroImage} alt={hero?.alt ?? tour.heroAlt} loading="lazy" />
+                <img src={hero?.src ?? (
+                  tour.heroImage === '/logo.webp' || tour.heroImage === '/logo.png'
+                    ? getBrandLogoUrl()
+                    : tour.heroImage
+                )} alt={hero?.alt ?? tour.heroAlt} loading="lazy" />
                 <span className="featured-tour-duration">{tour.itinerary.length} days</span>
               </div>
               <div className="featured-tour-copy">

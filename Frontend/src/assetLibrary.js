@@ -36,6 +36,12 @@ export function getAssetByFileName(fileName) {
   return imageFiles.find(({ path }) => path.split('/').at(-1).toLowerCase() === target)?.src ?? ''
 }
 
+export function getBrandLogoUrl() {
+  const logo = getAssetByFileName('logo.png')
+  if (!logo) throw new Error('The Royal Yatri brand logo asset is missing.')
+  return logo
+}
+
 export function getAssetForLabel(label) {
   const words = String(label ?? '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(/\s+/).filter((word) => word.length > 2)
   if (!words.length) return ''
