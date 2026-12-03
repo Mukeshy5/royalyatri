@@ -12,8 +12,8 @@ import Search from 'lucide-react/icons/search'
 import ShieldCheck from 'lucide-react/icons/shield-check'
 import Sparkles from 'lucide-react/icons/sparkles'
 import Users from 'lucide-react/icons/users'
-import publishedCatalogue from '../../../RoyalYatraBackend/tourCatalogue.json' with { type: 'json' }
 import { supportEmail, supportEmailUrl, supportWhatsAppNumber, supportWhatsAppUrl } from '../contactDetails.js'
+import { submitEnquiry } from '../services/api.js'
 import { destinationRegionPath, destinationRegions } from '../seo/destinationDirectory.js'
 import HomeSupport from './HomeSupport.jsx'
 import DestinationMenu from './layout/DestinationMenu.jsx'
@@ -414,17 +414,11 @@ function NewsletterSignup({ apiUrl }) {
     setMessage('')
 
     try {
-      const response = await fetch(apiUrl + '/enquiries', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: formData.get('name'),
-          email: formData.get('email'),
-          message: 'Newsletter subscription request. The traveller explicitly opted in to receive occasional travel updates.',
-        }),
+      await submitEnquiry(apiUrl, {
+        name: formData.get('name'),
+        email: formData.get('email'),
+        message: 'Newsletter subscription request. The traveller explicitly opted in to receive occasional travel updates.',
       })
-      const result = await response.json()
-      if (!response.ok) throw new Error(result.message || 'We could not submit your request. Please try again.')
       setStatus('success')
       setMessage('Thanks — your request has been recorded.')
       form.reset()
@@ -556,7 +550,7 @@ export function HomePage({ tours, error, loading, apiUrl = '/api' }) {
             ? 'Explore sample itineraries and ask our team to confirm current rates and availability.'
             : 'Browse available itineraries, then ask our team about dates and a tailored quote.'}
           link="View all packages" href={packagesPath} />
-        <TourGrid tours={showCataloguePreview ? publishedCatalogue : tours} limit={3} showLiveDetails={!showCataloguePreview} />
+        <TourGrid tours={tours} error={error} loading={loading} limit={3} showLiveDetails={!showCataloguePreview} />
       </section>
 
       <section className="section coastal-experiences" id="travel-experiences">
@@ -770,30 +764,14 @@ export function ToursPage({ tours, error, loading, search }) {
 
 export function AboutPage() {
   const { hero, gallery } = getTravelPhotography('/about')
-  const leaders = [
-    {
-      name: 'Anshika Yadav',
-      role: 'Founder',
-      image: getAssetFromFolder('companyfounder'),
-      alt: 'Founder Anshika Yadav',
-      description: 'Founded Royal Yatri to make it easier for travellers to experience India through personal, thoughtfully planned journeys.',
-    },
-    {
-      name: 'Mukesh Yadav',
-      role: 'Chief Executive Officer',
-      image: getAssetFromFolder('companyCeo'),
-      alt: 'CEO Mukesh Yadav',
-      description: 'Leads Royal Yatri and helps the team turn each traveller’s ideas into clear, well-organised trip plans.',
-    },
-  ]
 
   return (
     <article className="about-page">
-      <PageMasthead label="About Royal Yatri" title={<>Meet your India <em>travel team.</em></>}
+      <PageMasthead label="About Royal Yatri" title={<>Travel India <em>your way.</em></>}
         intro="Royal Yatri helps travellers plan India trips around the places they’re curious about and the way they like to travel." photo={hero} variant="service">
-        <div className="travel-masthead-actions"><a className="button button-dark" href="#leadership">Meet the team</a></div>
+        <div className="travel-masthead-actions"><a className="button button-dark" href="#our-story">Our story</a></div>
       </PageMasthead>
-      <PageContents links={[['our-story', 'Our story'], ['leadership', 'Leadership'], ['our-approach', 'Our approach']]} />
+      <PageContents links={[['our-story', 'Our story'], ['our-approach', 'Our approach']]} />
       <section className="story-section about-story" id="our-story">
         <TravelPhoto className="about-story-photo" photo={gallery[0]} detail />
         <div className="story-copy">
@@ -801,20 +779,6 @@ export function AboutPage() {
           <p>Royal Yatri started with a simple idea: travel should open doors, not just tick boxes. Today, we bring together local hosts, thoughtful planners and travellers ready to look a little closer.</p>
           <p>A guided walk through Jaipur’s old city is a good example. We can plan time for the architecture, the markets and a chai stop, and work out which other sights fit comfortably into the same day.</p>
           <a className="text-link" href="/contact">Plan a trip with us</a>
-        </div>
-      </section>
-      <section className="section leadership-section" id="leadership" aria-labelledby="leadership-heading">
-        <div className="section-heading">
-          <div><h2 id="leadership-heading">Meet our leadership</h2>
-            <p>Royal Yatri is shaped by the people who lead it and the travellers whose stories bring each journey to life.</p></div>
-        </div>
-        <div className="leadership-grid">
-          {leaders.map((leader) => (
-            <article className="leadership-card" key={leader.name}>
-              <img src={leader.image} alt={leader.alt} loading="lazy" />
-              <div><span className="eyebrow">{leader.role}</span><h3>{leader.name}</h3><p>{leader.description}</p></div>
-            </article>
-          ))}
         </div>
       </section>
       <section className="values-strip" id="our-approach" aria-label="Our approach">
@@ -827,7 +791,7 @@ export function AboutPage() {
   )
 }
 
-export function ContactPage({ search }) {
+export function ContactPage({ search, apiUrl = '/api' }) {
   const { hero, gallery } = getTravelPhotography('/contact')
   const destination = search.get('destination')?.trim().slice(0, 100) || ''
   const email = search.get('email')?.trim().slice(0, 254) || ''
@@ -846,8 +810,9 @@ export function ContactPage({ search }) {
   ].filter(([, value]) => value).map(([label, value]) => label + ' - ' + value.slice(0, 160)).join('\n')
   const [status, setStatus] = React.useState('idle')
   const [message, setMessage] = React.useState('')
+  const [whatsappLink, setWhatsappLink] = React.useState('')
 
-  function submitEnquiry(event) {
+  async function submitEnquiry(event) {
     event.preventDefault()
     const form = event.currentTarget
     const formData = new FormData(form)
@@ -868,10 +833,24 @@ export function ContactPage({ search }) {
     ].join('\n')
     const whatsappUrl = `https://wa.me/${supportWhatsAppNumber.replace(/\D/g, '')}?text=${encodeURIComponent(whatsappMessage)}`
 
-    window.open(whatsappUrl, '_blank', 'noopener,noreferrer')
-    setStatus('success')
-    setMessage('Your trip details are ready in WhatsApp. Send the message to complete your enquiry.')
-    form.reset()
+    try {
+      await submitEnquiry(apiUrl, {
+        name: enquiry.name,
+        email: enquiry.email,
+        phone: enquiry.phone,
+        destination: enquiry.destination,
+        travellingFrom: enquiry.from,
+        tourists: enquiry.tourists,
+        message: enquiry.message,
+      })
+      setStatus('success')
+      setMessage('Your enquiry has been saved. You can also send the trip details through WhatsApp.')
+      setWhatsappLink(whatsappUrl)
+      form.reset()
+    } catch (error) {
+      setStatus('error')
+      setMessage(error.message || 'We could not reach our travel team. Please try again.')
+    }
   }
 
   return (
@@ -917,9 +896,11 @@ export function ContactPage({ search }) {
             <textarea name="message" defaultValue={draft} rows="5" required minLength="10" maxLength="2000"
               placeholder="Share travel dates, trip duration, preferred hotels, budget and any special requirements." />
           </label>
-          {message && <p className={'form-message form-message-' + (status === 'error' ? 'error' : 'success')} role="status">{message}</p>}
+          {message && <p className={'form-message form-message-' + (status === 'error' ? 'error' : 'success')} role="status">
+            {message}{whatsappLink && <> <a href={whatsappLink} target="_blank" rel="noopener noreferrer">Open WhatsApp</a></>}
+          </p>}
           <button className="button button-dark form-submit" type="submit" disabled={status === 'submitting'}>
-            {status === 'submitting' ? 'Opening WhatsApp…' : 'Send enquiry on WhatsApp'}
+            {status === 'submitting' ? 'Sending enquiry…' : 'Send enquiry'}
           </button>
           <small className="form-privacy">Your details are only used to help plan your trip.</small>
         </form>

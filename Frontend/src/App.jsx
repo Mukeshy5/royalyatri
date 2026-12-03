@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
+import AdminPanel from './components/AdminPanel.jsx'
 import SiteRoutes from './SiteRoutes.jsx'
+import { fetchPackages } from './services/api.js'
 import { applyPageHead } from './seo/head.js'
 import { normalizePath, packagesPath, redirects } from './seo/travelPages.js'
 
@@ -19,19 +21,13 @@ export default function App() {
   }
 
   useEffect(() => {
-    if (!redirect) applyPageHead(pathname)
+    if (!redirect && pathname !== '/admin') applyPageHead(pathname)
   }, [pathname, redirect])
 
   useEffect(() => {
     if (!needsTours) return
     const controller = new AbortController()
-    fetch(apiUrl + '/packages', { signal: controller.signal })
-      .then(async (response) => {
-        if (!response.ok) throw new Error('Tour listings are temporarily unavailable.')
-        const result = await response.json()
-        if (!Array.isArray(result.data)) throw new Error(result.message || 'Tour listings are temporarily unavailable.')
-        return result.data
-      })
+    fetchPackages(apiUrl, { signal: controller.signal })
       .then((tours) => {
         if (!controller.signal.aborted) setCatalog({ tours })
       })
@@ -46,6 +42,8 @@ export default function App() {
   if (redirect) {
     return <Navigate replace to={{ pathname: redirect, search: location.search, hash: location.hash }} />
   }
+
+  if (pathname === '/admin') return <AdminPanel apiUrl={apiUrl} />
 
   return <SiteRoutes pathname={pathname} locationSearch={location.search} tourResults={tourResults} apiUrl={apiUrl} />
 }

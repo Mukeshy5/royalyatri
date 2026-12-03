@@ -7,8 +7,8 @@ const sitePages = {
     description: 'Plan India tours with Royal Yatri. Explore Golden Triangle itineraries, private and luxury tours, family holidays, and tailor-made trips for visitors to India.',
   },
   '/about': {
-    title: 'About Royal Yatri | Anshika Yadav and Mukesh Yadav',
-    description: 'Meet Royal Yatri founder Anshika Yadav and CEO Mukesh Yadav, and learn how the team plans thoughtful India journeys for every traveller.',
+    title: 'About Royal Yatri | Thoughtful India Journeys',
+    description: 'Learn how Royal Yatri plans thoughtful India journeys around the places travellers are curious about and the way they like to travel.',
   },
   '/contact': {
     title: 'Contact Royal Yatri for an India Tour Quote',
