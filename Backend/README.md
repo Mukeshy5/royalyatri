@@ -3,11 +3,15 @@
 ## Local setup
 
 1. Install and start MongoDB locally.
-2. Copy `.env.example` to `.env` and set a private `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and random `JWT_SECRET`. The working tree may already include a local `.env`; keep it out of version control.
+2. Copy `.env.example` to `.env` and replace the example values. Set a private `ADMIN_EMAIL`, a unique `ADMIN_PASSWORD` of at least 12 characters, and a random `JWT_SECRET` of at least 32 bytes. Keep `.env` out of version control.
 3. From this directory, run `npm install` once and then `npm run dev`.
 4. Open `http://localhost:5173/admin` after starting the frontend.
 
-The API connects to the `royalyatri` database by default. Public trip enquiries, tour packages, and admin-managed invoices are stored in MongoDB. Admin sign-in uses an 8-hour bearer token; all enquiry and invoice management routes require it.
+The API connects to the `royalyatri` database by default. Public trip enquiries, tour packages, and admin-managed invoices are stored in MongoDB. Admin sign-in uses a one-hour, HttpOnly session cookie; the JWT is not returned to JavaScript or stored in local storage. Admin mutations require a matching allowed `Origin`, and login attempts are rate-limited. Use HTTPS in production.
+
+`CORS_ORIGIN` must list the exact frontend origin(s). The session cookie defaults to `SameSite=Lax`; if the frontend and API are on different sites, set `ADMIN_COOKIE_SAME_SITE=none` and serve both over HTTPS.
+
+After upgrading, sign in again: existing bearer tokens are no longer accepted.
 
 On startup, the backend creates the initial admin account from `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` if that email is not already registered. Additional admin accounts can only be created by an authenticated admin in the admin dashboard; passwords are hashed before they are stored.
 
@@ -23,7 +27,8 @@ On startup, the backend creates the initial admin account from `ADMIN_NAME`, `AD
 ## Admin API
 
 - `POST /api/admin/login`
-- `POST /api/admin/accounts` (authenticated admin only)
+- `GET /api/admin/session` and `POST /api/admin/logout`
+- `GET`, `POST`, `PATCH`, or `DELETE /api/admin/accounts` (authenticated admin only; omit `:id` for list/create)
 - `GET /api/admin/enquiries`
 - `PATCH` or `DELETE /api/admin/enquiries/:id`
 - `GET`, `POST`, `PUT`, or `DELETE /api/admin/invoices/:id` (omit `:id` for list/create)

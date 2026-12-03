@@ -2,10 +2,25 @@ const express = require('express')
 const rateLimit = require('express-rate-limit')
 const databaseRequired = require('../middleware/databaseRequired')
 const requireAdmin = require('../middleware/requireAdmin')
-const { createAdminAccount, login } = require('../controllers/authController')
+const {
+  createAdminAccount,
+  deleteAdminAccount,
+  listAdminAccounts,
+  listAdminAccountRequests,
+  login,
+  logout,
+  requestAdminAccount,
+  reviewAdminAccountRequest,
+  session,
+  updateAdminAccount,
+} = require('../controllers/authController')
+const { requireTrustedOrigin } = require('../middleware/requireAdmin')
 const {
   createInvoice, deleteInvoice, listInvoices, updateInvoice,
 } = require('../controllers/invoiceController')
+const {
+  createInvoiceTemplate, deleteInvoiceTemplate, listInvoiceTemplates, updateInvoiceTemplate,
+} = require('../controllers/invoiceTemplateController')
 const {
   deleteEnquiry, listEnquiries, updateEnquiry,
 } = require('../controllers/enquiryController')
@@ -17,16 +32,35 @@ router.post('/login', rateLimit({
   limit: 5,
   standardHeaders: true,
   legacyHeaders: false,
-}), login)
-router.post('/accounts', requireAdmin, databaseRequired, createAdminAccount)
+  skipSuccessfulRequests: true,
+}), databaseRequired, login)
+router.post('/account-requests', rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 3,
+  standardHeaders: true,
+  legacyHeaders: false,
+}), databaseRequired, requestAdminAccount)
+router.get('/session', databaseRequired, requireAdmin, session)
+router.post('/logout', requireTrustedOrigin, logout)
+router.get('/accounts', databaseRequired, requireAdmin, listAdminAccounts)
+router.post('/accounts', databaseRequired, requireAdmin, createAdminAccount)
+router.patch('/accounts/:id', databaseRequired, requireAdmin, updateAdminAccount)
+router.delete('/accounts/:id', databaseRequired, requireAdmin, deleteAdminAccount)
+router.get('/account-requests', databaseRequired, requireAdmin, listAdminAccountRequests)
+router.patch('/account-requests/:id', databaseRequired, requireAdmin, reviewAdminAccountRequest)
 
-router.get('/enquiries', requireAdmin, databaseRequired, listEnquiries)
-router.patch('/enquiries/:id', requireAdmin, databaseRequired, updateEnquiry)
-router.delete('/enquiries/:id', requireAdmin, databaseRequired, deleteEnquiry)
+router.get('/enquiries', databaseRequired, requireAdmin, listEnquiries)
+router.patch('/enquiries/:id', databaseRequired, requireAdmin, updateEnquiry)
+router.delete('/enquiries/:id', databaseRequired, requireAdmin, deleteEnquiry)
 
-router.get('/invoices', requireAdmin, databaseRequired, listInvoices)
-router.post('/invoices', requireAdmin, databaseRequired, createInvoice)
-router.put('/invoices/:id', requireAdmin, databaseRequired, updateInvoice)
-router.delete('/invoices/:id', requireAdmin, databaseRequired, deleteInvoice)
+router.get('/invoices', databaseRequired, requireAdmin, listInvoices)
+router.post('/invoices', databaseRequired, requireAdmin, createInvoice)
+router.put('/invoices/:id', databaseRequired, requireAdmin, updateInvoice)
+router.delete('/invoices/:id', databaseRequired, requireAdmin, deleteInvoice)
+
+router.get('/templates', databaseRequired, requireAdmin, listInvoiceTemplates)
+router.post('/templates', databaseRequired, requireAdmin, createInvoiceTemplate)
+router.put('/templates/:id', databaseRequired, requireAdmin, updateInvoiceTemplate)
+router.delete('/templates/:id', databaseRequired, requireAdmin, deleteInvoiceTemplate)
 
 module.exports = router

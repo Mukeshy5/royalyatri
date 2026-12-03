@@ -1,22 +1,28 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { BarChart3, FileText, LogOut, Plus, Search, Trash2, UserPlus, Users, X } from 'lucide-react'
-import { adminLogin, adminRequest, createAdminAccount } from '../services/api.js'
+import {
+  adminLogin,
+  adminLogout,
+  adminRequest,
+  adminSession,
+  createAdminAccount,
+  deleteAdminAccount as removeAdminAccount,
+  requestAdminAccount,
+  updateAdminAccount,
+} from '../services/api.js'
+import InvoiceBuilder from './InvoiceBuilder.jsx'
 import '../css/admin.css'
 
-const emptyInvoice = () => ({
-  customerName: '',
-  email: '',
-  phone: '',
-  dueDate: '',
-  status: 'draft',
-  taxRate: 0,
-  notes: '',
-  items: [{ description: '', quantity: 1, unitPrice: 0 }],
-})
-
 const enquiryStatuses = ['new', 'contacted', 'quoted', 'converted', 'closed']
-const invoiceStatuses = ['draft', 'sent', 'paid', 'overdue']
 const expiredSessionMessage = 'Your admin session has expired. Please sign in again.'
+const backendRequiredMessage = 'The admin API and database must be running to sign in or request an account.'
+const sessionCheckIntervalMs = 15000
+
+function getAdminErrorMessage(requestError) {
+  if (requestError.status === undefined || requestError.status >= 500) return backendRequiredMessage
+  if (requestError.status === 401) return expiredSessionMessage
+  return requestError.message
+}
 
 function formatCurrency(value) {
   return new Intl.NumberFormat('en-IN', {
@@ -32,69 +38,147 @@ function formatDate(value) {
 }
 
 export default function AdminPanel({ apiUrl = '/api' }) {
-  const [token, setToken] = useState(() => localStorage.getItem('royalyatri-admin-token') || '')
-  const [adminEmail, setAdminEmail] = useState(() => localStorage.getItem('royalyatri-admin-email') || '')
+  const [isAuthenticated, setIsAuthenticated] = useState(false)
+  const [sessionChecking, setSessionChecking] = useState(true)
+  const [adminEmail, setAdminEmail] = useState('')
+  const [adminId, setAdminId] = useState('')
   const [activeTab, setActiveTab] = useState('enquiries')
   const [enquiries, setEnquiries] = useState([])
   const [invoices, setInvoices] = useState([])
-  const [loading, setLoading] = useState(() => Boolean(localStorage.getItem('royalyatri-admin-token')))
+  const [adminUsers, setAdminUsers] = useState([])
+  const [adminAccountRequests, setAdminAccountRequests] = useState([])
+  const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [query, setQuery] = useState('')
   const [login, setLogin] = useState({ email: '', password: '' })
+  const [accountRequestDraft, setAccountRequestDraft] = useState({ displayName: '', email: '', password: '' })
+  const [loginMode, setLoginMode] = useState('login')
+  const [requestSubmitted, setRequestSubmitted] = useState(false)
   const [accountDraft, setAccountDraft] = useState(null)
   const [invoiceDraft, setInvoiceDraft] = useState(null)
   const [preview, setPreview] = useState(null)
   const [saving, setSaving] = useState(false)
-
+  const invalidateAdminSession = useCallback((message) => {
+    setIsAuthenticated(false)
+    setAdminEmail('')
+    setAdminId('')
+    setEnquiries([])
+    setInvoices([])
+    setAdminUsers([])
+    setAdminAccountRequests([])
+    setAccountDraft(null)
+    setInvoiceDraft(null)
+    setPreview(null)
+    setLoading(false)
+    setError(message)
+  }, [])
   const apiRequest = useCallback(async (path, options = {}) => {
     try {
-      return await adminRequest(apiUrl, path, token, options)
+      return await adminRequest(apiUrl, path, options)
     } catch (requestError) {
-      if (requestError.status === 401 && token) {
-        localStorage.removeItem('royalyatri-admin-token')
-        localStorage.removeItem('royalyatri-admin-email')
+      const sessionUnavailable = requestError.status === undefined || requestError.status >= 500
+      if (isAuthenticated && (requestError.status === 401 || sessionUnavailable)) {
+        const message = getAdminErrorMessage(requestError)
+        invalidateAdminSession(message)
+        const normalizedError = new Error(message)
+        normalizedError.status = requestError.status
+        throw normalizedError
       }
       throw requestError
     }
-  }, [apiUrl, token])
+  }, [apiUrl, invalidateAdminSession, isAuthenticated])
 
   const fetchData = useCallback(async () => {
-    const [enquiryResult, invoiceResult] = await Promise.all([
+    const [enquiryResult, invoiceResult, accountResult, requestResult] = await Promise.all([
       apiRequest('/admin/enquiries'),
       apiRequest('/admin/invoices'),
+      apiRequest('/admin/accounts'),
+      apiRequest('/admin/account-requests'),
     ])
-    return { enquiries: enquiryResult.data, invoices: invoiceResult.data }
+    return {
+      enquiries: enquiryResult.data,
+      invoices: invoiceResult.data,
+      adminUsers: accountResult.data,
+      adminAccountRequests: requestResult.data,
+    }
   }, [apiRequest])
 
   const loadData = useCallback(async () => {
-    if (!token) return
+    if (!isAuthenticated) return
     try {
       const data = await fetchData()
       setEnquiries(data.enquiries)
       setInvoices(data.invoices)
+      setAdminUsers(data.adminUsers)
+      setAdminAccountRequests(data.adminAccountRequests)
     } catch (requestError) {
-      setError(requestError.message)
+      setError(requestError.message || getAdminErrorMessage(requestError))
     }
-  }, [fetchData, token])
+  }, [fetchData, isAuthenticated])
 
   useEffect(() => {
-    if (!token) return undefined
     let active = true
+    localStorage.removeItem('royalyatri-admin-token')
+    localStorage.removeItem('royalyatri-admin-email')
+    adminSession(apiUrl)
+      .then((result) => {
+        if (!active) return
+        if (!result?.data?.id || !result?.data?.email) throw new Error(backendRequiredMessage)
+        setIsAuthenticated(true)
+        setAdminId(result.data.id)
+        setAdminEmail(result.data.email)
+      })
+      .catch((requestError) => {
+        if (active && requestError.status !== 401) {
+          setError(getAdminErrorMessage(requestError))
+        }
+      })
+      .finally(() => {
+        if (active) setSessionChecking(false)
+      })
+    return () => { active = false }
+  }, [apiUrl])
+
+  useEffect(() => {
+    if (!isAuthenticated) return undefined
+    let active = true
+    const validateSession = () => {
+      adminSession(apiUrl).catch((requestError) => {
+        if (!active) return
+        invalidateAdminSession(getAdminErrorMessage(requestError))
+      })
+    }
+    const intervalId = window.setInterval(validateSession, sessionCheckIntervalMs)
+    window.addEventListener('focus', validateSession)
+    return () => {
+      active = false
+      window.clearInterval(intervalId)
+      window.removeEventListener('focus', validateSession)
+    }
+  }, [apiUrl, invalidateAdminSession, isAuthenticated])
+
+  useEffect(() => {
+    if (!isAuthenticated) return undefined
+    let active = true
+    // This request synchronizes the admin view with server data.
+    // oxlint-disable-next-line react/set-state-in-effect
     fetchData()
-      .then(({ enquiries: loadedEnquiries, invoices: loadedInvoices }) => {
+      .then(({ enquiries: loadedEnquiries, invoices: loadedInvoices, adminUsers: loadedAdminUsers, adminAccountRequests: loadedAdminAccountRequests }) => {
         if (!active) return
         setEnquiries(loadedEnquiries)
         setInvoices(loadedInvoices)
+        setAdminUsers(loadedAdminUsers)
+        setAdminAccountRequests(loadedAdminAccountRequests)
       })
       .catch((requestError) => {
-        if (active) setError(requestError.message)
+        if (active) setError(getAdminErrorMessage(requestError))
       })
       .finally(() => {
         if (active) setLoading(false)
       })
     return () => { active = false }
-  }, [fetchData, token])
+  }, [fetchData, isAuthenticated])
 
   const filteredEnquiries = useMemo(() => {
     const needle = query.trim().toLowerCase()
@@ -112,42 +196,87 @@ export default function AdminPanel({ apiUrl = '/api' }) {
     ].some((value) => value?.toLowerCase().includes(needle)))
   }, [invoices, query])
 
+  const filteredAdminUsers = useMemo(() => {
+    const needle = query.trim().toLowerCase()
+    if (!needle) return adminUsers
+    return adminUsers.filter((admin) =>
+      [admin.displayName, admin.email].some((value) => value?.toLowerCase().includes(needle)))
+  }, [adminUsers, query])
+
+  const filteredAccountRequests = useMemo(() => {
+    const needle = query.trim().toLowerCase()
+    if (!needle) return adminAccountRequests
+    return adminAccountRequests.filter((accountRequest) =>
+      [accountRequest.displayName, accountRequest.email, accountRequest.status]
+        .some((value) => value?.toLowerCase().includes(needle)))
+  }, [adminAccountRequests, query])
+
   async function submitLogin(event) {
     event.preventDefault()
-    const replacingExpiredSession = Boolean(token && error === expiredSessionMessage)
     let signedIn = false
     setSaving(true)
     setLoading(true)
-    if (!replacingExpiredSession) setError('')
+    setError('')
     try {
       const result = await adminLogin(apiUrl, login)
-      localStorage.setItem('royalyatri-admin-token', result.data.token)
-      localStorage.setItem('royalyatri-admin-email', result.data.email)
-      setToken(result.data.token)
+      if (!result?.data?.id || !result?.data?.email) throw new Error(backendRequiredMessage)
+      const session = await adminSession(apiUrl)
+      if (session?.data?.id !== result.data.id || session?.data?.email !== result.data.email) {
+        throw new Error(backendRequiredMessage)
+      }
+      setIsAuthenticated(true)
+      setAdminId(result.data.id)
       setAdminEmail(result.data.email)
       setError('')
       signedIn = true
       setLogin((current) => ({ ...current, password: '' }))
     } catch (requestError) {
-      if (replacingExpiredSession) {
-        setToken('')
-        setAdminEmail('')
-      }
-      setError(requestError.message)
+      setError(requestError.status === undefined || requestError.status >= 500
+        ? backendRequiredMessage
+        : requestError.message)
     } finally {
       setSaving(false)
       if (!signedIn) setLoading(false)
     }
   }
 
-  function signOut() {
-    localStorage.removeItem('royalyatri-admin-token')
-    localStorage.removeItem('royalyatri-admin-email')
-    setToken('')
-    setAdminEmail('')
-    setEnquiries([])
-    setInvoices([])
-    setLoading(false)
+  async function submitAccountRequest(event) {
+    event.preventDefault()
+    setSaving(true)
+    setError('')
+    setNotice('')
+    try {
+      const result = await requestAdminAccount(apiUrl, accountRequestDraft)
+      setRequestSubmitted(true)
+      setNotice(result.message)
+      setAccountRequestDraft({ displayName: '', email: '', password: '' })
+    } catch (requestError) {
+      setError(requestError.status === undefined || requestError.status >= 500
+        ? backendRequiredMessage
+        : requestError.message)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function signOut() {
+    try {
+      await adminLogout(apiUrl)
+      setIsAuthenticated(false)
+      setAdminId('')
+      setAdminEmail('')
+      setEnquiries([])
+      setInvoices([])
+      setAdminUsers([])
+      setAdminAccountRequests([])
+      setError('')
+    } catch (requestError) {
+      if (requestError.status === undefined || requestError.status >= 500) {
+        invalidateAdminSession(backendRequiredMessage)
+      } else {
+        setError(requestError.message)
+      }
+    }
   }
 
   async function updateEnquiry(id, fields) {
@@ -176,26 +305,6 @@ export default function AdminPanel({ apiUrl = '/api' }) {
     }
   }
 
-  async function saveInvoice(event) {
-    event.preventDefault()
-    setSaving(true)
-    setError('')
-    const editing = Boolean(invoiceDraft._id)
-    try {
-      await apiRequest(editing ? '/admin/invoices/' + invoiceDraft._id : '/admin/invoices', {
-        method: editing ? 'PUT' : 'POST',
-        body: JSON.stringify(invoiceDraft),
-      })
-      setInvoiceDraft(null)
-      setNotice(editing ? 'Invoice updated.' : 'Invoice created.')
-      await loadData()
-    } catch (requestError) {
-      setError(requestError.message)
-    } finally {
-      setSaving(false)
-    }
-  }
-
   async function deleteInvoice(invoice) {
     if (!window.confirm('Delete invoice ' + invoice.invoiceNumber + '? This cannot be undone.')) return
     setError('')
@@ -213,9 +322,19 @@ export default function AdminPanel({ apiUrl = '/api' }) {
     setSaving(true)
     setError('')
     try {
-      const result = await createAdminAccount(apiUrl, token, accountDraft)
+      const editing = Boolean(accountDraft.id)
+      const account = {
+        displayName: accountDraft.displayName,
+        email: accountDraft.email,
+        password: accountDraft.password,
+      }
+      const result = editing
+        ? await updateAdminAccount(apiUrl, accountDraft.id, account)
+        : await createAdminAccount(apiUrl, account)
+      if (accountDraft.id === adminId) setAdminEmail(result.data.email)
       setAccountDraft(null)
-      setNotice('Admin account created for ' + result.data.email + '.')
+      setNotice(editing ? 'Admin account updated.' : 'Admin account created for ' + result.data.email + '.')
+      await loadData()
     } catch (requestError) {
       setError(requestError.message)
     } finally {
@@ -223,25 +342,94 @@ export default function AdminPanel({ apiUrl = '/api' }) {
     }
   }
 
-  if (!token || error === expiredSessionMessage) {
+  async function deleteAdminAccount(admin) {
+    if (admin.id === adminId) {
+      setError('You cannot delete the admin account you are signed in with.')
+      return
+    }
+    if (!window.confirm('Delete admin account ' + admin.email + '? This cannot be undone.')) return
+    setError('')
+    try {
+      await removeAdminAccount(apiUrl, admin.id)
+      setNotice('Admin account deleted.')
+      await loadData()
+    } catch (requestError) {
+      setError(requestError.message)
+    }
+  }
+
+  async function reviewAdminAccountRequest(accountRequest, decision) {
+    setError('')
+    setSaving(true)
+    try {
+      const result = await apiRequest('/admin/account-requests/' + accountRequest.id, {
+        method: 'PATCH',
+        body: JSON.stringify({ decision }),
+      })
+      setNotice(result.message)
+      await loadData()
+    } catch (requestError) {
+      setError(requestError.message)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  if (sessionChecking) {
+    return <main className="admin-login-page"><p className="admin-muted">Checking admin session…</p></main>
+  }
+
+  if (!isAuthenticated) {
     return (
       <main className="admin-login-page">
-        <form className="admin-login-card" onSubmit={submitLogin}>
+        <form className="admin-login-card" onSubmit={loginMode === 'login' ? submitLogin : submitAccountRequest}>
           <a className="admin-brand" href="/">ROYAL YATRI <span>ADMIN</span></a>
           <p className="admin-eyebrow">ADMINISTRATION</p>
-          <h1>Welcome back</h1>
-          <p className="admin-muted">Sign in to manage enquiries and billing.</p>
+          <h1>{loginMode === 'login' ? 'Welcome back' : 'Request an account'}</h1>
+          <p className="admin-muted">{loginMode === 'login'
+            ? 'Sign in to manage enquiries and billing.'
+            : 'An existing administrator must approve your request before you can sign in.'}</p>
           {error && <p className="admin-alert admin-alert-error" role="alert">{error}</p>}
-          <label>Email address
-            <input autoComplete="username" type="email" required value={login.email}
-              onChange={(event) => setLogin({ ...login, email: event.target.value })} />
-          </label>
-          <label>Password
-            <input autoComplete="current-password" type="password" required value={login.password}
-              onChange={(event) => setLogin({ ...login, password: event.target.value })} />
-          </label>
-          <button className="admin-button admin-button-primary" type="submit" disabled={saving}>
-            {saving ? 'Signing in…' : 'Sign in'}
+          {notice && <p className="admin-alert admin-alert-success" role="status">{notice}</p>}
+          {loginMode === 'login' ? <>
+            <label>Email address
+              <input autoComplete="username" type="email" required value={login.email}
+                onChange={(event) => setLogin({ ...login, email: event.target.value })} />
+            </label>
+            <label>Password
+              <input autoComplete="current-password" type="password" required value={login.password}
+                onChange={(event) => setLogin({ ...login, password: event.target.value })} />
+            </label>
+            <button className="admin-button admin-button-primary" type="submit" disabled={saving}>
+              {saving ? 'Signing in…' : 'Sign in'}
+            </button>
+          </> : requestSubmitted ? null : <>
+            <label>Full name
+              <input autoComplete="name" type="text" required minLength="2" maxLength="80"
+                value={accountRequestDraft.displayName}
+                onChange={(event) => setAccountRequestDraft({ ...accountRequestDraft, displayName: event.target.value })} />
+            </label>
+            <label>Email address
+              <input autoComplete="email" type="email" required maxLength="254"
+                value={accountRequestDraft.email}
+                onChange={(event) => setAccountRequestDraft({ ...accountRequestDraft, email: event.target.value })} />
+            </label>
+            <label>Password <span className="admin-field-hint">(at least 12 characters)</span>
+              <input autoComplete="new-password" type="password" required minLength="12" maxLength="72"
+                value={accountRequestDraft.password}
+                onChange={(event) => setAccountRequestDraft({ ...accountRequestDraft, password: event.target.value })} />
+            </label>
+            <button className="admin-button admin-button-primary" type="submit" disabled={saving}>
+              {saving ? 'Submitting…' : 'Request account'}
+            </button>
+          </>}
+          <button type="button" className="admin-login-switch" onClick={() => {
+            setLoginMode(loginMode === 'login' ? 'request' : 'login')
+            setRequestSubmitted(false)
+            setError('')
+            setNotice('')
+          }}>
+            {loginMode === 'login' ? 'Create account' : 'Back to sign in'}
           </button>
           <a className="admin-back-link" href="/">← Back to website</a>
         </form>
@@ -264,7 +452,12 @@ export default function AdminPanel({ apiUrl = '/api' }) {
         </button>
         <button className={activeTab === 'invoices' ? 'admin-nav-item is-active' : 'admin-nav-item'}
           onClick={() => { setActiveTab('invoices'); setQuery('') }}>
-          <FileText size={18} /> Invoices <span>{invoices.length}</span>
+          <FileText size={18} /> Documents <span>{invoices.length}</span>
+        </button>
+        <button className={activeTab === 'users' ? 'admin-nav-item is-active' : 'admin-nav-item'}
+          onClick={() => { setActiveTab('users'); setQuery('') }}>
+          <UserPlus size={18} /> Users <span>{adminUsers.length}{adminAccountRequests.filter((request) => request.status === 'pending').length
+            ? ' · ' + adminAccountRequests.filter((request) => request.status === 'pending').length : ''}</span>
         </button>
         <div className="admin-sidebar-bottom">
           <span className="admin-online-dot" /> Connected
@@ -276,25 +469,28 @@ export default function AdminPanel({ apiUrl = '/api' }) {
         <header className="admin-topbar">
           <div><span className="admin-eyebrow">ROYAL YATRI / MANAGEMENT</span><p>{adminEmail}</p></div>
           <div className="admin-topbar-actions">
-            <button className="admin-button admin-button-light" onClick={() => { setError(''); setAccountDraft({ displayName: '', email: '', password: '' }) }}>
+            {activeTab === 'users' && <button className="admin-button admin-button-light"
+              onClick={() => { setError(''); setAccountDraft({ displayName: '', email: '', password: '' }) }}>
               <UserPlus size={16} /> Create admin account
-            </button>
+            </button>}
             <a className="admin-back-link" href="/">View website ↗</a>
           </div>
         </header>
         <div className="admin-page-heading">
           <div>
-            <h1>{activeTab === 'enquiries' ? 'Enquiries' : 'Billing & invoices'}</h1>
-            <p>{activeTab === 'enquiries' ? 'Review new trip requests and keep each conversation moving.' : 'Create, update and print customer invoices.'}</p>
+            <h1>{activeTab === 'enquiries' ? 'Enquiries' : activeTab === 'invoices' ? 'Documents & invoices' : 'Users'}</h1>
+            <p>{activeTab === 'enquiries' ? 'Review new trip requests and keep each conversation moving.'
+              : activeTab === 'invoices' ? 'Design blank A4 documents or review existing invoices.'
+                : 'Manage administrator access and review account requests.'}</p>
           </div>
-          {activeTab === 'invoices' && <button className="admin-button admin-button-primary" onClick={() => { setError(''); setInvoiceDraft(emptyInvoice()) }}>
-            <Plus size={17} /> New invoice
+          {activeTab === 'invoices' && <button className="admin-button admin-button-primary" onClick={() => { setError(''); setInvoiceDraft({}) }}>
+            <Plus size={17} /> New document
           </button>}
         </div>
 
         <section className="admin-stats" aria-label="Business overview">
           <article><span><Users size={18} /> Total enquiries</span><strong>{enquiries.length}</strong><small>{pendingCount} need follow-up</small></article>
-          <article><span><FileText size={18} /> Total invoices</span><strong>{invoices.length}</strong><small>{invoices.filter((invoice) => invoice.status !== 'paid').length} awaiting payment</small></article>
+          <article><span><FileText size={18} /> Documents & invoices</span><strong>{invoices.length}</strong><small>{invoices.filter((invoice) => invoice.status !== 'paid').length} awaiting payment</small></article>
           <article><span><BarChart3 size={18} /> Payments received</span><strong>{formatCurrency(paidTotal)}</strong><small>From paid invoices</small></article>
         </section>
 
@@ -302,11 +498,46 @@ export default function AdminPanel({ apiUrl = '/api' }) {
           {error || notice}<button aria-label="Dismiss message" onClick={() => { setError(''); setNotice('') }}><X size={16} /></button>
         </div>}
 
+        {activeTab === 'users' && <section className="admin-table-card admin-pending-requests">
+          <div className="admin-table-toolbar">
+            <div><h2>Account requests</h2>
+              <span>{filteredAccountRequests.filter((accountRequest) => accountRequest.status === 'pending').length} pending</span></div>
+          </div>
+          {loading ? <p className="admin-empty">Loading account requests…</p> : (
+            <div className="admin-table-wrap">
+              <table className="admin-table">
+                <thead><tr><th>Name</th><th>Email</th><th>Requested</th><th>Status</th><th>Review</th></tr></thead>
+                <tbody>
+                  {filteredAccountRequests.filter((accountRequest) => accountRequest.status === 'pending').map((accountRequest) => (
+                    <tr key={accountRequest.id}>
+                      <td><strong>{accountRequest.displayName}</strong></td>
+                      <td>{accountRequest.email}</td>
+                      <td>{formatDate(accountRequest.createdAt)}</td>
+                      <td><span className="admin-status status-new">Pending</span></td>
+                      <td className="admin-actions">
+                        <button className="admin-text-button" disabled={saving}
+                          onClick={() => reviewAdminAccountRequest(accountRequest, 'approve')}>Approve</button>
+                        <button className="admin-icon-button is-danger" disabled={saving}
+                          onClick={() => reviewAdminAccountRequest(accountRequest, 'reject')}>Reject</button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {!filteredAccountRequests.some((accountRequest) => accountRequest.status === 'pending') &&
+                <p className="admin-empty">{adminAccountRequests.some((accountRequest) => accountRequest.status === 'pending')
+                  ? 'No pending requests match your search.' : 'No pending account requests.'}</p>}
+            </div>
+          )}
+        </section>}
+
         <div className="admin-table-card">
           <div className="admin-table-toolbar">
-            <div><h2>{activeTab === 'enquiries' ? 'All enquiries' : 'All invoices'}</h2><span>{activeTab === 'enquiries' ? filteredEnquiries.length : filteredInvoices.length} records</span></div>
+            <div><h2>{activeTab === 'enquiries' ? 'All enquiries' : activeTab === 'invoices' ? 'All documents' : 'Admin accounts'}</h2>
+              <span>{activeTab === 'enquiries' ? filteredEnquiries.length : activeTab === 'invoices' ? filteredInvoices.length : filteredAdminUsers.length} records</span></div>
             <label className="admin-search"><Search size={16} /><input value={query} onChange={(event) => setQuery(event.target.value)}
-              placeholder={activeTab === 'enquiries' ? 'Search name, email or destination' : 'Search invoice or customer'} /></label>
+              placeholder={activeTab === 'enquiries' ? 'Search name, email or destination'
+                : activeTab === 'invoices' ? 'Search invoice or customer' : 'Search accounts or requests'} /></label>
           </div>
           {loading ? <p className="admin-empty">Loading records…</p> : activeTab === 'enquiries' ? (
             <div className="admin-table-wrap">
@@ -338,17 +569,18 @@ export default function AdminPanel({ apiUrl = '/api' }) {
               </table>
               {!filteredEnquiries.length && <p className="admin-empty">{enquiries.length ? 'No enquiries match your search.' : 'No enquiries have arrived yet.'}</p>}
             </div>
-          ) : (
+          ) : activeTab === 'invoices' ? (
             <div className="admin-table-wrap">
               <table className="admin-table">
                 <thead><tr><th>Invoice</th><th>Customer</th><th>Due date</th><th>Amount</th><th>Status</th><th aria-label="Actions" /></tr></thead>
                 <tbody>
                   {filteredInvoices.map((invoice) => (
                     <tr key={invoice._id}>
-                      <td><strong>{invoice.invoiceNumber}</strong><small>Created {formatDate(invoice.createdAt)}</small></td>
-                      <td><strong>{invoice.customerName}</strong>{invoice.email && <a href={'mailto:' + invoice.email}>{invoice.email}</a>}</td>
+                      <td><strong>{invoice.invoiceNumber}</strong><small>{invoice.documentTitle || 'Invoice'} · {formatDate(invoice.createdAt)}</small></td>
+                      <td><strong>{invoice.documentMode === 'freeform' ? 'Freeform document' : invoice.customerName || '—'}</strong>
+                        {invoice.documentMode !== 'freeform' && invoice.email && <a href={'mailto:' + invoice.email}>{invoice.email}</a>}</td>
                       <td>{formatDate(invoice.dueDate)}</td>
-                      <td><strong>{formatCurrency(invoice.total)}</strong></td>
+                      <td><strong>{invoice.documentMode === 'freeform' ? '—' : formatCurrency(invoice.total)}</strong></td>
                       <td><span className={'admin-status status-' + invoice.status}>{invoice.status}</span></td>
                       <td className="admin-actions">
                         <button className="admin-text-button" onClick={() => setPreview(invoice)}>View / print</button>
@@ -361,116 +593,66 @@ export default function AdminPanel({ apiUrl = '/api' }) {
                   ))}
                 </tbody>
               </table>
-              {!filteredInvoices.length && <p className="admin-empty">{invoices.length ? 'No invoices match your search.' : 'No invoices yet. Create your first invoice to get started.'}</p>}
+              {!filteredInvoices.length && <p className="admin-empty">{invoices.length ? 'No documents match your search.' : 'No documents yet. Create a blank page to get started.'}</p>}
+            </div>
+          ) : (
+            <div className="admin-table-wrap">
+              <table className="admin-table">
+                <thead><tr><th>Name</th><th>Email</th><th>Created</th><th>Role</th><th aria-label="Actions" /></tr></thead>
+                <tbody>
+                  {filteredAdminUsers.map((admin) => (
+                    <tr key={admin.id}>
+                      <td><strong>{admin.displayName}</strong></td>
+                      <td>{admin.email}</td>
+                      <td>{formatDate(admin.createdAt)}</td>
+                      <td><span className="admin-status status-admin">Admin</span></td>
+                      <td className="admin-actions">
+                        <button className="admin-icon-button" aria-label={'Edit ' + admin.email}
+                          onClick={() => { setError(''); setAccountDraft({ ...admin, password: '' }) }}>Edit</button>
+                        <button className="admin-icon-button is-danger" aria-label={'Delete ' + admin.email}
+                          disabled={admin.id === adminId} title={admin.id === adminId ? 'You cannot delete your own account.' : 'Delete admin account'}
+                          onClick={() => deleteAdminAccount(admin)}><Trash2 size={17} /></button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {!filteredAdminUsers.length && <p className="admin-empty">{adminUsers.length ? 'No admin accounts match your search.' : 'No admin accounts found.'}</p>}
             </div>
           )}
         </div>
         <footer className="admin-footer">Royal Yatri · Admin workspace</footer>
       </section>
 
-      {invoiceDraft && <div className="admin-modal-backdrop" onMouseDown={(event) => {
-        if (event.target === event.currentTarget && !saving) setInvoiceDraft(null)
-      }}>
-        <form className="admin-modal admin-invoice-form" onSubmit={saveInvoice}>
-          <header><div><span className="admin-eyebrow">{invoiceDraft._id ? 'UPDATE BILLING' : 'NEW BILLING'}</span><h2>{invoiceDraft._id ? 'Edit invoice' : 'Create invoice'}</h2></div>
-            <button type="button" className="admin-icon-button" aria-label="Close" onClick={() => setInvoiceDraft(null)}><X size={19} /></button></header>
-          <div className="admin-form-grid">
-            <label>Customer name<input required minLength="2" maxLength="100" value={invoiceDraft.customerName}
-              onChange={(event) => setInvoiceDraft({ ...invoiceDraft, customerName: event.target.value })} /></label>
-            <label>Email<input type="email" maxLength="254" value={invoiceDraft.email || ''}
-              onChange={(event) => setInvoiceDraft({ ...invoiceDraft, email: event.target.value })} /></label>
-            <label>Phone<input type="tel" maxLength="24" value={invoiceDraft.phone || ''}
-              onChange={(event) => setInvoiceDraft({ ...invoiceDraft, phone: event.target.value })} /></label>
-            <label>Due date<input type="date" value={invoiceDraft.dueDate || ''}
-              onChange={(event) => setInvoiceDraft({ ...invoiceDraft, dueDate: event.target.value })} /></label>
-            <label>Invoice status<select value={invoiceDraft.status} onChange={(event) => setInvoiceDraft({ ...invoiceDraft, status: event.target.value })}>
-              {invoiceStatuses.map((status) => <option key={status} value={status}>{status}</option>)}
-            </select></label>
-            <label>Tax rate (%)<input type="number" min="0" max="100" step="0.01" value={invoiceDraft.taxRate}
-              onChange={(event) => setInvoiceDraft({ ...invoiceDraft, taxRate: event.target.value })} /></label>
-          </div>
-          <div className="admin-line-items-heading"><h3>Invoice items</h3><button type="button" className="admin-text-button" onClick={() => setInvoiceDraft({
-            ...invoiceDraft, items: [...invoiceDraft.items, { description: '', quantity: 1, unitPrice: 0 }],
-          })}><Plus size={15} /> Add item</button></div>
-          <div className="admin-line-items">
-            {invoiceDraft.items.map((item, index) => <div className="admin-line-item" key={index}>
-              <label>Description<input required minLength="2" maxLength="160" value={item.description}
-                onChange={(event) => setInvoiceDraft({ ...invoiceDraft, items: invoiceDraft.items.map((line, lineIndex) => lineIndex === index ? { ...line, description: event.target.value } : line) })} /></label>
-              <label>Qty<input required type="number" min="1" max="1000" step="1" value={item.quantity}
-                onChange={(event) => setInvoiceDraft({ ...invoiceDraft, items: invoiceDraft.items.map((line, lineIndex) => lineIndex === index ? { ...line, quantity: event.target.value } : line) })} /></label>
-              <label>Price (₹)<input required type="number" min="0" max="99999999" step="0.01" value={item.unitPrice}
-                onChange={(event) => setInvoiceDraft({ ...invoiceDraft, items: invoiceDraft.items.map((line, lineIndex) => lineIndex === index ? { ...line, unitPrice: event.target.value } : line) })} /></label>
-              {invoiceDraft.items.length > 1 && <button type="button" className="admin-icon-button is-danger" aria-label="Remove item"
-                onClick={() => setInvoiceDraft({ ...invoiceDraft, items: invoiceDraft.items.filter((_, lineIndex) => lineIndex !== index) })}><Trash2 size={16} /></button>}
-            </div>)}
-          </div>
-          <label className="admin-notes-field">Notes<textarea rows="3" maxLength="1000" value={invoiceDraft.notes || ''}
-            onChange={(event) => setInvoiceDraft({ ...invoiceDraft, notes: event.target.value })} placeholder="Payment instructions or other details" /></label>
-          <footer><button type="button" className="admin-button admin-button-light" onClick={() => setInvoiceDraft(null)}>Cancel</button>
-            <button className="admin-button admin-button-primary" type="submit" disabled={saving}>{saving ? 'Saving…' : invoiceDraft._id ? 'Save changes' : 'Create invoice'}</button>
-          </footer>
-        </form>
-      </div>}
+      {invoiceDraft && <InvoiceBuilder initialDraft={invoiceDraft} apiRequest={apiRequest}
+        onSaved={loadData} onClose={() => setInvoiceDraft(null)} />}
 
       {accountDraft && <div className="admin-modal-backdrop" onMouseDown={(event) => {
         if (event.target === event.currentTarget && !saving) setAccountDraft(null)
       }}>
         <form className="admin-modal admin-account-form" onSubmit={saveAdminAccount}>
-          <header><div><span className="admin-eyebrow">ADMIN ACCESS</span><h2>Create admin account</h2></div>
+          <header><div><span className="admin-eyebrow">ADMIN ACCESS</span><h2>{accountDraft.id ? 'Manage admin account' : 'Create admin account'}</h2></div>
             <button type="button" className="admin-icon-button" aria-label="Close" onClick={() => setAccountDraft(null)}><X size={19} /></button></header>
-          <p className="admin-muted">This account will be able to manage all enquiries and invoices.</p>
+          <p className="admin-muted">{accountDraft.id ? 'Update account details or set a new password.' : 'This account will be able to manage all enquiries and invoices.'}</p>
           <div className="admin-account-fields">
             <label>Full name<input required minLength="2" maxLength="80" autoComplete="name" value={accountDraft.displayName}
               onChange={(event) => setAccountDraft({ ...accountDraft, displayName: event.target.value })} /></label>
             <label>Email address<input required type="email" maxLength="254" autoComplete="email" value={accountDraft.email}
               onChange={(event) => setAccountDraft({ ...accountDraft, email: event.target.value })} /></label>
-            <label>Password <span className="admin-field-hint">(at least 12 characters)</span>
-              <input required type="password" minLength="12" maxLength="72" autoComplete="new-password" value={accountDraft.password}
+            <label>Password <span className="admin-field-hint">{accountDraft.id ? '(leave blank to keep current password)' : '(at least 12 characters)'}</span>
+              <input required={!accountDraft.id} type="password" minLength="12" maxLength="72" autoComplete="new-password" value={accountDraft.password}
                 onChange={(event) => setAccountDraft({ ...accountDraft, password: event.target.value })} />
             </label>
           </div>
           <footer><button type="button" className="admin-button admin-button-light" onClick={() => setAccountDraft(null)}>Cancel</button>
-            <button className="admin-button admin-button-primary" type="submit" disabled={saving}>{saving ? 'Creating…' : 'Create account'}</button>
+            <button className="admin-button admin-button-primary" type="submit" disabled={saving}>
+              {saving ? 'Saving…' : accountDraft.id ? 'Save changes' : 'Create account'}</button>
           </footer>
         </form>
       </div>}
 
-      {preview && <div className="admin-modal-backdrop admin-preview-backdrop" onMouseDown={(event) => {
-        if (event.target === event.currentTarget) setPreview(null)
-      }}>
-        <section className="admin-modal admin-preview-modal">
-          <header className="admin-preview-actions"><h2>Invoice preview</h2><div>
-            <button className="admin-button admin-button-primary" onClick={() => window.print()}>Print invoice</button>
-            <button className="admin-icon-button" aria-label="Close preview" onClick={() => setPreview(null)}><X size={19} /></button>
-          </div></header>
-          <InvoicePreview invoice={preview} />
-        </section>
-      </div>}
+      {preview && <InvoiceBuilder initialDraft={preview} apiRequest={apiRequest}
+        onSaved={loadData} onClose={() => setPreview(null)} readOnly />}
     </main>
-  )
-}
-
-function InvoicePreview({ invoice }) {
-  return (
-    <article className="admin-invoice-paper">
-      <header className="admin-invoice-heading">
-        <div><strong>ROYAL YATRI</strong><span>TRAVEL & EXPERIENCES</span></div>
-        <div><small>INVOICE</small><h2>{invoice.invoiceNumber}</h2><span>Issued {formatDate(invoice.createdAt)}</span></div>
-      </header>
-      <div className="admin-invoice-meta">
-        <div><small>BILL TO</small><strong>{invoice.customerName}</strong>{invoice.email && <span>{invoice.email}</span>}{invoice.phone && <span>{invoice.phone}</span>}</div>
-        <div><small>PAYMENT</small><strong>{invoice.status.toUpperCase()}</strong><span>Due {formatDate(invoice.dueDate)}</span></div>
-      </div>
-      <table className="admin-invoice-items"><thead><tr><th>Description</th><th>Qty</th><th>Unit price</th><th>Amount</th></tr></thead>
-        <tbody>{invoice.items.map((item, index) => <tr key={index}><td>{item.description}</td><td>{item.quantity}</td>
-          <td>{formatCurrency(item.unitPrice)}</td><td>{formatCurrency(item.quantity * item.unitPrice)}</td></tr>)}</tbody>
-      </table>
-      <div className="admin-invoice-totals"><p>Subtotal <strong>{formatCurrency(invoice.subtotal)}</strong></p>
-        <p>Tax ({invoice.taxRate}%) <strong>{formatCurrency(invoice.taxAmount)}</strong></p>
-        <p className="admin-invoice-total">Total due <strong>{formatCurrency(invoice.total)}</strong></p>
-      </div>
-      {invoice.notes && <div className="admin-invoice-notes"><small>NOTES</small><p>{invoice.notes}</p></div>}
-      <footer>Thank you for choosing Royal Yatri.</footer>
-    </article>
   )
 }

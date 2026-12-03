@@ -1,16 +1,31 @@
 async function requestApi(apiUrl, path, options = {}) {
-  const { token, headers = {}, ...fetchOptions } = options
+  const { headers = {}, ...fetchOptions } = options
   const response = await fetch(apiUrl + path, {
     ...fetchOptions,
+    credentials: 'include',
     headers: {
       ...(fetchOptions.body ? { 'Content-Type': 'application/json' } : {}),
-      ...(token ? { Authorization: 'Bearer ' + token } : {}),
       ...headers,
     },
   })
-  const result = await response.json().catch(() => ({}))
+  if (response.status === 204) return {}
+  let result
+  try {
+    result = await response.json()
+  } catch {
+    const error = new Error(response.ok
+      ? 'The API returned an invalid response. Ensure the backend is running.'
+      : 'The API request could not be completed.')
+    error.status = response.status
+    throw error
+  }
   if (!response.ok) {
     const error = new Error(result.message || 'The request could not be completed.')
+    error.status = response.status
+    throw error
+  }
+  if (!result || typeof result !== 'object' || Array.isArray(result)) {
+    const error = new Error('The API returned an invalid response. Ensure the backend is running.')
     error.status = response.status
     throw error
   }
@@ -37,14 +52,43 @@ export function adminLogin(apiUrl, credentials) {
   })
 }
 
-export function createAdminAccount(apiUrl, token, account) {
-  return requestApi(apiUrl, '/admin/accounts', {
+export function adminSession(apiUrl) {
+  return requestApi(apiUrl, '/admin/session')
+}
+
+export function requestAdminAccount(apiUrl, account) {
+  return requestApi(apiUrl, '/admin/account-requests', {
     method: 'POST',
-    token,
     body: JSON.stringify(account),
   })
 }
 
-export function adminRequest(apiUrl, path, token, options = {}) {
-  return requestApi(apiUrl, path, { ...options, token })
+export function adminLogout(apiUrl) {
+  return requestApi(apiUrl, '/admin/logout', { method: 'POST' })
+}
+
+export function createAdminAccount(apiUrl, account) {
+  return requestApi(apiUrl, '/admin/accounts', {
+    method: 'POST',
+    body: JSON.stringify(account),
+  })
+}
+
+export function updateAdminAccount(apiUrl, id, account) {
+  return requestApi(apiUrl, '/admin/accounts/' + encodeURIComponent(id), {
+    method: 'PATCH',
+    body: JSON.stringify(account),
+  })
+}
+
+export function deleteAdminAccount(apiUrl, id) {
+  return requestApi(apiUrl, '/admin/accounts/' + encodeURIComponent(id), { method: 'DELETE' })
+}
+
+export function fetchAdminAccounts(apiUrl) {
+  return requestApi(apiUrl, '/admin/accounts')
+}
+
+export function adminRequest(apiUrl, path, options = {}) {
+  return requestApi(apiUrl, path, options)
 }

@@ -1,8 +1,12 @@
 const bcrypt = require('bcryptjs')
 const mongoose = require('mongoose')
+const { BCRYPT_ROUNDS } = require('./adminAuth')
 const AdminUser = require('../models/AdminUser')
+const AdminAccountRequest = require('../models/AdminAccountRequest')
+const InvoiceTemplate = require('../models/InvoiceTemplate')
 const TourPackage = require('../models/TourPackage')
 const catalogue = require('../tourCatalogue.json')
+const invoiceTemplates = require('./invoiceTemplates')
 
 async function seedInitialAdmin() {
   const email = process.env.ADMIN_EMAIL?.trim().toLowerCase()
@@ -15,7 +19,7 @@ async function seedInitialAdmin() {
   await AdminUser.create({
     displayName: process.env.ADMIN_NAME?.trim() || email.split('@')[0],
     email,
-    passwordHash: await bcrypt.hash(password, 10),
+    passwordHash: await bcrypt.hash(password, BCRYPT_ROUNDS),
   })
 }
 
@@ -24,8 +28,17 @@ async function connectDatabase() {
     dbName: process.env.MONGODB_DATABASE || 'royalyatri',
   })
   await AdminUser.init()
+  await AdminAccountRequest.init()
+  await InvoiceTemplate.init()
   await TourPackage.init()
   await seedInitialAdmin()
+  await InvoiceTemplate.bulkWrite(invoiceTemplates.map((template) => ({
+    updateOne: {
+      filter: { systemKey: template.systemKey },
+      update: { $setOnInsert: template },
+      upsert: true,
+    },
+  })))
   await TourPackage.bulkWrite(catalogue.map(({ id, ...tour }) => ({
     updateOne: {
       filter: { catalogueId: id },
