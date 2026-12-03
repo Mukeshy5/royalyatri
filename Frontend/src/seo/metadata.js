@@ -20,8 +20,8 @@ const sitePages = {
   },
 }
 
-const defaultImage = '/images/seo/taj-mahal.jpg'
-const defaultImageAlt = 'The Taj Mahal in Agra, India'
+const defaultImage = '/logo.webp'
+const defaultImageAlt = 'Royal Yatri logo'
 
 export function getMetadata(pathname) {
   const page = findTravelPage(pathname) ?? sitePages[pathname]

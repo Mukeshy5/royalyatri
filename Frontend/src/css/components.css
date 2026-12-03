@@ -216,17 +216,37 @@
 
 .tour-card h3 a { color: inherit; }
 
-.tour-card p {
+.tour-card-details {
+  display: grid;
+  gap: 10px;
   margin: 0 0 16px;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.55;
-  flex: 1;
+}
+
+.tour-card-details > div {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+
+.tour-card-details dt {
+  color: var(--muted-soft);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.tour-card-details dd {
+  margin: 0;
+  color: var(--forest-deep);
+  font-size: 13px;
+  line-height: 1.45;
 }
 
 .tour-card-bottom {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: baseline;
   margin-top: auto;
   padding-top: 12px;
@@ -234,18 +254,6 @@
 }
 
 .tour-card-bottom span { font-size: 13px; color: var(--muted); }
-
-.tour-card-bottom strong {
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--forest-deep);
-}
-
-.tour-card-bottom small {
-  font-size: 11px;
-  color: var(--muted-soft);
-  font-weight: 500;
-}
 
 .callout h2 {
   margin: 0 0 12px;

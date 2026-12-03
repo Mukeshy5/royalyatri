@@ -1,5 +1,4 @@
 import { getAssetByPath } from './assetLibrary.js'
-import { featuredTourPackages } from './seo/featuredTourPackages.js'
 
 export const homeHero = {
   src: '/images/home/kerala-backwaters.webp',
@@ -17,8 +16,6 @@ const tours = 'tour-packages/'
 const india = 'india/'
 const generated = '/images/travel/'
 
-const taj = photo('/images/seo/taj-mahal.jpg', 'The Taj Mahal, Agra', 'The marble Taj Mahal across its formal reflecting pool', 'Leave time to walk through the formal gardens and see the marble in changing light.')
-taj.credit = featuredTourPackages.find(({ heroImage }) => heroImage === taj.file)?.heroCredit
 const agraFort = photo(places + 'uttar-pradesh/uttar-pradesh1.jpg', 'Agra Fort', 'The red sandstone ramparts and entrance to Agra Fort', 'Give the fort its own sightseeing block to explore the courtyards and palace rooms at an easy pace.')
 const amber = photo(tours + 'jaipur/jaipur.jpg', 'Amber Fort, Jaipur', 'Amber Fort spreading across the hill above Maota Lake', 'Allow a separate outing for the hilltop fort and its courtyards on the outskirts of Jaipur.')
 const hawa = photo(places + 'rajasthan/rajasthan.jpg', 'Hawa Mahal, Jaipur', 'Rows of latticed windows on the pink sandstone facade of Hawa Mahal', 'See the facade on a walk through the old city, with time for the nearby bazaars.')
@@ -35,20 +32,11 @@ const tiger = photo(generated + 'tiger-habitat.webp', 'Bengal tiger in woodland'
 const goa = photo(places + 'goa/Goa.avif', 'Goa’s coast', 'Golden sand and palms on a wide beach beside the Arabian Sea', 'Choose a coastal base with the beach access and dining options that suit your group.')
 const goaBay = photo(places + 'goa/Goa1.avif', 'A sheltered bay in Goa', 'Turquoise water and a tree-lined beach viewed across a bay', 'Keep time free between coastal outings so you can explore one beach area at your own pace.')
 const beachDay = photo(places + 'goa/Goa2.avif', 'A palm-lined beach', 'Coconut palms leaning over a strip of pale sand', 'Compare the beaches on your route for shade, local transport and places to eat nearby.')
-const palolem = photo('/images/seo/palolem.jpg', 'Palolem Beach, South Goa', 'The broad curve of Palolem Beach backed by palms', 'Spend an unhurried day along the bay and check local sea conditions before swimming.')
-palolem.credit = {
-  author: 'iMahesh',
-  source: 'https://commons.wikimedia.org/wiki/File:Palolem_Beach,_South_Goa.jpg',
-  license: 'CC BY-SA 4.0',
-  licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
-}
 const houseboat = photo(places + 'kerala/kerala.avif', 'Kerala’s backwaters', 'A long covered houseboat reflected in a palm-lined waterway', 'Set aside part of the trip for a boat outing in the backwaters.')
 const canal = photo(places + 'kerala/kerala1.avif', 'Palm-lined waterways in Kerala', 'A thatched houseboat on a quiet canal beneath coconut palms', 'Ask whether a short cruise, a smaller canal boat or an overnight houseboat fits your route.')
 const tea = photo(places + 'kerala/kerala2.avif', 'Kerala’s tea country', 'Rows of bright green tea bushes on misty hillsides', 'Leave a morning for hill roads, plantation views and a walk if conditions allow.')
 const himachal = photo(places + 'himachal-pradesh/himachal pradesh.avif', 'Himachal’s hill country', 'Hillside rooftops above a band of clouds and forested ridges', 'Plan around the drive to your hill base and leave an afternoon for nearby walks.')
 const himachalRiver = photo(places + 'himachal-pradesh/himachal pradesh1.avif', 'A mountain river in Himachal Pradesh', 'A river running through boulders beneath pine-covered slopes', 'Look for a valley base if you want riverside time and short outings from one stay.')
-const manali = photo('/images/seo/manali-valley.jpg', 'The Manali Valley', 'Forested hills and mountains rising above the Manali Valley', 'Keep a day flexible for a valley outing and choose stops according to local road conditions.')
-manali.credit = featuredTourPackages.find(({ heroImage }) => heroImage === manali.file)?.heroCredit
 const mountainFlight = photo(tours + 'manali-volvo-package/manali-volvo-package2.jpg', 'Paragliding in the mountains', 'A paraglider crossing a backdrop of snow-streaked peaks', 'Ask about operating conditions and suitability if you want to include a guided outdoor activity.')
 const rishikesh = photo(india + 'things-to-do-in-india/things-to-do-in-india3.jpg', 'The Ganga at Rishikesh', 'A riverside temple and footbridge against the Himalayan foothills', 'Allow time to explore both sides of the river and check crossing options for your dates.')
 const kedarnath = photo(places + 'uttarakhand/uttarakhand.jpg', 'Kedarnath Temple, Uttarakhand', 'The stone Kedarnath shrine below snow-covered mountains', 'Plan this pilgrimage around the approach, seasonal access and time to rest at altitude.')
@@ -103,11 +91,11 @@ const singapore = photo(generated + 'singapore.webp', 'Marina Bay, Singapore', '
 const europe = photo(generated + 'europe.webp', 'A rail journey in the Swiss Alps', 'A red train crossing an arched stone viaduct above an evergreen valley', 'Compare rail connections before picking your overnight stops, especially on a multi-city trip.', true)
 const sriLanka = photo(generated + 'sri-lanka.webp', 'Sigiriya, Sri Lanka', 'The flat-topped Sigiriya rock rising above a green forest canopy', 'Ask for time to visit the gardens and decide whether the climb suits your group.', true)
 
-const indiaRoutes = [taj, hawa, houseboat, himachal]
-const goldenTriangle = [taj, indiaGate, amber, agraFort]
-const coast = [goa, goaBay, palolem]
+const indiaRoutes = [agraFort, hawa, houseboat, himachal]
+const goldenTriangle = [indiaGate, amber, agraFort]
+const coast = [goa, goaBay, beachDay]
 const kerala = [houseboat, tea, canal]
-const mountains = [himachal, himachalRiver, manali]
+const mountains = [himachal, himachalRiver, mountainFlight]
 const travelBooking = [booking, train, room]
 const adventure = [trek, mountainFlight, ski]
 const heritage = [hawa, amber, agraFort, hampi]
@@ -117,7 +105,7 @@ const luxury = [heritageStay, resort, seaRoom]
 const statePhotos = {
   rajasthan: [hawa, mehrangarh, jaisalmer, dunes],
   'himachal-pradesh': mountains,
-  'uttar-pradesh': [taj, agraFort, varanasi, sarnath],
+  'uttar-pradesh': [agraFort, varanasi, sarnath],
   uttarakhand: [uttarakhand, kedarnath, rishikesh, uttarakhandHills],
   kerala,
   karnataka: [hampi, virupaksha],
@@ -135,7 +123,7 @@ const statePhotos = {
 }
 
 const regionPhotos = {
-  'north-india': [hawa, himachal, taj, rishikesh],
+  'north-india': [hawa, himachal, agraFort, rishikesh],
   'south-india': [houseboat, hampi, shoreTemple, gandikota],
   'east-india': [kolkata, bodhGaya, sikkimLake, jharkhand],
   'west-india': [goa, mumbai, unity],
@@ -146,7 +134,7 @@ const localPhotos = {
   'rajasthan/jaisalmer': [jaisalmer, dunes],
   'rajasthan/jodhpur': [mehrangarh, hawa],
   'rajasthan/ranthambore': [tiger, hawa],
-  'himachal-pradesh/manali': [manali, himachalRiver, mountainFlight],
+  'himachal-pradesh/manali': [himachal, himachalRiver, mountainFlight],
   'himachal-pradesh/hill-stations': mountains,
   'uttar-pradesh/varanasi': [varanasi, varanasiEvening, sarnath],
   'uttarakhand/rishikesh': [rishikesh, uttarakhand],
@@ -158,7 +146,7 @@ const localPhotos = {
   'karnataka/hampi': statePhotos.karnataka,
   'bihar/bodh-gaya': [bodhGaya],
   'sikkim/gangtok': [gangtok, sikkimTown],
-  'goa/palolem': [palolem, goaBay],
+  'goa/palolem': [goaBay, beachDay],
   'goa/beach-holidays': coast,
   'west-bengal/kolkata': [kolkata, bengal],
   'maharashtra/mumbai': [mumbai, sahyadri],
@@ -179,15 +167,15 @@ const routes = {
   '/faq': [train, pickup, room],
   '/404': [himachalRiver],
   '/destinations-in-india': [amber, houseboat, goa, himachal],
-  '/destinations/agra': [taj, agraFort, guideAtTaj],
-  '/destinations/agra/taj-mahal': [taj, guideAtTaj, agraFort],
-  '/destinations/agra/agra-fort': [agraFort, taj],
+  '/destinations/agra': [agraFort, guideAtTaj],
+  '/destinations/agra/taj-mahal': [guideAtTaj, agraFort],
+  '/destinations/agra/agra-fort': [agraFort, guideAtTaj],
   '/destinations/jaipur': [hawa, amber, cityPalace],
   '/destinations/jaipur/amber-fort': [amber, hawa, cityPalace],
   '/destinations/jaipur/city-palace': [cityPalace, hawa, amber],
   '/destinations/goa': coast,
   '/destinations/goa/north-goa': [goa, goaBay],
-  '/destinations/goa/south-goa': [palolem, goaBay],
+  '/destinations/goa/south-goa': [goaBay, beachDay],
   '/destinations/kashmir': [kashmir, srinagar, snow],
   '/destinations/kashmir/srinagar': [srinagar, kashmir, snow],
   '/destinations/kashmir/gulmarg': [snow, kashmir],
@@ -200,12 +188,12 @@ const routes = {
   '/india/states': [hawa, hampi, goa, varanasi],
   '/india/union-territories': [andaman, ladakh, indiaGate],
   '/india/uttar-pradesh': statePhotos['uttar-pradesh'],
-  '/india/uttar-pradesh/agra': [taj, agraFort],
-  '/india/uttar-pradesh/agra/taj-mahal': [taj, guideAtTaj, agraFort],
+  '/india/uttar-pradesh/agra': [agraFort, guideAtTaj],
+  '/india/uttar-pradesh/agra/taj-mahal': [guideAtTaj, agraFort],
   '/india-tour-packages': indiaRoutes,
-  '/india-travel-packages': [indiaGate, taj, houseboat, amber],
+  '/india-travel-packages': [indiaGate, agraFort, houseboat, amber],
   '/india-tours-for-foreigners': [guideAtTaj, hawa, houseboat],
-  '/best-tours-in-india': [amber, taj, houseboat, manali],
+  '/best-tours-in-india': [amber, agraFort, houseboat, himachal],
   '/places-to-visit-in-india': indiaRoutes,
   '/travel-booking-india': travelBooking,
   '/book-a-tour-in-india': travelBooking,
@@ -225,20 +213,20 @@ const routes = {
   '/india-luxury-tours': luxury,
   '/family-tour-packages-india': [houseboat, amber, room],
   '/taxi-booking-india': [pickup, road],
-  '/things-to-do-in-india': [houseboat, rishikesh, hawa, taj],
+  '/things-to-do-in-india': [houseboat, rishikesh, hawa, agraFort],
   '/india-cultural-tours': [hawa, varanasi, tamilTemple, nagaland],
   '/india-heritage-tours': heritage,
   '/india-wildlife-safari': [tiger],
   '/india-spiritual-tours': [varanasi, bodhGaya, kedarnath],
-  '/packages/category/honeymoon': [palolem, canal, seaRoom],
+  '/packages/category/honeymoon': [goaBay, canal, seaRoom],
   '/packages/category/budget': [train, room, guideAtTaj],
   '/golden-triangle-tour': goldenTriangle,
   '/golden-triangle-tour-india': goldenTriangle,
-  '/taj-mahal-tour-booking': [taj, guideAtTaj, agraFort],
+  '/taj-mahal-tour-booking': [guideAtTaj, agraFort],
   '/tour-packages/golden-triangle': goldenTriangle,
   '/tour-packages/rajasthan-tour': [hawa, mehrangarh, amber],
   '/tour-packages/varanasi-tour': localPhotos['uttar-pradesh/varanasi'],
-  '/tour-packages/manali-volvo-package': [manali, road, mountainFlight],
+  '/tour-packages/manali-volvo-package': [himachalRiver, road, mountainFlight],
   '/tour-packages/uttarakhand': [uttarakhand, rishikesh, uttarakhandHills],
   '/tour-packages/jaipur': [amber, hawa, cityPalace],
   '/tour-packages/kashmir': [srinagar, kashmir, snow],

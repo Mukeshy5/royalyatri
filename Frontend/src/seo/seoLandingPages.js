@@ -254,9 +254,8 @@ export const seoLandingPages = [
     title: 'South Goa Travel Guide: Beaches and Relaxed Stays',
     description: 'Plan a South Goa visit around its beaches and villages, with guidance on seasons, road transfers, accommodation and local safety.',
     intro: 'South Goa suits a slower coastal itinerary, but services and distances vary between beaches. Choose a base carefully and plan how you will reach meals, sights and transport.',
-    heroImage: '/images/seo/palolem.jpg',
-    heroAlt: 'Palolem Beach and the coastal bay in South Goa',
-    heroCredit: {"author":"iMahesh","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0/","source":"https://commons.wikimedia.org/wiki/File:Palolem_Beach,_South_Goa.jpg"},
+    heroImage: '/logo.webp',
+    heroAlt: 'Royal Yatri logo',
     highlights: [
       { title: 'Colva and nearby villages', detail: 'A developed coastal base with local services and access to a wider stretch of the southern shoreline.' },
       { title: 'Agonda and Palolem', detail: 'These beach areas offer different levels of activity; compare the exact location and seasonal facilities.' },

@@ -246,17 +246,14 @@ function PackageCard({ tour, showLiveDetails }) {
         <span className="tour-image-arrow"><Arrow diagonal /></span>
       </a>
       <div className="tour-card-body">
-        <div className="tour-meta">
-          <span>{tour.region}</span>
-          {showLiveDetails && <span className="tour-rating">&#9733; {tour.rating}</span>}
-        </div>
+        {showLiveDetails && <div className="tour-meta"><span className="tour-rating">&#9733; {tour.rating}</span></div>}
         <h3><a href={enquiryHref}>{tour.name}</a></h3>
-        <p>{tour.summary}</p>
+        <dl className="tour-card-details">
+          <div><dt>Route</dt><dd>{tour.region}</dd></div>
+          <div><dt>Trip length</dt><dd>{tour.duration}</dd></div>
+        </dl>
         <div className="tour-card-bottom">
-          <span>{tour.duration}</span>
-          {showLiveDetails
-            ? <strong>&#8377;{Number(tour.price).toLocaleString('en-IN')} <small>/ person</small></strong>
-            : <a className="text-link" href={enquiryHref}>Request a quote</a>}
+          <a className="text-link" href={enquiryHref}>Request a quote</a>
         </div>
       </div>
     </article>
@@ -812,7 +809,7 @@ export function ContactPage({ search, apiUrl = '/api' }) {
   const [message, setMessage] = React.useState('')
   const [whatsappLink, setWhatsappLink] = React.useState('')
 
-  async function submitEnquiry(event) {
+  async function handleEnquirySubmit(event) {
     event.preventDefault()
     const form = event.currentTarget
     const formData = new FormData(form)
@@ -873,7 +870,7 @@ export function ContactPage({ search, apiUrl = '/api' }) {
           </div>
           <div className="contact-detail"><span>OFFICE HOURS</span><strong>Monday to Saturday, 9am&ndash;6pm IST</strong></div>
         </div>
-        <form className="contact-form" aria-labelledby="enquiry-heading" onSubmit={submitEnquiry}>
+        <form className="contact-form" aria-labelledby="enquiry-heading" onSubmit={handleEnquirySubmit}>
           <h2 id="enquiry-heading">Tell us about your trip</h2>
           <div className="form-row">
             <label>Your name<input name="name" autoComplete="name" required minLength="2" maxLength="80" placeholder="Full name" /></label>
