@@ -1,3 +1,4 @@
+import { Local } from '../../i18n/Localized.jsx'
 import { packagesPath, priorityTourPackagePages } from '../../seo/tourPackagePages.js'
 import NavigationMenu from './NavigationMenu.jsx'
 
@@ -10,13 +11,13 @@ export default function IndiaMenu({ label = 'India Trip', pathname, activePanel,
     <NavigationMenu label={label} id="india-navigation" active={active}
       activePanel={activePanel} setActivePanel={setActivePanel} keepOpenOnHoverClick
     >
-      <ul className="india-menu-links" aria-label="India travel and booking options">
+      <Local.ul className="india-menu-links" aria-label="India travel and booking options">
         {indiaLinks.map(({ title, path }) => (
-          <li key={path}>
-            <a href={path} aria-current={pathname === path ? 'page' : undefined}>{title}</a>
-          </li>
+          <Local.li key={path}>
+            <Local.a href={path} aria-current={pathname === path ? 'page' : undefined}>{title}</Local.a>
+          </Local.li>
         ))}
-      </ul>
+      </Local.ul>
     </NavigationMenu>
   )
 }

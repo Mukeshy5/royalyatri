@@ -1,3 +1,4 @@
+import { Local } from '../../i18n/Localized.jsx'
 import Breadcrumbs from './Breadcrumbs.jsx'
 import { getBrandLogoUrl } from '../../assetLibrary.js'
 import { featuredTourPackages } from '../../seo/featuredTourPackages.js'
@@ -8,19 +9,19 @@ import { TravelGallery } from './TravelPhoto.jsx'
 
 export function TourPackageLinks({ heading, packages }) {
   return (
-    <section className="section tour-package-related">
-      <h2>{heading}</h2>
-      <ul className="tour-package-links">
+    <Local.section className="section tour-package-related">
+      <Local.h2>{heading}</Local.h2>
+      <Local.ul className="tour-package-links">
         {packages.map((tour) => (
-          <li key={tour.path}>
-            <a href={tour.path}>
-              <span className="tour-package-link-name">{tour.menuLabel}</span>
-              <span className="tour-package-link-route">{tour.route} · {tour.itinerary.length} days</span>
-            </a>
-          </li>
+          <Local.li key={tour.path}>
+            <Local.a href={tour.path}>
+              <Local.span className="tour-package-link-name">{tour.menuLabel}</Local.span>
+              <Local.span className="tour-package-link-route">{tour.route} · {tour.itinerary.length} days</Local.span>
+            </Local.a>
+          </Local.li>
         ))}
-      </ul>
-    </section>
+      </Local.ul>
+    </Local.section>
   )
 }
 
@@ -41,53 +42,53 @@ export default function TourPackageLanding({ page }) {
   ]
 
   return (
-    <article className="tour-package-page">
+    <Local.article className="tour-package-page">
       <Breadcrumbs page={page} />
       <PageMasthead label="Tour itinerary" title={page.title} intro={page.intro} photo={heroPhoto} variant="tour">
         <dl className="tour-package-facts">
-          <div><dt>Suggested duration</dt><dd>{page.itinerary.length} days</dd></div>
-          <div><dt>Route</dt><dd>{page.route}</dd></div>
+          <Local.div><Local.dt>Suggested duration</Local.dt><Local.dd>{page.itinerary.length} days</Local.dd></Local.div>
+          <Local.div><Local.dt>Route</Local.dt><Local.dd>{page.route}</Local.dd></Local.div>
         </dl>
-        <div className="travel-masthead-actions">
-          <a className="button button-light" href={action.href}>{action.label}</a>
-        </div>
+        <Local.div className="travel-masthead-actions">
+          <Local.a className="button button-light" href={action.href}>{action.label}</Local.a>
+        </Local.div>
       </PageMasthead>
       <PageContents links={contents} />
-      <div className="section tour-package-details" id="itinerary">
-        <section>
-          <h2>Suggested itinerary</h2>
-          <ol className="tour-package-days" role="list">
+      <Local.div className="section tour-package-details" id="itinerary">
+        <Local.section>
+          <Local.h2>Suggested itinerary</Local.h2>
+          <Local.ol className="tour-package-days" role="list">
             {page.itinerary.map(([title, detail], index) => (
-              <li key={title}>
-                <span className="tour-package-day">Day {index + 1}</span>
-                <div><h3>{title}</h3><p>{detail}</p></div>
-              </li>
+              <Local.li key={title}>
+                <Local.span className="tour-package-day">Day {index + 1}</Local.span>
+                <Local.div><Local.h3>{title}</Local.h3><Local.p>{detail}</Local.p></Local.div>
+              </Local.li>
             ))}
-          </ol>
-        </section>
-        <aside className="tour-package-plan">
-          <h2>Plan your trip</h2>
-          <p>Share your dates and group size for a quote with itemised stays, transfers and sightseeing.</p>
-          <ul>{page.planning.map((note) => <li key={note}>{note}</li>)}</ul>
-          <a className="button button-dark" href={action.href}>{action.label}</a>
-          <ul className="tour-package-guide-links" aria-label="Destination guides">
+          </Local.ol>
+        </Local.section>
+        <Local.aside className="tour-package-plan">
+          <Local.h2>Plan your trip</Local.h2>
+          <Local.p>Share your dates and group size for a quote with itemised stays, transfers and sightseeing.</Local.p>
+          <Local.ul>{page.planning.map((note) => <Local.li key={note}>{note}</Local.li>)}</Local.ul>
+          <Local.a className="button button-dark" href={action.href}>{action.label}</Local.a>
+          <Local.ul className="tour-package-guide-links" aria-label="Destination guides">
             {page.links.map((path) => {
               const guide = findTravelPage(path)
-              return <li key={path}><a href={path}>{guide.breadcrumbLabel ?? guide.title}</a></li>
+              return <Local.li key={path}><Local.a href={path}>{guide.breadcrumbLabel ?? guide.title}</Local.a></Local.li>
             })}
-          </ul>
-        </aside>
-      </div>
+          </Local.ul>
+        </Local.aside>
+      </Local.div>
       <TravelGallery photos={gallery} title="What to see along the route" />
-      <section className="section tour-package-questions" id="tour-faqs">
-        <h2>Tour FAQs</h2>
-        <div className="seo-faq-list">
+      <Local.section className="section tour-package-questions" id="tour-faqs">
+        <Local.h2>Tour FAQs</Local.h2>
+        <Local.div className="seo-faq-list">
           {page.faqs.map(({ question, answer }) => (
-            <details key={question}><summary>{question}</summary><p>{answer}</p></details>
+            <Local.details key={question}><Local.summary>{question}</Local.summary><Local.p>{answer}</Local.p></Local.details>
           ))}
-        </div>
-      </section>
+        </Local.div>
+      </Local.section>
       <TourPackageLinks heading="Explore more tours" packages={related} />
-    </article>
+    </Local.article>
   )
 }

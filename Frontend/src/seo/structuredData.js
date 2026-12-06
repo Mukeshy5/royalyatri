@@ -3,34 +3,37 @@ import { supportEmail, supportWhatsAppNumber, supportWhatsAppUrl } from '../cont
 import { canonicalUrl, siteLanguage, siteName } from './canonical.js'
 import { getPageBreadcrumbs } from './seoLandingPages.js'
 import { findTravelPage, packagesPath } from './travelPages.js'
+import { getTranslation, localizedLink, localizedPath } from '../i18n/publication.js'
 
 const organization = { '@id': canonicalUrl('/#organization') }
 const website = { '@id': canonicalUrl('/#website') }
 const destinationTypes = new Set(['destination', 'region', 'state', 'city', 'india'])
 
-export function getStructuredData(pathname, metadata) {
+export function getStructuredData(pathname, metadata, language = siteLanguage) {
   if (!metadata.canonical) return undefined
 
   const page = findTravelPage(pathname)
-  const url = canonicalUrl(pathname)
+  const url = canonicalUrl(localizedPath(language, pathname))
+  const messages = getTranslation(language, pathname)?.messages
+  const text = (value) => messages?.[value] ?? value
   const pageId = url + '#webpage'
   const webPage = {
     '@type': pathname === '/about' ? 'AboutPage' : pathname === '/contact' ? 'ContactPage' : 'WebPage',
     '@id': pageId,
     url,
-    name: page?.title ?? metadata.title,
+    name: page ? text(page.title) : metadata.title,
     description: metadata.description,
     primaryImageOfPage: { '@type': 'ImageObject', url: metadata.image },
     isPartOf: website,
     publisher: organization,
-    inLanguage: siteLanguage,
+    inLanguage: language,
   }
   const graph = [
     {
       '@type': ['Organization', 'TravelAgency'],
       ...organization,
       name: siteName,
-      url: canonicalUrl('/'),
+      url: canonicalUrl('/en/'),
       logo: { '@type': 'ImageObject', url: canonicalUrl(getBrandLogoUrl()) },
       email: supportEmail,
       telephone: supportWhatsAppNumber.replaceAll(' ', ''),
@@ -42,7 +45,7 @@ export function getStructuredData(pathname, metadata) {
       '@type': 'WebSite',
       ...website,
       name: siteName,
-      url: canonicalUrl('/'),
+      url: canonicalUrl('/en/'),
       publisher: organization,
       inLanguage: siteLanguage,
     },
@@ -59,13 +62,13 @@ export function getStructuredData(pathname, metadata) {
       itemListElement: breadcrumbs.map(({ label, path }, index) => ({
         '@type': 'ListItem',
         position: index + 1,
-        name: label,
-        item: canonicalUrl(path),
+        name: text(label),
+        item: canonicalUrl(localizedLink(language, path)),
       })),
     })
 
     const entity = {
-      name: page.title,
+      name: text(page.title),
       description: metadata.description,
       url,
       image: metadata.image,
@@ -75,7 +78,7 @@ export function getStructuredData(pathname, metadata) {
         '@type': page.pageType === 'attraction' ? 'TouristAttraction' : 'TouristDestination',
         '@id': url + '#destination',
         ...entity,
-        name: page.breadcrumbLabel ?? page.title,
+        name: text(page.breadcrumbLabel ?? page.title),
       })
       webPage.mainEntity = { '@id': url + '#destination' }
     }
@@ -90,8 +93,8 @@ export function getStructuredData(pathname, metadata) {
           itemListElement: page.itinerary.map(([name, description], index) => ({
             '@type': 'ListItem',
             position: index + 1,
-            name,
-            description,
+            name: text(name),
+            description: text(description),
           })),
         },
       })
@@ -107,21 +110,21 @@ export function getStructuredData(pathname, metadata) {
       })
       webPage.mainEntity = { '@id': url + '#travel-service' }
     }
-    if (page.pageType === 'guide') {
+    if (page.pageType === 'guide' || page.pageType === 'article') {
       graph.push({
         '@type': 'Article',
         '@id': url + '#article',
-        headline: page.title,
+        headline: text(page.title),
         description: metadata.description,
         image: metadata.image,
         mainEntityOfPage: { '@id': pageId },
         author: organization,
         publisher: organization,
-        inLanguage: siteLanguage,
+        inLanguage: language,
       })
       webPage.mainEntity = { '@id': url + '#article' }
     }
-    if (page.path === packagesPath || page.pageType === 'directory') webPage['@type'] = 'CollectionPage'
+    if (page.path === packagesPath || ['directory', 'blog'].includes(page.pageType)) webPage['@type'] = 'CollectionPage'
   }
 
   return { '@context': 'https://schema.org', '@graph': graph }

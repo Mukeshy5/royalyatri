@@ -5,6 +5,7 @@ const AdminUser = require('../models/AdminUser')
 const AdminAccountRequest = require('../models/AdminAccountRequest')
 const InvoiceTemplate = require('../models/InvoiceTemplate')
 const TourPackage = require('../models/TourPackage')
+const LocalizedPage = require('../models/LocalizedPage')
 const catalogue = require('../tourCatalogue.json')
 const invoiceTemplates = require('./invoiceTemplates')
 
@@ -31,6 +32,7 @@ async function connectDatabase() {
   await AdminAccountRequest.init()
   await InvoiceTemplate.init()
   await TourPackage.init()
+  await LocalizedPage.init()
   await seedInitialAdmin()
   await InvoiceTemplate.bulkWrite(invoiceTemplates.map((template) => ({
     updateOne: {

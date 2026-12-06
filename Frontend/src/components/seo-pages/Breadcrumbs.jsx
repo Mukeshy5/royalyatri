@@ -1,3 +1,4 @@
+import { Local } from '../../i18n/Localized.jsx'
 import { getPageBreadcrumbs } from '../../seo/seoLandingPages.js'
 import { findTravelPage } from '../../seo/travelPages.js'
 
@@ -5,14 +6,14 @@ export default function Breadcrumbs({ page }) {
   const items = getPageBreadcrumbs(page, findTravelPage)
 
   return (
-    <nav className="seo-breadcrumbs" aria-label="Breadcrumb">
-      <ol>
+    <Local.nav className="seo-breadcrumbs" aria-label="Breadcrumb">
+      <Local.ol>
         {items.map(({ label, path }) => (
-          <li key={path}>
-            {path === page.path ? <span aria-current="page">{label}</span> : <a href={path}>{label}</a>}
-          </li>
+          <Local.li key={path}>
+            {path === page.path ? <Local.span aria-current="page">{label}</Local.span> : <Local.a href={path}>{label}</Local.a>}
+          </Local.li>
         ))}
-      </ol>
-    </nav>
+      </Local.ol>
+    </Local.nav>
   )
 }

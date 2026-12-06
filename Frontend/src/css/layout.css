@@ -15,8 +15,6 @@
 .brand { display: inline-flex; align-items: center; flex-shrink: 0; }
 .brand-logo { width: clamp(104px, 10.8vw, 154px); max-height: 58px; object-fit: contain; }
 .header-actions { display: flex; flex: 0 0 auto; align-items: center; gap: clamp(9px, 1.6vw, 20px); }
-.header-support { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--forest); font-size: .875rem; font-weight: 700; }
-.header-support:hover { text-decoration: underline; text-underline-offset: 3px; }
 .header-booking { flex-shrink: 0; white-space: nowrap; }
 .main-nav {
   display: flex;
@@ -112,13 +110,12 @@
 .india-menu-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 14px; }
 .tour-package-menu-links a { min-height: 44px; }
 
-@media (min-width: 1051px) {
+@media (min-width: 1201px) {
   .navigation-menu:has(> #tour-package-navigation) { position: relative; }
   #tour-package-navigation { left: 0; width: 264px; padding: 8px; transform: none; }
 }
-@media (max-width: 1050px) {
+@media (max-width: 1200px) {
   .header-actions { margin-inline-start: auto; }
-  .header-support { display: none; }
   .menu-toggle { order: 1; display: flex; flex: 0 0 44px; flex-direction: column; align-items: center; justify-content: center; gap: 5px; }
   .main-nav {
     display: none;

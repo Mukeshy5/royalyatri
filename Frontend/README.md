@@ -4,25 +4,25 @@ The active frontend is a Vite + React site. Its navigation leads to destinations
 
 ## Run locally
 
-Start the API from `RoyalYatraBackend`:
+Start the API from `Backend`:
 
 ```sh
 npm run dev
 ```
 
-In another terminal, start the frontend from `RoyalYatraFrontend`:
+In another terminal, start the frontend from `Frontend`:
 
 ```sh
 npm run dev
 ```
 
-Vite proxies `/api` requests to `http://localhost:5000`. The API serves curated tours and saves contact enquiries to `RoyalYatraBackend/data/enquiries.jsonl`.
+Vite proxies `/api` requests to `http://localhost:5000`. The API reads the tour catalogue and saves contact enquiries in MongoDB.
 
 Set `CORS_ORIGIN` in the backend environment when the frontend is hosted on another origin. Set `VITE_API_BASE_URL` in the frontend environment to use a separately hosted API.
 
 Run `npm run build` in the frontend directory to create a production build.
 
-The Destinations in India directory is available at `/destinations-in-india`, with region, state, city and travel-intent guides generated from the editorial registry in `src/seo/destinationDirectory.js`.
+The Destinations in India directory uses `/en/destinations-in-india`. The previous URL redirects permanently to the English route.
 
 ## Search and deployment
 
@@ -32,4 +32,4 @@ Publish the entire build output, including the per-route index.html files and 40
 
 Optional GOOGLE_SITE_VERIFICATION and BING_SITE_VERIFICATION values add the HTML verification meta tags. After deployment, verify the property you control and submit the generated sitemap in Google Search Console and Bing Webmaster Tools. GA4 needs your own web data stream, tag and consent configuration.
 
-See [SEO audit](SEO-AUDIT.md) for the verification results and route inventory.
+See the [international implementation report](../INTERNATIONAL.md) for locale coverage, deployment, and testing.

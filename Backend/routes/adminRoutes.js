@@ -24,6 +24,7 @@ const {
 const {
   deleteEnquiry, listEnquiries, updateEnquiry,
 } = require('../controllers/enquiryController')
+const international = require('../controllers/internationalAdminController')
 
 const router = express.Router()
 
@@ -62,5 +63,16 @@ router.get('/templates', databaseRequired, requireAdmin, listInvoiceTemplates)
 router.post('/templates', databaseRequired, requireAdmin, createInvoiceTemplate)
 router.put('/templates/:id', databaseRequired, requireAdmin, updateInvoiceTemplate)
 router.delete('/templates/:id', databaseRequired, requireAdmin, deleteInvoiceTemplate)
+
+router.use('/international', databaseRequired, requireAdmin)
+router.get('/international', international.readSettings)
+router.put('/international', international.updateSettings)
+router.post('/international/rates/refresh', international.refreshRates)
+router.get('/international/pages', international.listPages)
+router.get('/international/page', international.getPage)
+router.put('/international/page', international.savePage)
+router.post('/international/page/draft', international.translatePage)
+router.get('/international/tours', international.listTours)
+router.put('/international/tours/:id', international.saveTour)
 
 module.exports = router

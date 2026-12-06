@@ -18,36 +18,65 @@
   to { opacity: 1; transform: none; }
 }
 
+@keyframes scroll-reveal {
+  from { opacity: var(--reveal-start-opacity, .42); translate: 0 var(--reveal-distance, 16px); }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes coming-soon-icon-enter {
+  from { translate: -3px 4px; rotate: -9deg; }
+  to { translate: 0 0; rotate: 0deg; }
+}
+
 .route-page-enter { animation: route-page-enter .42s cubic-bezier(.2, .7, .2, 1); }
 .site-header { animation: header-enter .38s ease-out; }
 .navigation-menu-panel { transform-origin: top center; animation: menu-enter .2s ease-out both; }
 .coastal-hero-content > div { animation: hero-copy-enter .7s cubic-bezier(.2, .7, .2, 1) .08s both; }
 
 .reveal-on-scroll {
-  transform: translateY(10px);
-  transition: transform .45s cubic-bezier(.2, .7, .2, 1) var(--reveal-delay, 0ms);
-}
-.reveal-on-scroll.is-revealed, .reveal-on-scroll:focus-within { transform: none; }
-
-:where(.destination-directory-card, .directory-package-card, .seo-highlight-card, .seo-travel-info-grid article,
-.planning-detail-grid article, .leadership-card, .tour-package-links a, .travel-links a) {
-  transition: transform .24s ease, box-shadow .24s ease, border-color .24s ease;
-}
-:where(.destination-directory-card, .directory-package-card, .seo-highlight-card, .seo-travel-info-grid article,
-.planning-detail-grid article, .leadership-card, .tour-package-links a, .travel-links a):hover {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-soft);
+  animation: scroll-reveal .5s cubic-bezier(.18, .7, .26, 1) var(--reveal-delay, 0ms) backwards;
 }
 
-.travel-photo-media img, .story-image img, .leadership-card img, .destination-directory-card-image {
-  transition: transform .55s cubic-bezier(.2, .7, .2, 1), filter .35s ease;
+@media (prefers-reduced-motion: no-preference) {
+  .international-coming-soon.reveal-on-scroll .international-coming-soon-icon {
+    animation: coming-soon-icon-enter .42s ease-out var(--reveal-delay, 0ms) backwards;
+  }
+
+  :is(.coastal-destination-card, .coastal-experience-card, .coastal-offer-card, .service-highlight-card,
+  .featured-tour-card, .tour-card, .destination-card, .destination-directory-card, .destination-region-card,
+  .directory-package-card, .seo-highlight-card, .world-destinations > a, .coastal-gallery-grid > figure,
+  .seo-travel-info-grid > article, .planning-detail-grid > article, .leadership-card, .tour-package-links a, .travel-links > a) {
+    transition: transform .3s cubic-bezier(.2, .7, .2, 1), box-shadow .3s ease, border-color .3s ease;
+
+    &:focus-within {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-soft);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-soft);
+        border-color: #a7bcb0;
+      }
+    }
+  }
+
+  :is(.coastal-destination-card, .coastal-experience-card, .coastal-offer-card, .service-highlight-card,
+  .featured-tour-card, .tour-card, .destination-card, .destination-directory-card, .destination-region-card,
+  .world-destinations > a, .coastal-gallery-grid a, .home-destination-photo, .travel-photo-media, .story-image, .leadership-card) {
+    & img { transition: transform .55s cubic-bezier(.2, .7, .2, 1); }
+    &:focus-within img { transform: scale(1.045); }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover img { transform: scale(1.055); }
+    }
+  }
 }
-:where(.travel-photo-media, .story-image, .leadership-card, .destination-directory-card):hover img {
-  transform: scale(1.025);
-}
+
 :where(.story-image, .leadership-card, .destination-directory-card) { overflow: hidden; }
 
-.site-header .brand, .header-support, .header-booking, .footer-column a, .footer-bottom a,
+.site-header .brand, .header-booking, .footer-column a, .footer-bottom a,
 .text-link, .seo-secondary-cta, .contact-detail a, .home-support-link {
   transition: color .2s ease, background-color .2s ease, transform .2s ease, filter .2s ease;
 }
@@ -72,16 +101,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .route-page-enter, .site-header, .navigation-menu-panel, .coastal-hero-content > div,
-  .faq-list details > p, .seo-faq-list details > p { animation: none !important; }
-  .reveal-on-scroll, .reveal-on-scroll.is-revealed { opacity: 1 !important; transform: none !important; transition: none !important; }
-  :where(.destination-directory-card, .directory-package-card, .seo-highlight-card, .seo-travel-info-grid article,
-  .planning-detail-grid article, .leadership-card, .tour-package-links a, .travel-links a):hover,
+  .faq-list details > p, .seo-faq-list details > p, .reveal-on-scroll { animation: none !important; }
   .header-booking:hover, .home-support-link:hover, .button:hover, .button:active,
-  .coastal-trust-item:hover .coastal-trust-icon, .destination-card:hover, .tour-card:hover,
-  .featured-tour-card:hover, .coastal-destination-card:hover, .coastal-experience-card:hover,
-  .coastal-offer-card:hover, .service-highlight-card:hover { transform: none !important; }
-  .travel-photo-media img, .story-image img, .leadership-card img, .destination-directory-card-image,
-  .destination-card:hover img, .tour-card:hover .tour-image img, .featured-tour-card:hover img,
-  .destination-region-card:hover img, .coastal-destination-card:hover img, .coastal-experience-card:hover img,
-  .coastal-offer-card:hover img, .coastal-gallery-grid a:hover img, .home-destination-photo:hover img { transition: none !important; transform: none !important; }
+  .coastal-trust-item:hover .coastal-trust-icon, .destination-card:hover .round-arrow { transform: none !important; }
 }

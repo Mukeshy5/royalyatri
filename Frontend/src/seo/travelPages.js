@@ -4,6 +4,8 @@ import {
 import { featuredTourPackages } from './featuredTourPackages.js'
 import { seoLandingPages } from './seoLandingPages.js'
 import { destinationDirectoryPage, destinationPages, destinationRegionPath, destinationRegions } from './destinationDirectory.js'
+import { additionalDestinations, suggestedItineraries } from './destinationItineraries.js'
+import { travelBlogPages } from './travelBlog.js'
 
 export { packagesPath, privateToursPath, priorityTourPackagePages }
 export const internationalPath = '/international-tours'
@@ -176,7 +178,7 @@ const registeredPages = [
   {
     path: internationalPath,
     title: 'International tours',
-    description: 'Explore journeys through Asia, the Middle East and Europe. Pick a destination to start shaping your plans.',
+    description: 'Explore destination guides for Asia, the Middle East and Europe, with ideas for planning your route.',
     galleryTitle: 'Compare destinations by travel style',
     planning: {
       title: 'Decide what you want from the trip',
@@ -196,7 +198,8 @@ const registeredPages = [
       intro: 'Give each main stop time for a quiet visit, then plan road or rail days between them. Tell us which monasteries, museums or sacred sites you’d like to spend longer exploring.',
       items: ['Choose your arrival city and the pilgrimage sites you most want to visit.', 'Leave room for temple customs, quieter visits and rest between transfers.'],
     },
-    links: ['/destinations/varanasi', '/india', packagesPath],
+    links: ['/destinations/varanasi', '/destinations-in-india/bihar/bodh-gaya', '/destinations/sarnath',
+      '/destinations/kushinagar', '/travel-guides/buddhist-circuit-india', packagesPath],
   },
   {
     path: onlinePaymentPath,
@@ -229,6 +232,7 @@ function resolvePageLinks(page) {
     parentPath: isRajasthan ? '/india' : redirects[page.parentPath] ?? page.parentPath,
     breadcrumbLabel: isRajasthan ? 'Rajasthan' : page.breadcrumbLabel,
     canonicalPath: secondaryGuideCanonicals[page.path] ?? page.canonicalPath,
+    routePlan: suggestedItineraries[page.path],
     links: [...new Set(links)].filter((path) => path !== page.path),
   }
 }
@@ -246,6 +250,8 @@ export const travelPages = [
   })),
   destinationDirectoryPage,
   ...destinationPages.filter(({ path }) => !redirects[path]),
+  ...additionalDestinations,
+  ...travelBlogPages,
 ].map(resolvePageLinks)
 
 export const pagePaths = [
@@ -261,16 +267,26 @@ export function findTravelPage(pathname) {
   return travelPages.find((page) => page.path === path)
 }
 
+const cataloguePackages = {
+  '/destinations/agra': ['golden-triangle', 'Golden Triangle'],
+  '/destinations/delhi': ['golden-triangle', 'Golden Triangle'],
+  '/destinations/jaipur': ['golden-triangle', 'Golden Triangle'],
+  '/destinations/kerala': ['kerala-slow-days', 'Kerala'],
+  '/destinations-in-india/rajasthan': ['rajasthan-royal-trail', 'Rajasthan Tour'],
+  '/india/uttar-pradesh/agra': ['golden-triangle', 'Golden Triangle'],
+  '/tour-packages/golden-triangle': ['golden-triangle', 'Golden Triangle'],
+  '/tour-packages/rajasthan-tour': ['rajasthan-royal-trail', 'Rajasthan Tour'],
+  '/golden-triangle-tour-india': ['golden-triangle', 'Golden Triangle'],
+}
+
 export function getLandingAction(page) {
-  if (page.action) return page.action
-  if (page.requestLabel) {
-    return {
-      href: '/contact?request=' + encodeURIComponent(page.title),
-      label: page.requestLabel,
-    }
+  const field = page.requestLabel ? 'request' : 'destination'
+  const action = page.action ?? {
+    href: '/contact?' + field + '=' + encodeURIComponent(page.title),
+    label: page.requestLabel ?? 'Plan this trip',
   }
-  return {
-    href: '/contact?destination=' + encodeURIComponent(page.title),
-    label: 'Plan this trip',
-  }
+  const [catalogueId, tour] = cataloguePackages[page.path] ?? []
+  if (!catalogueId) return action
+  const separator = action.href.includes('?') ? '&' : '?'
+  return { ...action, href: action.href + separator + new URLSearchParams({ package: catalogueId, tour }) }
 }

@@ -5,10 +5,10 @@ import SiteRoutes from '../SiteRoutes.jsx'
 
 const tourResults = { tours: [], error: '', loading: true }
 
-export function renderSitePage(pathname) {
+export function renderSitePage(pathname, language = 'en', onMessage, captureLanguage) {
   return renderToStaticMarkup(
     <StaticRouter location={pathname}>
-      <SiteRoutes pathname={pathname} tourResults={tourResults} />
+      <SiteRoutes pathname={pathname} language={language} tourResults={tourResults} onMessage={onMessage} captureLanguage={captureLanguage} />
     </StaticRouter>,
   )
 }

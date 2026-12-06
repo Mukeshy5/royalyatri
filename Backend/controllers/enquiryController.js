@@ -1,5 +1,7 @@
 const mongoose = require('mongoose')
 const Enquiry = require('../models/Enquiry')
+const { readPriceSnapshot } = require('../services/priceSnapshot')
+const { baseCurrency, languageCode, supportedCurrencies } = require('../services/internationalSettings')
 
 function cleanString(value) {
   return typeof value === 'string' ? value.trim() : ''
@@ -17,6 +19,19 @@ async function createEnquiry(request, response, next) {
     message: cleanString(body.message),
   }
   const errors = {}
+  enquiry.language = typeof body.language === 'string' && languageCode.test(body.language) ? body.language : 'en'
+  enquiry.preferredCurrency = supportedCurrencies.includes(body.currency) ? body.currency : baseCurrency
+  if (body.priceToken !== undefined) {
+    const snapshot = readPriceSnapshot(body.priceToken)
+    if (!snapshot || snapshot.catalogueId !== body.catalogueId ||
+      snapshot.displayCurrency !== (body.displayCurrency ?? enquiry.preferredCurrency)) {
+      return response.status(409).json({ message: 'This indicative price expired. Review the current price and try again.',
+        code: 'PRICE_EXPIRED' })
+    }
+    enquiry.priceSnapshot = snapshot
+  } else if (body.catalogueId) {
+    return response.status(400).json({ message: 'Review the indicative price before sending your enquiry.', code: 'PRICE_REQUIRED' })
+  }
 
   if (enquiry.name.length < 2 || enquiry.name.length > 80) errors.name = 'Enter a name between 2 and 80 characters.'
   if (enquiry.email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(enquiry.email)) errors.email = 'Enter a valid email address.'

@@ -1,3 +1,4 @@
+import { Local } from '../../i18n/Localized.jsx'
 import { destinationRegionPath, destinationRegions, destinationStatePages } from '../../seo/destinationDirectory.js'
 import NavigationMenu from './NavigationMenu.jsx'
 
@@ -20,27 +21,27 @@ export default function DestinationMenu({ pathname, activePanel, setActivePanel,
     <NavigationMenu label={label} id="destination-navigation" active={active}
       activePanel={activePanel} setActivePanel={setActivePanel}
     >
-      <a className="navigation-menu-directory" href={directoryPath}
+      <Local.a className="navigation-menu-directory" href={directoryPath}
         aria-current={pathname === directoryPath ? 'page' : undefined}
       >
-        Explore all destinations <span aria-hidden="true">&#8599;</span>
-      </a>
-      <div className="navigation-menu-groups">
+        Explore all destinations <Local.span aria-hidden="true">&#8599;</Local.span>
+      </Local.a>
+      <Local.div className="navigation-menu-groups">
         {destinationGroups.map(({ name, path, states }) => (
-          <div className="navigation-menu-group" key={path}>
-            <a href={path} aria-current={pathname === path ? 'page' : undefined}>{name}</a>
-            <ul>
+          <Local.div className="navigation-menu-group" key={path}>
+            <Local.a href={path} aria-current={pathname === path ? 'page' : undefined}>{name}</Local.a>
+            <Local.ul>
               {states.map((state) => (
-                <li key={state.path}>
-                  <a href={state.path} aria-current={pathname === state.path ? 'page' : undefined}>
+                <Local.li key={state.path}>
+                  <Local.a href={state.path} aria-current={pathname === state.path ? 'page' : undefined}>
                     {state.breadcrumbLabel}
-                  </a>
-                </li>
+                  </Local.a>
+                </Local.li>
               ))}
-            </ul>
-          </div>
+            </Local.ul>
+          </Local.div>
         ))}
-      </div>
+      </Local.div>
     </NavigationMenu>
   )
 }

@@ -1,3 +1,4 @@
+import { Local } from '../../i18n/Localized.jsx'
 import { featuredTourPackages } from '../../seo/featuredTourPackages.js'
 import { packagesPath } from '../../seo/tourPackagePages.js'
 import NavigationMenu from './NavigationMenu.jsx'
@@ -9,13 +10,13 @@ export default function TourPackageMenu({ pathname, activePanel, setActivePanel,
     <NavigationMenu label={label} id="tour-package-navigation" active={active}
       activePanel={activePanel} setActivePanel={setActivePanel}
     >
-      <ul className="tour-package-menu-links" aria-label="Tour packages">
+      <Local.ul className="tour-package-menu-links" aria-label="Tour packages">
         {featuredTourPackages.map(({ path, menuLabel }) => (
-          <li key={path}>
-            <a href={path} aria-current={pathname === path ? 'page' : undefined}>{menuLabel}</a>
-          </li>
+          <Local.li key={path}>
+            <Local.a href={path} aria-current={pathname === path ? 'page' : undefined}>{menuLabel}</Local.a>
+          </Local.li>
         ))}
-      </ul>
+      </Local.ul>
     </NavigationMenu>
   )
 }

@@ -1,3 +1,4 @@
+import { Local } from '../../i18n/Localized.jsx'
 import { findTravelPage, getLandingAction, internationalPath } from '../../seo/travelPages.js'
 import {
   AttractionLandingPage,
@@ -12,11 +13,14 @@ import {
 import Breadcrumbs from './Breadcrumbs.jsx'
 import DestinationDirectoryPage from './DestinationDirectory.jsx'
 import TourPackageLanding from './TourPackageLanding.jsx'
+import TravelGuide from './TravelGuide.jsx'
+import InternationalToursNotice from '../InternationalToursNotice.jsx'
 import { getTravelPhotography } from '../../travelPhotography.js'
 import { PageContents, PageMasthead } from './PageMasthead.jsx'
 import { TravelGallery } from './TravelPhoto.jsx'
 
 export default function LandingIntro({ page, tours, error, loading }) {
+  if (page.pageType === 'blog' || page.pageType === 'article') return <TravelGuide page={page} />
   if (page.pageType === 'tour') {
     return <TourPackageLanding page={page} />
   }
@@ -64,49 +68,50 @@ export default function LandingIntro({ page, tours, error, loading }) {
       <Breadcrumbs page={page} />
       <PageMasthead label={isInternational ? 'International travel' : 'Trip planning'} title={page.title}
         intro={page.description} photo={hero} variant={isInternational ? 'directory' : 'service'}>
-        <div className="travel-masthead-actions">
-          <a className="button button-dark" href={action.href}>{action.label}</a>
-        </div>
+        <Local.div className="travel-masthead-actions">
+          <Local.a className="button button-dark" href={action.href}>{action.label}</Local.a>
+        </Local.div>
       </PageMasthead>
       <PageContents links={contents} />
-      <section className="section travel-planning-section" id="planning">
-        <div className="section-heading">
-          <div>
-            <h2>{page.planning?.title ?? 'Plan the details with confidence'}</h2>
-            {page.planning?.intro && <p>{page.planning.intro}</p>}
-          </div>
-        </div>
-        <div className="planning-detail-grid">
+      <Local.section className="section travel-planning-section" id="planning">
+        {isInternational && <InternationalToursNotice />}
+        <Local.div className="section-heading">
+          <Local.div>
+            <Local.h2>{page.planning?.title ?? 'Plan the details with confidence'}</Local.h2>
+            {page.planning?.intro && <Local.p>{page.planning.intro}</Local.p>}
+          </Local.div>
+        </Local.div>
+        <Local.div className="planning-detail-grid">
           {planningDetails.map(({ title, detail }) => (
-            <article key={title}><h3>{title}</h3><p>{detail}</p></article>
+            <Local.article key={title}><Local.h3>{title}</Local.h3><Local.p>{detail}</Local.p></Local.article>
           ))}
-        </div>
-      </section>
+        </Local.div>
+      </Local.section>
       <TravelGallery photos={gallery} title={page.galleryTitle ?? 'What your trip could include'} />
       {page.links.length > 0 && (
-        <section className="section travel-links-section" id="related-travel">
-          <h2>{page.path === internationalPath ? 'Choose a destination' : 'Explore related trips'}</h2>
-          <div className="travel-links">
+        <Local.section className="section travel-links-section" id="related-travel">
+          <Local.h2>{page.path === internationalPath ? 'Choose a destination' : 'Explore related trips'}</Local.h2>
+          <Local.div className="travel-links">
             {page.links.map((path) => {
               const link = findTravelPage(path)
               const photo = page.path === internationalPath ? getTravelPhotography(path).hero : null
               return (
-                <a className={photo ? 'travel-link-with-image' : undefined} href={path} key={path}>
-                  {photo && <img src={photo.src} alt={photo.alt} loading="lazy" />}
-                  <span className="travel-link-copy">
-                    <strong>{link?.title ?? path}</strong>
-                    {link?.description && <span className="travel-link-description">{link.description}</span>}
-                  </span>
-                </a>
+                <Local.a className={photo ? 'travel-link-with-image' : undefined} href={path} key={path}>
+                  {photo && <Local.img src={photo.src} alt={photo.alt} loading="lazy" />}
+                  <Local.span className="travel-link-copy">
+                    <Local.strong>{link?.title ?? path}</Local.strong>
+                    {link?.description && <Local.span className="travel-link-description">{link.description}</Local.span>}
+                  </Local.span>
+                </Local.a>
               )
             })}
-          </div>
-        </section>
+          </Local.div>
+        </Local.section>
       )}
-      <aside className="planning-enquiry-note">
-        <div><h2>Talk through your plans</h2><p>Share your preferred dates, number of travellers and any important service or accessibility needs.</p></div>
-        <a className="button button-light" href={action.href}>{action.label}</a>
-      </aside>
+      <Local.aside className="planning-enquiry-note">
+        <Local.div><Local.h2>Talk through your plans</Local.h2><Local.p>Share your preferred dates, number of travellers and any important service or accessibility needs.</Local.p></Local.div>
+        <Local.a className="button button-light" href={action.href}>{action.label}</Local.a>
+      </Local.aside>
     </>
   )
 }

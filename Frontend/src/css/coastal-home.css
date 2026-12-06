@@ -37,7 +37,7 @@
   background: linear-gradient(90deg, rgb(8 29 22 / .87), rgb(8 29 22 / .63) 38%, rgb(8 29 22 / .05) 76%);
   content: '';
 }
-.coastal-hero-image { width: 100%; height: 100%; object-fit: cover; object-position: 64% 52%; }
+.coastal-hero-image { width: 100%; height: 100%; object-fit: cover; object-position: 68% 43%; }
 .coastal-hero-note {
   position: absolute;
   z-index: 1;
@@ -129,9 +129,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform .45s ease;
 }
-:is(.coastal-destination-card, .coastal-experience-card, .coastal-offer-card):hover > img { transform: scale(1.04); }
 .coastal-destination-overlay, .coastal-experience-copy, .coastal-offer-copy {
   display: grid;
   gap: 5px;
@@ -192,8 +190,7 @@
 .coastal-gallery-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 13px; }
 .coastal-gallery-grid figure { min-width: 0; margin: 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-sm); background: #fff; }
 .coastal-gallery-grid a { display: block; overflow: hidden; }
-.coastal-gallery-grid img { width: 100%; height: clamp(130px, 16vw, 225px); object-fit: cover; transition: transform .45s ease; }
-.coastal-gallery-grid a:hover img { transform: scale(1.05); }
+.coastal-gallery-grid img { width: 100%; height: clamp(130px, 16vw, 225px); object-fit: cover; }
 .coastal-gallery-grid .travel-photo-caption { padding: 12px; }
 
 .coastal-faq { display: grid; grid-template-columns: minmax(0, .72fr) minmax(0, 1.28fr); align-items: start; gap: clamp(24px, 6vw, 80px); background: var(--paper); }
@@ -260,7 +257,7 @@
     inset: 0 0 auto;
     height: var(--hero-photo-height);
   }
-  .coastal-hero-image { object-position: center; }
+  .coastal-hero-image { object-position: 72% center; }
   .coastal-hero-photo::after {
     background: linear-gradient(180deg, transparent 68%, var(--forest-deep));
   }

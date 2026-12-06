@@ -1,3 +1,4 @@
+import { Local } from '../i18n/Localized.jsx'
 import React from 'react'
 import { supportWhatsAppUrl } from '../contactDetails.js'
 
@@ -31,10 +32,10 @@ const supportIcons = {
 
 export default function HomeSupport({ floating = false }) {
   return (
-    <nav className={floating ? 'home-support home-support--floating' : 'home-support'}
+    <Local.nav className={floating ? 'home-support home-support--floating' : 'home-support'}
       aria-label={floating ? 'Quick contact and social links' : 'Social links'}>
       {supportLinks.map(({ id, label, href }) => (
-        <a
+        <Local.a
           key={id}
           className={'home-support-link home-support-link-' + id}
           href={href}
@@ -44,8 +45,8 @@ export default function HomeSupport({ floating = false }) {
           rel="noopener noreferrer"
         >
           {supportIcons[id]}
-        </a>
+        </Local.a>
       ))}
-    </nav>
+    </Local.nav>
   )
 }

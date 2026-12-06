@@ -22,6 +22,8 @@ async function requestApi(apiUrl, path, options = {}) {
   if (!response.ok) {
     const error = new Error(result.message || 'The request could not be completed.')
     error.status = response.status
+    error.code = result.code
+    error.fields = result.errors
     throw error
   }
   if (!result || typeof result !== 'object' || Array.isArray(result)) {
@@ -33,7 +35,8 @@ async function requestApi(apiUrl, path, options = {}) {
 }
 
 export async function fetchPackages(apiUrl, options = {}) {
-  const result = await requestApi(apiUrl, '/packages', options)
+  const { language = 'en', ...requestOptions } = options
+  const result = await requestApi(apiUrl, '/packages?language=' + encodeURIComponent(language), requestOptions)
   if (!Array.isArray(result.data)) throw new Error(result.message || 'Tour listings are temporarily unavailable.')
   return result.data
 }
@@ -91,4 +94,13 @@ export function fetchAdminAccounts(apiUrl) {
 
 export function adminRequest(apiUrl, path, options = {}) {
   return requestApi(apiUrl, path, options)
+}
+
+export function fetchIndicativePrice(apiUrl, catalogueId, currency, signal) {
+  return requestApi(apiUrl, '/international/price/' + encodeURIComponent(catalogueId) +
+    '?currency=' + encodeURIComponent(currency), { signal })
+}
+
+export function fetchMarket(apiUrl, signal) {
+  return requestApi(apiUrl, '/international', { signal })
 }

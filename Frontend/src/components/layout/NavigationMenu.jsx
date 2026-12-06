@@ -1,8 +1,9 @@
+import { Local } from '../../i18n/Localized.jsx'
 import { useCallback, useEffect, useRef } from 'react'
 
 function supportsHover(event) {
   return event.pointerType === 'mouse' &&
-    window.matchMedia('(min-width: 1051px) and (hover: hover)').matches
+    window.matchMedia('(min-width: 1201px) and (hover: hover)').matches
 }
 
 export default function NavigationMenu({
@@ -28,7 +29,7 @@ export default function NavigationMenu({
   }, [close, open])
 
   return (
-    <div
+    <Local.div
       className="navigation-menu"
       ref={menu}
       onPointerEnter={(event) => {
@@ -51,7 +52,7 @@ export default function NavigationMenu({
         }
       }}
     >
-      <button
+      <Local.button
         className="navigation-menu-toggle"
         ref={trigger}
         type="button"
@@ -64,11 +65,11 @@ export default function NavigationMenu({
           setActivePanel((panel) => panel === id && !keepOpen ? null : id)
         }}
       >
-        {label} <span aria-hidden="true" />
-      </button>
-      <div className="navigation-menu-panel" id={id} hidden={!open}>
+        {label} <Local.span aria-hidden="true" />
+      </Local.button>
+      <Local.div className="navigation-menu-panel" id={id} hidden={!open}>
         {children}
-      </div>
-    </div>
+      </Local.div>
+    </Local.div>
   )
 }

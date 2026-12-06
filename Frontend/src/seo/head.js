@@ -2,15 +2,16 @@ import { siteName } from './canonical.js'
 import { getMetadata } from './metadata.js'
 import { getStructuredData } from './structuredData.js'
 
-function pageHead(pathname) {
-  const metadata = getMetadata(pathname)
+function pageHead(pathname, language = 'en') {
+  const metadata = getMetadata(pathname, language)
+  const locales = { en: 'en_IN', fr: 'fr_FR', de: 'de_DE', es: 'es_ES', hi: 'hi_IN' }
   const meta = [
     ['name', 'description', metadata.description],
     ['name', 'robots', metadata.robots],
     ...(metadata.canonical ? [
       ['property', 'og:type', 'website'],
       ['property', 'og:site_name', siteName],
-      ['property', 'og:locale', 'en_IN'],
+      ['property', 'og:locale', locales[language] ?? language.replace('-', '_')],
       ['property', 'og:title', metadata.title],
       ['property', 'og:description', metadata.description],
       ['property', 'og:url', metadata.canonical],
@@ -25,13 +26,17 @@ function pageHead(pathname) {
   ]
   const tags = meta.map(([attribute, key, value]) => ['meta', { [attribute]: key, content: value }])
   if (metadata.canonical) tags.push(['link', { rel: 'canonical', href: metadata.canonical }])
-  const schema = getStructuredData(pathname, metadata)
+  for (const alternate of metadata.alternates ?? []) {
+    tags.push(['link', { rel: 'alternate', hreflang: alternate.language, href: alternate.href }])
+  }
+  const schema = getStructuredData(pathname, metadata, language)
   if (schema) tags.push(['script', { type: 'application/ld+json' }, JSON.stringify(schema).replace(/</g, '\\u003c')])
   return { title: metadata.title, tags }
 }
 
-export function applyPageHead(pathname) {
-  const { title, tags } = pageHead(pathname)
+export function applyPageHead(pathname, language = 'en') {
+  const { title, tags } = pageHead(pathname, language)
+  document.documentElement.lang = language
   document.title = title
   for (const node of document.head.querySelectorAll('[data-page-seo]')) node.remove()
   for (const [tag, attributes, content] of tags) {
@@ -49,8 +54,8 @@ export function escapeHtml(value) {
   })[character])
 }
 
-export function renderPageHead(pathname) {
-  const { title, tags } = pageHead(pathname)
+export function renderPageHead(pathname, language = 'en') {
+  const { title, tags } = pageHead(pathname, language)
   return [
     '<title>' + escapeHtml(title) + '</title>',
     ...tags.map(([tag, attributes, content]) => {

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { BarChart3, FileText, LogOut, Plus, Search, Trash2, UserPlus, Users, X } from 'lucide-react'
+import { BarChart3, FileText, Globe, LogOut, Plus, Search, Trash2, UserPlus, Users, X } from 'lucide-react'
 import {
   adminLogin,
   adminLogout,
@@ -11,6 +11,7 @@ import {
   updateAdminAccount,
 } from '../services/api.js'
 import InvoiceBuilder from './InvoiceBuilder.jsx'
+import InternationalAdmin from './InternationalAdmin.jsx'
 import '../css/admin.css'
 
 const enquiryStatuses = ['new', 'contacted', 'quoted', 'converted', 'closed']
@@ -459,6 +460,8 @@ export default function AdminPanel({ apiUrl = '/api' }) {
           <UserPlus size={18} /> Users <span>{adminUsers.length}{adminAccountRequests.filter((request) => request.status === 'pending').length
             ? ' · ' + adminAccountRequests.filter((request) => request.status === 'pending').length : ''}</span>
         </button>
+        <button className={activeTab === 'international' ? 'admin-nav-item is-active' : 'admin-nav-item'}
+          onClick={() => setActiveTab('international')}><Globe size={18} /> International</button>
         <div className="admin-sidebar-bottom">
           <span className="admin-online-dot" /> Connected
           <button className="admin-signout" onClick={signOut}><LogOut size={17} /> Sign out</button>
@@ -478,10 +481,12 @@ export default function AdminPanel({ apiUrl = '/api' }) {
         </header>
         <div className="admin-page-heading">
           <div>
-            <h1>{activeTab === 'enquiries' ? 'Enquiries' : activeTab === 'invoices' ? 'Documents & invoices' : 'Users'}</h1>
+            <h1>{activeTab === 'enquiries' ? 'Enquiries' : activeTab === 'invoices' ? 'Documents & invoices'
+              : activeTab === 'international' ? 'International' : 'Users'}</h1>
             <p>{activeTab === 'enquiries' ? 'Review new trip requests and keep each conversation moving.'
               : activeTab === 'invoices' ? 'Design blank A4 documents or review existing invoices.'
-                : 'Manage administrator access and review account requests.'}</p>
+                : activeTab === 'international' ? 'Manage website languages, currency display, and localized search metadata.'
+                  : 'Manage administrator access and review account requests.'}</p>
           </div>
           {activeTab === 'invoices' && <button className="admin-button admin-button-primary" onClick={() => { setError(''); setInvoiceDraft({}) }}>
             <Plus size={17} /> New document
@@ -531,7 +536,7 @@ export default function AdminPanel({ apiUrl = '/api' }) {
           )}
         </section>}
 
-        <div className="admin-table-card">
+        {activeTab === 'international' ? <InternationalAdmin apiRequest={apiRequest} /> : <div className="admin-table-card">
           <div className="admin-table-toolbar">
             <div><h2>{activeTab === 'enquiries' ? 'All enquiries' : activeTab === 'invoices' ? 'All documents' : 'Admin accounts'}</h2>
               <span>{activeTab === 'enquiries' ? filteredEnquiries.length : activeTab === 'invoices' ? filteredInvoices.length : filteredAdminUsers.length} records</span></div>
@@ -549,6 +554,8 @@ export default function AdminPanel({ apiUrl = '/api' }) {
                       <td><strong>{enquiry.name}</strong><a href={'mailto:' + enquiry.email}>{enquiry.email}</a>{enquiry.phone && <small>{enquiry.phone}</small>}</td>
                       <td><strong>{enquiry.destination || 'Destination not specified'}</strong>
                         <small>{enquiry.tourists ? enquiry.tourists + ' travellers' : 'Traveller count not specified'}{enquiry.travellingFrom ? ' · From ' + enquiry.travellingFrom : ''}</small>
+                        {enquiry.priceSnapshot && <small>{enquiry.priceSnapshot.displayCurrency} {enquiry.priceSnapshot.displayAmount.toFixed(2)}
+                          {' · Indicative · '}{enquiry.priceSnapshot.catalogueId}{enquiry.priceSnapshot.rateDate ? ' · ' + enquiry.priceSnapshot.rateDate : ''}</small>}
                         <details className="admin-message"><summary>Read message</summary><p>{enquiry.message}</p>
                           <label>Internal note<textarea defaultValue={enquiry.adminNote || ''} maxLength="1000" rows="2"
                             onBlur={(event) => {
@@ -620,7 +627,7 @@ export default function AdminPanel({ apiUrl = '/api' }) {
               {!filteredAdminUsers.length && <p className="admin-empty">{adminUsers.length ? 'No admin accounts match your search.' : 'No admin accounts found.'}</p>}
             </div>
           )}
-        </div>
+        </div>}
         <footer className="admin-footer">Royal Yatri · Admin workspace</footer>
       </section>
 

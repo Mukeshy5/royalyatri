@@ -1,6 +1,7 @@
 import { getBrandLogoUrl } from '../assetLibrary.js'
 import { canonicalUrl, siteName } from './canonical.js'
 import { findTravelPage } from './travelPages.js'
+import { getDefaultLanguage, getLanguages, getTranslation, localizedPath, resolvePublicPath } from '../i18n/publication.js'
 
 const sitePages = {
   '/': {
@@ -23,7 +24,7 @@ const sitePages = {
 
 const defaultImageAlt = 'Royal Yatri logo'
 
-export function getMetadata(pathname) {
+function baseMetadata(pathname) {
   const page = findTravelPage(pathname) ?? sitePages[pathname]
   if (!page) return {
     title: 'Page not found | ' + siteName,
@@ -32,7 +33,7 @@ export function getMetadata(pathname) {
   }
 
   const hasPageDetails = page.pageType === 'tour' ? page.itinerary?.length : page.highlights?.length
-  const incompleteGuide = page.pageType && page.pageType !== 'directory' &&
+  const incompleteGuide = page.pageType && !['directory', 'blog', 'article'].includes(page.pageType) &&
     !(page.intro && page.heroImage && hasPageDetails && page.faqs?.length)
   const heroImage = page.heroImage === '/logo.webp' || page.heroImage === '/logo.png'
     ? getBrandLogoUrl()
@@ -43,10 +44,51 @@ export function getMetadata(pathname) {
     title: page.title.includes(siteName) ? page.title : page.title + ' | ' + siteName,
     description: page.description,
     robots: page.published === false || incompleteGuide ? 'noindex, follow' : 'index, follow, max-image-preview:large',
-    canonical: canonicalUrl(page.canonicalPath ?? pathname),
+    canonicalPath: page.canonicalPath,
     image: image.startsWith('/')
       ? canonicalUrl(image)
       : 'https://images.unsplash.com/' + image + '?auto=format&fit=crop&w=1200&q=85',
     imageAlt: page.heroAlt ?? defaultImageAlt,
   }
+}
+
+function metadataForLanguage(pathname, language, base) {
+  if (!base || pathname === '/404') return base
+  const translation = getTranslation(language, pathname)
+  const target = base.canonicalPath ?? pathname
+  const override = translation?.canonicalPath
+  const canonicalPath = override ||
+    localizedPath(language === 'en' || getTranslation(language, target) ? language : 'en', target)
+  return {
+    ...base,
+    language,
+    title: translation?.title || base.title,
+    description: translation?.description || base.description,
+    imageAlt: translation?.imageAlt || base.imageAlt,
+    robots: translation?.index === false ? 'noindex, follow' : base.robots,
+    canonical: canonicalUrl(canonicalPath),
+  }
+}
+
+export function getMetadata(pathname, language = 'en') {
+  const base = baseMetadata(pathname)
+  const metadata = metadataForLanguage(pathname, language, base)
+  if (!metadata.canonical || metadata.robots.includes('noindex') ||
+    metadata.canonical !== canonicalUrl(localizedPath(language, pathname))) return metadata
+  const alternates = getLanguages().flatMap(({ code }) => {
+    if (code !== 'en' && !getTranslation(code, pathname)) return []
+    const variant = metadataForLanguage(pathname, code, base)
+    return variant.robots.includes('noindex') || variant.canonical !== canonicalUrl(localizedPath(code, pathname))
+      ? [] : [{ language: code, href: variant.canonical }]
+  })
+  if (alternates.length > 1) {
+    const fallback = alternates.find((variant) => variant.language === getDefaultLanguage()) ?? alternates[0]
+    alternates.push({ ...fallback, language: 'x-default' })
+  }
+  return { ...metadata, alternates: alternates.length > 1 ? alternates : [] }
+}
+
+export function getMetadataForUrl(url) {
+  const { path, language } = resolvePublicPath(url)
+  return getMetadata(path, language)
 }

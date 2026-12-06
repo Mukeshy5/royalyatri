@@ -5,14 +5,19 @@ import {
   AboutPage, ContactPage, FAQPage, HomePage, NotFoundPage, SiteLayout, ToursPage,
 } from './components/TravelSite.jsx'
 import { packagesPath, travelPages } from './seo/travelPages.js'
+import { LocalizationProvider } from './i18n/Localized.jsx'
+import { VisitorPreferences } from './i18n/VisitorPreferences.jsx'
 
 const landingPages = travelPages.filter(({ path }) => path !== packagesPath)
 
-export default function SiteRoutes({ pathname, locationSearch = '', tourResults, apiUrl = '/api' }) {
+export default function SiteRoutes({ pathname, language = 'en', captureLanguage, locationSearch = '',
+  tourResults, apiUrl = '/api', onMessage }) {
   const search = new URLSearchParams(locationSearch)
   return (
-    <SiteLayout pathname={pathname}>
-      <Routes>
+    <LocalizationProvider path={pathname} language={language} captureLanguage={captureLanguage} onMessage={onMessage}>
+      <VisitorPreferences apiUrl={apiUrl}>
+        <SiteLayout pathname={pathname}>
+          <Routes location={pathname}>
         <Route path="/" element={<HomePage {...tourResults} apiUrl={apiUrl} />} />
         <Route path={packagesPath} caseSensitive element={<ToursPage {...tourResults} search={search} />} />
         <Route path="/about" caseSensitive element={<AboutPage />} />
@@ -24,7 +29,9 @@ export default function SiteRoutes({ pathname, locationSearch = '', tourResults,
           } />
         ))}
         <Route path="*" element={<NotFoundPage />} />
-      </Routes>
-    </SiteLayout>
+          </Routes>
+        </SiteLayout>
+      </VisitorPreferences>
+    </LocalizationProvider>
   )
 }

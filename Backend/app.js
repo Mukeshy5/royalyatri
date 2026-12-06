@@ -8,6 +8,7 @@ const mongoose = require('mongoose')
 const adminRoutes = require('./routes/adminRoutes')
 const enquiryRoutes = require('./routes/enquiryRoutes')
 const packageRoutes = require('./routes/packageRoutes')
+const internationalRoutes = require('./routes/internationalRoutes')
 const errorHandler = require('./middleware/errorHandler')
 
 const app = express()
@@ -43,6 +44,7 @@ app.get('/api/health', (_request, response) => {
   })
 })
 app.use('/api/packages', packageRoutes)
+app.use('/api/international', internationalRoutes)
 app.use('/api/enquiries', enquiryRoutes)
 app.use('/api/admin', adminRoutes)
 

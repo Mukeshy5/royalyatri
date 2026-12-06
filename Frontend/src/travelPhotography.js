@@ -1,10 +1,32 @@
 import { getAssetByPath } from './assetLibrary.js'
 
 export const homeHero = {
-  src: '/images/home/kerala-backwaters.webp',
-  alt: 'A woven Kerala houseboat on a palm-lined backwater at sunrise',
-  caption: 'Houseboat on Kerala’s backwaters',
-  illustration: true,
+  src: '/images/home/udaipur-lake-pichola.webp',
+  width: 1800,
+  height: 922,
+  path: '/destinations-in-india/rajasthan/udaipur',
+  descriptions: {
+    en: {
+      alt: 'Golden light on Udaipur’s City Palace reflected in Lake Pichola',
+      caption: 'City Palace and Lake Pichola, Udaipur',
+    },
+    fr: {
+      alt: 'Le palais d’Udaipur baigné de lumière dorée se reflète dans le lac Pichola',
+      caption: 'Palais d’Udaipur et lac Pichola',
+    },
+    de: {
+      alt: 'Der Stadtpalast von Udaipur spiegelt sich in goldenem Licht im Pichola-See',
+      caption: 'Stadtpalast und Pichola-See, Udaipur',
+    },
+    es: {
+      alt: 'El Palacio de la Ciudad de Udaipur se refleja en el lago Pichola con luz dorada',
+      caption: 'Palacio de la Ciudad y lago Pichola, Udaipur',
+    },
+    hi: {
+      alt: 'सुनहरी रोशनी में उदयपुर का सिटी पैलेस और पिछोला झील में उसका प्रतिबिंब',
+      caption: 'सिटी पैलेस और पिछोला झील, उदयपुर',
+    },
+  },
 }
 
 function photo(file, caption, alt, detail, illustration = false) {

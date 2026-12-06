@@ -172,8 +172,7 @@
 .directory-search-results a:hover { color: var(--orange-dark); text-decoration: underline; }
 .destination-region-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(8px, 1.3vw, 17px); }
 .destination-region-card { position: relative; display: grid; align-content: end; isolation: isolate; min-height: clamp(190px, 21vw, 283px); overflow: hidden; border-radius: var(--radius); background: var(--forest-deep); color: #fff; }
-.destination-region-card img { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; transition: transform .45s ease; }
-.destination-region-card:hover img { transform: scale(1.05); }
+.destination-region-card img { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; }
 .destination-region-card-copy { display: grid; gap: 4px; padding: 30px 12px 15px; background: linear-gradient(0deg, rgb(12 35 27 / .97), rgb(12 35 27 / .63) 70%, transparent); }
 .destination-region-card-copy strong { font: 600 clamp(1.15rem, 2vw, 1.75rem)/1.12 var(--serif); }
 .destination-region-card-copy span { color: #edf1ea; font-size: .8125rem; }

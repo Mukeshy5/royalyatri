@@ -5,14 +5,11 @@
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: #fff;
-  transition: box-shadow var(--transition), transform var(--transition);
 }
-.featured-tour-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-soft); }
 .featured-tour-link { display: block; }
 .featured-tour-link:focus-visible { outline-offset: -4px; }
 .featured-tour-media { position: relative; overflow: hidden; background: var(--paper); }
-.featured-tour-media img { display: block; width: 100%; aspect-ratio: 1.47; object-fit: cover; transition: transform .4s ease; }
-.featured-tour-card:hover img { transform: scale(1.04); }
+.featured-tour-media img { display: block; width: 100%; aspect-ratio: 1.47; object-fit: cover; }
 .featured-tour-duration {
   position: absolute;
   bottom: 11px;
@@ -33,8 +30,7 @@
 .home-destinations { display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, .82fr); align-items: center; gap: clamp(25px, 6vw, 83px); }
 .home-destination-spotlight { min-width: 0; margin: 0; }
 .home-destination-photo { position: relative; display: block; overflow: hidden; border-radius: var(--radius); background: var(--sage); }
-.home-destination-photo img { width: 100%; aspect-ratio: 1.23; object-fit: cover; transition: transform .4s ease; }
-.home-destination-photo:hover img { transform: scale(1.04); }
+.home-destination-photo img { width: 100%; aspect-ratio: 1.23; object-fit: cover; }
 .home-destination-photo > span {
   position: absolute;
   bottom: 13px;

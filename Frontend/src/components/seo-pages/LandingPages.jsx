@@ -1,3 +1,4 @@
+import { Local } from '../../i18n/Localized.jsx'
 import Breadcrumbs from './Breadcrumbs.jsx'
 import { getBrandLogoUrl } from '../../assetLibrary.js'
 import { getPackageCatalogLink } from '../../seo/seoLandingPages.js'
@@ -30,98 +31,104 @@ function LandingPage({ page, audienceLabel }) {
     ...(gallery.length ? [['travel-photos', 'In pictures']] : []),
     ['experiences', 'Experiences'],
     ['travel-information', 'Travel information'],
+    ...(page.routePlan ? [['suggested-route', 'Suggested itinerary']] : []),
     ['tour-ideas', 'Tours'],
     ['questions', 'FAQs'],
   ]
 
   return (
-    <article className="seo-landing-page">
+    <Local.article className="seo-landing-page">
       <Breadcrumbs page={page} />
 
       <PageMasthead label={audienceLabel} title={page.title} intro={page.intro} photo={heroPhoto}>
-        <div className="travel-masthead-actions">
-          <a className="button button-dark" href={action.href}>{action.label}</a>
-          <a className="button button-ghost" href="#places">Explore this guide</a>
-        </div>
+        <Local.div className="travel-masthead-actions">
+          <Local.a className="button button-dark" href={action.href}>{action.label}</Local.a>
+          <Local.a className="button button-ghost" href="#places">Explore this guide</Local.a>
+        </Local.div>
       </PageMasthead>
 
       <PageContents links={contents} />
 
-      <section className="section seo-content-section" id="places">
-        <div className="section-heading">
-          <div><h2>Places to explore</h2></div>
-        </div>
-        <div className="seo-highlight-grid">
+      <Local.section className="section seo-content-section" id="places">
+        <Local.div className="section-heading">
+          <Local.div><Local.h2>Places to explore</Local.h2></Local.div>
+        </Local.div>
+        <Local.div className="seo-highlight-grid">
           {page.highlights.map(({ title, detail }) => (
-            <article className="seo-highlight-card" key={title}>
-              <h3>{title}</h3>
-              <p>{detail}</p>
-            </article>
+            <Local.article className="seo-highlight-card" key={title}>
+              <Local.h3>{title}</Local.h3>
+              <Local.p>{detail}</Local.p>
+            </Local.article>
           ))}
-        </div>
-      </section>
+        </Local.div>
+      </Local.section>
 
       <TravelGallery photos={gallery} title={page.galleryTitle ?? 'Ideas for your itinerary'} />
 
-      <section className="section seo-experiences-section" id="experiences">
-        <h2>Things to do</h2>
-        <ul className="seo-experiences-list">
-          {page.experiences.map((experience) => <li key={experience}>{experience}</li>)}
-        </ul>
-      </section>
+      <Local.section className="section seo-experiences-section" id="experiences">
+        <Local.h2>Things to do</Local.h2>
+        <Local.ul className="seo-experiences-list">
+          {page.experiences.map((experience) => <Local.li key={experience}>{experience}</Local.li>)}
+        </Local.ul>
+      </Local.section>
 
-      <section className="section seo-travel-info-section" id="travel-information">
-        <h2>Travel information</h2>
-        <div className="seo-travel-info-grid">
-          <article><h3>Best time to visit</h3><p>{page.bestTime}</p></article>
-          <article><h3>How to reach</h3><p>{page.reach}</p></article>
-          {travelFacts.map(([title, detail]) => <article key={title}><h3>{title}</h3><p>{detail}</p></article>)}
-          <article><h3>Where to stay</h3><p>{page.stay}</p></article>
-          <article><h3>Getting around</h3><p>{page.transport}</p></article>
-        </div>
-        {page.officialReference && <p className="seo-official-reference">Check current visitor information with <a href={page.officialReference[1]}>{page.officialReference[0]}</a>.</p>}
-      </section>
+      <Local.section className="section seo-travel-info-section" id="travel-information">
+        <Local.h2>Travel information</Local.h2>
+        <Local.div className="seo-travel-info-grid">
+          <Local.article><Local.h3>Best time to visit</Local.h3><Local.p>{page.bestTime}</Local.p></Local.article>
+          <Local.article><Local.h3>How to reach</Local.h3><Local.p>{page.reach}</Local.p></Local.article>
+          {travelFacts.map(([title, detail]) => <Local.article key={title}><Local.h3>{title}</Local.h3><Local.p>{detail}</Local.p></Local.article>)}
+          <Local.article><Local.h3>Where to stay</Local.h3><Local.p>{page.stay}</Local.p></Local.article>
+          <Local.article><Local.h3>Getting around</Local.h3><Local.p>{page.transport}</Local.p></Local.article>
+        </Local.div>
+        {page.officialReference && <Local.p className="seo-official-reference">Check current visitor information with <Local.a href={page.officialReference[1]}>{page.officialReference[0]}</Local.a>.</Local.p>}
+      </Local.section>
 
-      <section className="section seo-package-section" id="tour-ideas">
-        <div>
-          <h2>Tour packages and experiences</h2>
-          <p>{page.tourInfo}</p>
-        </div>
-        <div className="seo-package-actions">
-          <a className="button button-light" href={packageLink.href}>{packageLink.label}</a>
-          <a className="seo-secondary-cta" href={action.href}>{action.label}</a>
-        </div>
-      </section>
+      {page.routePlan && <section className="section seo-content-section" id="suggested-route">
+        <Local.h2>Suggested itinerary</Local.h2>
+        {page.routePlan.map((line) => <Local.p key={line}>{line}</Local.p>)}
+      </section>}
 
-      <section className="section seo-faq-section" id="questions">
-        <h2>Frequently asked questions</h2>
-        <div className="seo-faq-list">
+      <Local.section className="section seo-package-section" id="tour-ideas">
+        <Local.div>
+          <Local.h2>Tour packages and experiences</Local.h2>
+          <Local.p>{page.tourInfo}</Local.p>
+        </Local.div>
+        <Local.div className="seo-package-actions">
+          <Local.a className="button button-light" href={packageLink.href}>{packageLink.label}</Local.a>
+          <Local.a className="seo-secondary-cta" href={action.href}>{action.label}</Local.a>
+        </Local.div>
+      </Local.section>
+
+      <Local.section className="section seo-faq-section" id="questions">
+        <Local.h2>Frequently asked questions</Local.h2>
+        <Local.div className="seo-faq-list">
           {page.faqs.map(({ question, answer }) => (
-            <details key={question}>
-              <summary>{question}</summary>
-              <p>{answer}</p>
-            </details>
+            <Local.details key={question}>
+              <Local.summary>{question}</Local.summary>
+              <Local.p>{answer}</Local.p>
+            </Local.details>
           ))}
-        </div>
-      </section>
+        </Local.div>
+      </Local.section>
 
       {page.links.length > 0 && (
-        <section className="section travel-links-section seo-related-section">
-          <h2>Related destinations and tours</h2>
-          <div className="travel-links">
+        <Local.section className="section travel-links-section seo-related-section">
+          <Local.h2>Related destinations and tours</Local.h2>
+          <Local.div className="travel-links">
             {page.links.map((path) => {
               const relatedPage = findTravelPage(path)
               return (
-                <a href={path} key={path}>
-                  <strong>{relatedPage?.title ?? path}</strong>
-                </a>
+                <Local.a href={path} key={path}>
+                  <Local.strong>{relatedPage?.title ?? path}</Local.strong>
+                </Local.a>
               )
             })}
-          </div>
-        </section>
+          </Local.div>
+        </Local.section>
       )}
 
-    </article>
+    </Local.article>
   )
 }
 

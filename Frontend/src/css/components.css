@@ -48,26 +48,16 @@
   overflow: hidden;
   background: #fff;
   border: 1px solid var(--line);
-  transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
   text-decoration: none;
   color: inherit;
   aspect-ratio: 4 / 5;
-}
-
-.destination-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-soft);
-  border-color: var(--line-soft);
 }
 
 .destination-card img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.5s ease;
 }
-
-.destination-card:hover img { transform: scale(1.05); }
 
 .destination-overlay {
   position: absolute;
@@ -128,16 +118,9 @@
   border-radius: var(--radius);
   overflow: hidden;
   background: #fff;
-  transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
   text-decoration: none;
   color: inherit;
   height: 100%;
-}
-
-.tour-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-card);
-  border-color: var(--line-soft);
 }
 
 .tour-image {
@@ -151,10 +134,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.5s ease;
 }
-
-.tour-card:hover .tour-image img { transform: scale(1.04); }
 
 .tour-tag {
   position: absolute;
@@ -252,8 +232,6 @@
   padding-top: 12px;
   border-top: 1px solid var(--line-soft);
 }
-
-.tour-card-bottom span { font-size: 13px; color: var(--muted); }
 
 .callout h2 {
   margin: 0 0 12px;

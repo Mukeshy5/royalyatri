@@ -1,3 +1,5 @@
+import { Local, useLocalization } from '../../i18n/Localized.jsx'
+import { localizedTour } from '../../i18n/catalogueTranslations.js'
 import Breadcrumbs from './Breadcrumbs.jsx'
 import { useMemo, useState } from 'react'
 import {
@@ -24,14 +26,14 @@ const directoryContents = [
 function DestinationCard({ page, label }) {
   const { hero } = getTravelPhotography(page.path)
   return (
-    <a className="destination-directory-card" href={page.path}>
-      {hero && <img className="destination-directory-card-image" src={hero.src} alt={hero.alt} loading="lazy" />}
-      <span className="destination-directory-card-copy">
-        <span className="eyebrow">{label}</span>
-        <strong>{page.breadcrumbLabel ?? page.title}</strong>
-        <span>{page.description}</span>
-      </span>
-    </a>
+    <Local.a className="destination-directory-card" href={page.path}>
+      {hero && <Local.img className="destination-directory-card-image" src={hero.src} alt={hero.alt} loading="lazy" />}
+      <Local.span className="destination-directory-card-copy">
+        <Local.span className="eyebrow">{label}</Local.span>
+        <Local.strong>{page.breadcrumbLabel ?? page.title}</Local.strong>
+        <Local.span>{page.description}</Local.span>
+      </Local.span>
+    </Local.a>
   )
 }
 
@@ -40,130 +42,136 @@ function RegionCard({ region }) {
   const path = destinationRegionPath(region)
   const { hero } = getTravelPhotography(path)
   return (
-    <a className="destination-region-card" href={path}>
-      {hero && <img src={hero.src} alt={hero.alt} loading="lazy" />}
-      <span className="destination-region-card-copy">
-        <strong>{region.name}</strong>
-        <span>{states.length} state travel guides</span>
-      </span>
-    </a>
+    <Local.a className="destination-region-card" href={path}>
+      {hero && <Local.img src={hero.src} alt={hero.alt} loading="lazy" />}
+      <Local.span className="destination-region-card-copy">
+        <Local.strong>{region.name}</Local.strong>
+        <Local.span>{states.length} state travel guides</Local.span>
+      </Local.span>
+    </Local.a>
   )
 }
 
 export default function DestinationDirectoryPage({ page, tours, error, loading }) {
   const [query, setQuery] = useState('')
+  const { language, t } = useLocalization()
+  const visibleTours = tours.flatMap((tour) => {
+    const copy = localizedTour(tour, language)
+    return copy ? [{ ...tour, ...copy }] : []
+  }).slice(0, 4)
   const action = getLandingAction(page)
   const { hero, gallery } = getTravelPhotography(page.path)
   const searchResults = useMemo(() => {
     const term = query.trim().toLocaleLowerCase()
     if (!term) return []
     return [...destinationStatePages, ...destinationCityPages]
-      .filter((destination) => `${destination.title} ${destination.description} ${destination.intro}`.toLocaleLowerCase().includes(term))
+      .filter((destination) => [destination.title, t(destination.title), destination.description, destination.intro]
+        .join(' ').toLocaleLowerCase().includes(term))
       .slice(0, 12)
-  }, [query])
+  }, [query, t])
   const featuredDestinations = featuredDestinationPaths
     .map(findTravelPage)
     .filter(Boolean)
 
   return (
-    <article className="destination-directory">
+    <Local.article className="destination-directory">
       <Breadcrumbs page={page} />
 
       <PageMasthead label="Destination directory" title={page.title} intro={page.intro} photo={hero} variant="directory">
-        <div className="travel-masthead-actions">
-          <a className="button button-dark" href="#destination-finder">Find a destination</a>
-          <a className="button button-ghost" href={action.href}>{action.label}</a>
-        </div>
+        <Local.div className="travel-masthead-actions">
+          <Local.a className="button button-dark" href="#destination-finder">Find a destination</Local.a>
+          <Local.a className="button button-ghost" href={action.href}>{action.label}</Local.a>
+        </Local.div>
       </PageMasthead>
       <PageContents links={directoryContents} />
 
-      <section className="section directory-search-section" id="destination-finder">
-        <div className="directory-search-form">
-          <label htmlFor="destination-search">Search India destinations</label>
-          <div className="directory-search-field">
+      <Local.section className="section directory-search-section" id="destination-finder">
+        <Local.div className="directory-search-form">
+          <Local.label htmlFor="destination-search">Search India destinations</Local.label>
+          <Local.div className="directory-search-field">
             <Search size={20} aria-hidden="true" />
-            <input id="destination-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)}
+            <Local.input id="destination-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)}
               placeholder="Try Jaipur or Kerala" autoComplete="off" />
-          </div>
-        </div>
+          </Local.div>
+        </Local.div>
         {query.trim() && (
-          <div className="directory-search-results" aria-live="polite">
+          <Local.div className="directory-search-results" aria-live="polite">
             {searchResults.length
-              ? searchResults.map((result) => <a key={result.path} href={result.path}>{result.title}</a>)
-              : <p>No matching destination found. Try a state or city name.</p>}
-          </div>
+              ? searchResults.map((result) => <Local.a key={result.path} href={result.path}>{result.title}</Local.a>)
+              : <Local.p>No matching destination found. Try a state or city name.</Local.p>}
+          </Local.div>
         )}
-      </section>
+      </Local.section>
 
-      <section className="section directory-region-section" id="regions">
-        <div className="section-heading">
-          <div><h2>Explore by region</h2></div>
-        </div>
-        <div className="destination-region-grid">
+      <Local.section className="section directory-region-section" id="regions">
+        <Local.div className="section-heading">
+          <Local.div><Local.h2>Explore by region</Local.h2></Local.div>
+        </Local.div>
+        <Local.div className="destination-region-grid">
           {destinationRegions.map((region) => <RegionCard key={region.slug} region={region} />)}
-        </div>
-      </section>
+        </Local.div>
+      </Local.section>
 
-      <section className="section directory-featured-section" id="popular-destinations">
-        <div className="section-heading">
-          <div><h2>Popular destinations</h2>
-            <p>A curated starting list from the destination guides; use the search or regional pages to explore further.</p></div>
-        </div>
-        <div className="destination-directory-grid">
+      <Local.section className="section directory-featured-section" id="popular-destinations">
+        <Local.div className="section-heading">
+          <Local.div><Local.h2>Popular destinations</Local.h2>
+            <Local.p>A curated starting list from the destination guides; use the search or regional pages to explore further.</Local.p></Local.div>
+        </Local.div>
+        <Local.div className="destination-directory-grid">
           {featuredDestinations.map((destination) => <DestinationCard key={destination.path} page={destination} label="DESTINATION GUIDE" />)}
-        </div>
-      </section>
+        </Local.div>
+      </Local.section>
 
       <TravelGallery photos={gallery} title="Choose the landscape for your next trip"
         copy="Backwaters, coastal towns and hill country suit different kinds of days. Start with one setting and see which nearby places you can comfortably connect." />
 
-      <section className="section directory-state-section" id="states">
-        <div className="section-heading">
-          <div><h2>Explore by state</h2>
-            <p>Open a state guide for places, seasons, gateways and route ideas.</p></div>
-        </div>
+      <Local.section className="section directory-state-section" id="states">
+        <Local.div className="section-heading">
+          <Local.div><Local.h2>Explore by state</Local.h2>
+            <Local.p>Open a state guide for places, seasons, gateways and route ideas.</Local.p></Local.div>
+        </Local.div>
         {destinationRegions.map((region) => {
           const states = destinationStatePages.filter(({ parentPath }) => parentPath === destinationRegionPath(region))
           return (
-            <section className="directory-state-group" key={region.slug}>
-              <h3><a href={destinationRegionPath(region)}>{region.name}</a></h3>
-              <div className="directory-state-links">
-                {states.map((state) => <a href={state.path} key={state.path}>{state.breadcrumbLabel ?? state.title}</a>)}
-              </div>
-            </section>
+            <Local.section className="directory-state-group" key={region.slug}>
+              <Local.h3><Local.a href={destinationRegionPath(region)}>{region.name}</Local.a></Local.h3>
+              <Local.div className="directory-state-links">
+                {states.map((state) => <Local.a href={state.path} key={state.path}>{state.breadcrumbLabel ?? state.title}</Local.a>)}
+              </Local.div>
+            </Local.section>
           )
         })}
-      </section>
+      </Local.section>
 
-      <section className="section directory-packages-section" id="destination-tours">
-        <div className="section-heading">
-          <div><h2>India tour packages</h2>
-            <p>Browse the current tour catalogue and confirm dates and inclusions before booking.</p></div>
-        </div>
-        {loading && <p className="api-state">Finding current tour listings...</p>}
-        {error && <p className="api-state api-error">{error}</p>}
-        {!loading && !error && tours.length > 0 && (
-          <div className="directory-package-grid">
-            {tours.slice(0, 4).map((tour) => (
-              <a className="directory-package-card" href="/india-tour-packages" key={tour.id}>
+      <Local.section className="section directory-packages-section" id="destination-tours">
+        <Local.div className="section-heading">
+          <Local.div><Local.h2>India tour packages</Local.h2>
+            <Local.p>Browse the current tour catalogue and confirm dates and inclusions before booking.</Local.p></Local.div>
+        </Local.div>
+        {loading && <Local.p className="api-state">Finding current tour listings...</Local.p>}
+        {error && <Local.p className="api-state api-error">{error}</Local.p>}
+        {!loading && !error && visibleTours.length > 0 && (
+          <Local.div className="directory-package-grid">
+            {visibleTours.map((tour) => (
+              <Local.a className="directory-package-card" href={'/contact?' + new URLSearchParams({ tour: tour.name, package: tour.id })} key={tour.id}>
                 <span>{tour.region}</span>
                 <strong>{tour.name}</strong>
                 <p>{tour.summary}</p>
                 <span>{tour.duration}</span>
-              </a>
+              </Local.a>
             ))}
-          </div>
+          </Local.div>
         )}
-        {!loading && !error && tours.length === 0 && (
-          <p className="api-state">No published tour listings are available right now. You can still enquire about a route.</p>
+        {!loading && !error && visibleTours.length === 0 && (
+          <Local.p className="api-state">No published tour listings are available right now. You can still enquire about a route.</Local.p>
         )}
-      </section>
+      </Local.section>
 
-      <section className="section directory-inspiration-section">
-        <div className="section-heading">
-          <div><h2>Choose a travel style</h2></div>
-        </div>
-        <div className="destination-directory-grid">
+      <Local.section className="section directory-inspiration-section">
+        <Local.div className="section-heading">
+          <Local.div><Local.h2>Choose a travel style</Local.h2></Local.div>
+        </Local.div>
+        <Local.div className="destination-directory-grid">
           {[
             ['/destinations-in-india/rajasthan/heritage-places', 'Heritage and historic cities'],
             ['/destinations-in-india/kerala/beach-holidays', 'Coast and backwaters'],
@@ -173,16 +181,16 @@ export default function DestinationDirectoryPage({ page, tours, error, loading }
             const linkedPage = findTravelPage(path)
             return linkedPage && <DestinationCard key={path} page={linkedPage} label={label.toUpperCase()} />
           })}
-        </div>
-      </section>
+        </Local.div>
+      </Local.section>
 
-      <section className="section directory-cta-section">
-        <div><h2>Need help connecting the route?</h2>
-          <p>Share your dates, starting city and interests. The team can help you compare a realistic route and current service details.</p>
-        </div>
-        <a className="button button-light" href={action.href}>{action.label}</a>
-      </section>
+      <Local.section className="section directory-cta-section">
+        <Local.div><Local.h2>Need help connecting the route?</Local.h2>
+          <Local.p>Share your dates, starting city and interests. The team can help you compare a realistic route and current service details.</Local.p>
+        </Local.div>
+        <Local.a className="button button-light" href={action.href}>{action.label}</Local.a>
+      </Local.section>
 
-    </article>
+    </Local.article>
   )
 }
