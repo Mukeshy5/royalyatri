@@ -7,7 +7,6 @@ import {
   adminSession,
   createAdminAccount,
   deleteAdminAccount as removeAdminAccount,
-  requestAdminAccount,
   updateAdminAccount,
 } from '../services/api.js'
 import InvoiceBuilder from './InvoiceBuilder.jsx'
@@ -57,9 +56,6 @@ export default function AdminPanel({ apiUrl = '/api' }) {
   const [notice, setNotice] = useState('')
   const [query, setQuery] = useState('')
   const [login, setLogin] = useState({ email: '', password: '' })
-  const [accountRequestDraft, setAccountRequestDraft] = useState({ displayName: '', email: '', password: '' })
-  const [loginMode, setLoginMode] = useState('login')
-  const [requestSubmitted, setRequestSubmitted] = useState(false)
   const [accountDraft, setAccountDraft] = useState(null)
   const [invoiceDraft, setInvoiceDraft] = useState(null)
   const [preview, setPreview] = useState(null)
@@ -246,25 +242,6 @@ export default function AdminPanel({ apiUrl = '/api' }) {
     }
   }
 
-  async function submitAccountRequest(event) {
-    event.preventDefault()
-    setSaving(true)
-    setError('')
-    setNotice('')
-    try {
-      const result = await requestAdminAccount(apiUrl, accountRequestDraft)
-      setRequestSubmitted(true)
-      setNotice(result.message)
-      setAccountRequestDraft({ displayName: '', email: '', password: '' })
-    } catch (requestError) {
-      setError(requestError.status === undefined || requestError.status >= 500
-        ? backendRequiredMessage
-        : requestError.message)
-    } finally {
-      setSaving(false)
-    }
-  }
-
   async function signOut() {
     try {
       await adminLogout(apiUrl)
@@ -388,54 +365,23 @@ export default function AdminPanel({ apiUrl = '/api' }) {
   if (!isAuthenticated) {
     return (
       <main className="admin-login-page">
-        <form className="admin-login-card" onSubmit={loginMode === 'login' ? submitLogin : submitAccountRequest}>
+        <form className="admin-login-card" onSubmit={submitLogin}>
           <a className="admin-brand" href="/">ROYAL YATRI <span>ADMIN</span></a>
           <p className="admin-eyebrow">ADMINISTRATION</p>
-          <h1>{loginMode === 'login' ? 'Welcome back' : 'Request an account'}</h1>
-          <p className="admin-muted">{loginMode === 'login'
-            ? 'Sign in to manage enquiries and billing.'
-            : 'An existing administrator must approve your request before you can sign in.'}</p>
+          <h1>Welcome back</h1>
+          <p className="admin-muted">Sign in to manage enquiries and billing.</p>
           {error && <p className="admin-alert admin-alert-error" role="alert">{error}</p>}
           {notice && <p className="admin-alert admin-alert-success" role="status">{notice}</p>}
-          {loginMode === 'login' ? <>
-            <label>Email address
-              <input autoComplete="username" type="email" required value={login.email}
-                onChange={(event) => setLogin({ ...login, email: event.target.value })} />
-            </label>
-            <label>Password
-              <input autoComplete="current-password" type="password" required value={login.password}
-                onChange={(event) => setLogin({ ...login, password: event.target.value })} />
-            </label>
-            <button className="admin-button admin-button-primary" type="submit" disabled={saving}>
-              {saving ? 'Signing in…' : 'Sign in'}
-            </button>
-          </> : requestSubmitted ? null : <>
-            <label>Full name
-              <input autoComplete="name" type="text" required minLength="2" maxLength="80"
-                value={accountRequestDraft.displayName}
-                onChange={(event) => setAccountRequestDraft({ ...accountRequestDraft, displayName: event.target.value })} />
-            </label>
-            <label>Email address
-              <input autoComplete="email" type="email" required maxLength="254"
-                value={accountRequestDraft.email}
-                onChange={(event) => setAccountRequestDraft({ ...accountRequestDraft, email: event.target.value })} />
-            </label>
-            <label>Password <span className="admin-field-hint">(at least 12 characters)</span>
-              <input autoComplete="new-password" type="password" required minLength="12" maxLength="72"
-                value={accountRequestDraft.password}
-                onChange={(event) => setAccountRequestDraft({ ...accountRequestDraft, password: event.target.value })} />
-            </label>
-            <button className="admin-button admin-button-primary" type="submit" disabled={saving}>
-              {saving ? 'Submitting…' : 'Request account'}
-            </button>
-          </>}
-          <button type="button" className="admin-login-switch" onClick={() => {
-            setLoginMode(loginMode === 'login' ? 'request' : 'login')
-            setRequestSubmitted(false)
-            setError('')
-            setNotice('')
-          }}>
-            {loginMode === 'login' ? 'Create account' : 'Back to sign in'}
+          <label>Email address
+            <input autoComplete="username" type="email" required value={login.email}
+              onChange={(event) => setLogin({ ...login, email: event.target.value })} />
+          </label>
+          <label>Password
+            <input autoComplete="current-password" type="password" required value={login.password}
+              onChange={(event) => setLogin({ ...login, password: event.target.value })} />
+          </label>
+          <button className="admin-button admin-button-primary" type="submit" disabled={saving}>
+            {saving ? 'Signing in…' : 'Sign in'}
           </button>
           <a className="admin-back-link" href="/">← Back to website</a>
         </form>
