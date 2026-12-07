@@ -11,7 +11,8 @@ function isSecureJwtSecret(secret = process.env.JWT_SECRET) {
 }
 
 function getAdminCookieOptions() {
-  const sameSite = (process.env.ADMIN_COOKIE_SAME_SITE || 'lax').toLowerCase()
+  const defaultSameSite = process.env.NODE_ENV === 'production' ? 'none' : 'lax'
+  const sameSite = (process.env.ADMIN_COOKIE_SAME_SITE || defaultSameSite).toLowerCase()
   if (!['strict', 'lax', 'none'].includes(sameSite)) {
     throw new Error('ADMIN_COOKIE_SAME_SITE must be strict, lax, or none.')
   }

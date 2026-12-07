@@ -9,7 +9,7 @@
 
 The API connects to the `royalyatri` database by default. Public trip enquiries, tour packages, and admin-managed invoices are stored in MongoDB. Admin sign-in uses a one-hour, HttpOnly session cookie; the JWT is not returned to JavaScript or stored in local storage. Admin mutations require a matching allowed `Origin`, and login attempts are rate-limited. Use HTTPS in production.
 
-`CORS_ORIGIN` must list the exact frontend origin(s), comma-separated, without trailing slashes. The example allows local development and the canonical Royal Yatri domains; replace these with the origins actually serving the frontend. Set the same variable in the backend hosting environment and restart/redeploy the API after changing it. The session cookie defaults to `SameSite=Lax`; if the frontend and API are on different sites, set `ADMIN_COOKIE_SAME_SITE=none` and serve both over HTTPS.
+`CORS_ORIGIN` must list the exact frontend origin(s), comma-separated, without trailing slashes. The example allows local development and the canonical Royal Yatri domains; replace these with the origins actually serving the frontend. Set the same variable in the backend hosting environment and restart/redeploy the API after changing it. Production admin cookies default to `SameSite=None; Secure` for a frontend and API hosted on different sites. On Render, set `NODE_ENV=production` or explicitly set `ADMIN_COOKIE_SAME_SITE=none`; an explicit cookie setting overrides the default. Set `ADMIN_COOKIE_SAME_SITE=lax` only when they are same-site. Serve both over HTTPS.
 
 After upgrading, sign in again: existing bearer tokens are no longer accepted.
 

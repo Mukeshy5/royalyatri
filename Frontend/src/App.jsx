@@ -7,7 +7,8 @@ import { packagesPath } from './seo/travelPages.js'
 import { localizedPath, resolvePublicPath } from './i18n/publication.js'
 import { trackPageView } from './services/analytics.js'
 
-const apiUrl = import.meta.env.VITE_API_BASE_URL || '/api'
+const apiUrl = import.meta.env.VITE_API_BASE_URL ||
+  (import.meta.env.PROD ? 'https://royalyatri.onrender.com/api' : '/api')
 const AdminPanel = lazy(() => import('./components/AdminPanel.jsx'))
 
 export default function App() {

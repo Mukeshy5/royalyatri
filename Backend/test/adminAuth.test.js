@@ -124,6 +124,23 @@ test('uses an HttpOnly cookie and requires HTTPS for cross-site cookies', () => 
   delete process.env.ADMIN_COOKIE_SAME_SITE
 })
 
+test('defaults to a secure cross-site cookie in production', () => {
+  const previousNodeEnv = process.env.NODE_ENV
+  const previousSameSite = process.env.ADMIN_COOKIE_SAME_SITE
+  process.env.NODE_ENV = 'production'
+  delete process.env.ADMIN_COOKIE_SAME_SITE
+  try {
+    const options = getAdminCookieOptions()
+    assert.equal(options.sameSite, 'none')
+    assert.equal(options.secure, true)
+  } finally {
+    if (previousNodeEnv === undefined) delete process.env.NODE_ENV
+    else process.env.NODE_ENV = previousNodeEnv
+    if (previousSameSite === undefined) delete process.env.ADMIN_COOKIE_SAME_SITE
+    else process.env.ADMIN_COOKIE_SAME_SITE = previousSameSite
+  }
+})
+
 test('rejects bearer tokens and accepts a valid cookie session', async () => {
   const missingResponse = responseMock()
   let nextCalled = false
