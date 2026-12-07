@@ -51,7 +51,7 @@ async function login(request, response, next) {
         subject: String(admin._id),
       },
     )
-    response.cookie(ADMIN_SESSION_COOKIE, token, getAdminCookieOptions())
+    response.cookie(ADMIN_SESSION_COOKIE, token, getAdminCookieOptions(request))
     return response.json({ data: { id: String(admin._id), email: admin.email } })
   } catch (error) {
     return next(error)
@@ -287,8 +287,8 @@ async function deleteAdminAccount(request, response, next) {
   }
 }
 
-function logout(_request, response) {
-  const { maxAge: _maxAge, ...cookieOptions } = getAdminCookieOptions()
+function logout(request, response) {
+  const { maxAge: _maxAge, ...cookieOptions } = getAdminCookieOptions(request)
   response.clearCookie(ADMIN_SESSION_COOKIE, cookieOptions)
   return response.status(204).end()
 }

@@ -141,6 +141,40 @@ test('defaults to a secure cross-site cookie in production', () => {
   }
 })
 
+test('defaults to a secure cross-site cookie for HTTPS frontend requests', () => {
+  const previousNodeEnv = process.env.NODE_ENV
+  const previousSameSite = process.env.ADMIN_COOKIE_SAME_SITE
+  process.env.NODE_ENV = 'test'
+  delete process.env.ADMIN_COOKIE_SAME_SITE
+  try {
+    const options = getAdminCookieOptions({ get: () => 'https://royalyatri.com' })
+    assert.equal(options.sameSite, 'none')
+    assert.equal(options.secure, true)
+  } finally {
+    if (previousNodeEnv === undefined) delete process.env.NODE_ENV
+    else process.env.NODE_ENV = previousNodeEnv
+    if (previousSameSite === undefined) delete process.env.ADMIN_COOKIE_SAME_SITE
+    else process.env.ADMIN_COOKIE_SAME_SITE = previousSameSite
+  }
+})
+
+test('keeps local HTTP frontend cookies compatible with development', () => {
+  const previousNodeEnv = process.env.NODE_ENV
+  const previousSameSite = process.env.ADMIN_COOKIE_SAME_SITE
+  process.env.NODE_ENV = 'test'
+  delete process.env.ADMIN_COOKIE_SAME_SITE
+  try {
+    const options = getAdminCookieOptions({ get: () => 'http://localhost:5173' })
+    assert.equal(options.sameSite, 'lax')
+    assert.equal(options.secure, false)
+  } finally {
+    if (previousNodeEnv === undefined) delete process.env.NODE_ENV
+    else process.env.NODE_ENV = previousNodeEnv
+    if (previousSameSite === undefined) delete process.env.ADMIN_COOKIE_SAME_SITE
+    else process.env.ADMIN_COOKIE_SAME_SITE = previousSameSite
+  }
+})
+
 test('rejects bearer tokens and accepts a valid cookie session', async () => {
   const missingResponse = responseMock()
   let nextCalled = false

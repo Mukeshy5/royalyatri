@@ -10,15 +10,17 @@ function isSecureJwtSecret(secret = process.env.JWT_SECRET) {
     !/^(replace|change|example)[-_ ]/i.test(secret)
 }
 
-function getAdminCookieOptions() {
-  const defaultSameSite = process.env.NODE_ENV === 'production' ? 'none' : 'lax'
+function getAdminCookieOptions(request) {
+  const origin = request?.get('origin')
+  const secureOrigin = typeof origin === 'string' && new URL(origin).protocol === 'https:'
+  const defaultSameSite = process.env.NODE_ENV === 'production' || secureOrigin ? 'none' : 'lax'
   const sameSite = (process.env.ADMIN_COOKIE_SAME_SITE || defaultSameSite).toLowerCase()
   if (!['strict', 'lax', 'none'].includes(sameSite)) {
     throw new Error('ADMIN_COOKIE_SAME_SITE must be strict, lax, or none.')
   }
   return {
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production' || sameSite === 'none',
+    secure: process.env.NODE_ENV === 'production' || secureOrigin || sameSite === 'none',
     sameSite,
     path: '/api/admin',
     maxAge: ADMIN_SESSION_TTL_SECONDS * 1000,
