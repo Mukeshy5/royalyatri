@@ -2,8 +2,10 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 const bcrypt = require('bcryptjs')
 const AdminUser = require('../models/AdminUser')
+const AdminAccountRequest = require('../models/AdminAccountRequest')
 const {
   deleteAdminAccount,
+  requestAdminAccount,
   updateAdminAccount,
 } = require('../controllers/authController')
 
@@ -107,4 +109,37 @@ test('rejects weak passwords when editing an admin account', async () => {
 
   assert.equal(response.statusCode, 400)
   assert.match(response.body.errors.password, /12 and 72/)
+})
+
+test('persists public account requests with a hashed password', async () => {
+  const originalAdminExists = AdminUser.exists
+  const originalRequestExists = AdminAccountRequest.exists
+  const originalRequestCreate = AdminAccountRequest.create
+  let savedRequest
+  AdminUser.exists = async () => null
+  AdminAccountRequest.exists = async () => null
+  AdminAccountRequest.create = async (request) => {
+    savedRequest = request
+    return { _id: '0123456789abcdef01234567', email: request.email, status: 'pending' }
+  }
+
+  try {
+    const response = responseMock()
+    await requestAdminAccount({
+      body: {
+        displayName: 'New Admin',
+        email: ' New.Admin@example.test ',
+        password: 'a-strong-account-password',
+      },
+    }, response, (error) => { throw error })
+
+    assert.equal(response.statusCode, 201)
+    assert.equal(savedRequest.email, 'new.admin@example.test')
+    assert.equal(await bcrypt.compare('a-strong-account-password', savedRequest.passwordHash), true)
+    assert.equal(response.body.data.status, 'pending')
+  } finally {
+    AdminUser.exists = originalAdminExists
+    AdminAccountRequest.exists = originalRequestExists
+    AdminAccountRequest.create = originalRequestCreate
+  }
 })

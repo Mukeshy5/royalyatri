@@ -196,6 +196,7 @@
 select.admin-status { padding-right: 20px; cursor: pointer; }
 .status-new, .status-draft { border-color: #efdec0; background: #fff8e9; color: #8a641c; }
 .status-contacted, .status-sent { border-color: #d3e2ef; background: #f0f7fc; color: #315d7c; }
+.status-hotel { margin-top: 4px; border-color: #d3e2ef; background: #f0f7fc; color: #315d7c; }
 .status-quoted, .status-overdue { border-color: #f1d6cb; background: #fff3ef; color: #91452f; }
 .status-converted, .status-paid { border-color: #cde2d1; background: #eff8f0; color: #356d43; }
 .status-closed { color: #69736d; }

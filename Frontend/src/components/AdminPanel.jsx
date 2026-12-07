@@ -38,6 +38,10 @@ function formatDate(value) {
   return new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium' }).format(new Date(value))
 }
 
+function isHotelEnquiry(enquiry) {
+  return Boolean(enquiry.hotelAddress || enquiry.hotelStay)
+}
+
 export default function AdminPanel({ apiUrl = '/api' }) {
   const [isAuthenticated, setIsAuthenticated] = useState(false)
   const [sessionChecking, setSessionChecking] = useState(true)
@@ -185,7 +189,8 @@ export default function AdminPanel({ apiUrl = '/api' }) {
     const needle = query.trim().toLowerCase()
     if (!needle) return enquiries
     return enquiries.filter((enquiry) => [
-      enquiry.name, enquiry.email, enquiry.phone, enquiry.destination, enquiry.hotelAddress, enquiry.message,
+      enquiry.name, enquiry.email, enquiry.phone, enquiry.destination, enquiry.hotelAddress,
+      enquiry.hotelStay?.hotel, enquiry.hotelStay?.market, enquiry.message,
     ].some((value) => value?.toLowerCase().includes(needle)))
   }, [enquiries, query])
 
@@ -553,6 +558,7 @@ export default function AdminPanel({ apiUrl = '/api' }) {
                     <tr key={enquiry._id}>
                       <td><strong>{enquiry.name}</strong><a href={'mailto:' + enquiry.email}>{enquiry.email}</a>{enquiry.phone && <small>{enquiry.phone}</small>}</td>
                       <td><strong>{enquiry.destination || 'Destination not specified'}</strong>
+                        {isHotelEnquiry(enquiry) && <span className="admin-status status-hotel">Hotel enquiry</span>}
                         {enquiry.hotelAddress && <small>Hotel address · {enquiry.hotelAddress}</small>}
                         <small>{enquiry.tourists ? enquiry.tourists + ' travellers' : 'Traveller count not specified'}{enquiry.travellingFrom ? ' · From ' + enquiry.travellingFrom : ''}</small>
                         {enquiry.hotelStay && <small>Hotel stay · {enquiry.hotelStay.rooms} room(s)
