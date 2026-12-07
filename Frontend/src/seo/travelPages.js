@@ -6,6 +6,7 @@ import { seoLandingPages } from './seoLandingPages.js'
 import { destinationDirectoryPage, destinationPages, destinationRegionPath, destinationRegions } from './destinationDirectory.js'
 import { additionalDestinations, suggestedItineraries } from './destinationItineraries.js'
 import { travelBlogPages } from './travelBlog.js'
+import { hotelEditorialPages, hotelLinksForTravelPage, hotelPropertyPages } from './hotelPages.js'
 
 export { packagesPath, privateToursPath, priorityTourPackagePages }
 export const internationalPath = '/international-tours'
@@ -216,6 +217,7 @@ const registeredPages = [
 ]
 
 const seoLandingPaths = new Set(seoLandingPages.map(({ path }) => path))
+const hotelEditorialPaths = new Set(hotelEditorialPages.map(({ path }) => path))
 
 const directoryPagesByPath = new Map(destinationPages.map((page) => [page.path, page]))
 
@@ -226,7 +228,7 @@ const secondaryGuideCanonicals = {
 
 function resolvePageLinks(page) {
   const isRajasthan = page.path === '/destinations-in-india/rajasthan'
-  const links = page.links.map((path) => redirects[path] ?? path)
+  const links = [...page.links, ...hotelLinksForTravelPage.get(page.path) ?? []].map((path) => redirects[path] ?? path)
   return {
     ...page,
     parentPath: isRajasthan ? '/india' : redirects[page.parentPath] ?? page.parentPath,
@@ -243,7 +245,7 @@ const directoryAliasesByGuide = new Map(
 )
 
 export const travelPages = [
-  ...registeredPages.filter(({ path }) => !seoLandingPaths.has(path)),
+  ...registeredPages.filter(({ path }) => !seoLandingPaths.has(path) && !hotelEditorialPaths.has(path)),
   ...seoLandingPages.map((page) => ({
     ...page,
     links: [...page.links, ...(directoryPagesByPath.get(directoryAliasesByGuide.get(page.path))?.links ?? [])],
@@ -252,11 +254,29 @@ export const travelPages = [
   ...destinationPages.filter(({ path }) => !redirects[path]),
   ...additionalDestinations,
   ...travelBlogPages,
+  ...hotelEditorialPages,
 ].map(resolvePageLinks)
 
 export const pagePaths = [
   '/', '/about', '/contact', '/faq', ...travelPages.map(({ path }) => path),
 ].filter((path) => !redirects[path])
+
+const staticTravelCount = travelPages.length
+const staticPathCount = pagePaths.length
+export let hotelDirectory = []
+
+export function configureHotelDirectory(hotels) {
+  const listings = hotelPropertyPages(hotels).map(resolvePageLinks)
+  const paths = listings.map(({ path }) => path)
+  if (new Set(paths).size !== paths.length || paths.some((path) => !/^\/hotels\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(path))) {
+    throw new Error('Hotel property URLs must be unique and use lowercase slugs.')
+  }
+  hotelDirectory = hotels
+  travelPages.splice(staticTravelCount, travelPages.length - staticTravelCount, ...listings)
+  pagePaths.splice(staticPathCount, pagePaths.length - staticPathCount, ...paths)
+}
+
+configureHotelDirectory(globalThis.__ROYAL_YATRI_HOTELS__ ?? [])
 
 export function normalizePath(pathname) {
   return pathname.replace(/\/+$/, '') || '/'

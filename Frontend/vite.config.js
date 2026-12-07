@@ -7,11 +7,13 @@ import { defineConfig, loadEnv } from 'vite'
 import { canonicalUrl } from './src/seo/canonical.js'
 import { escapeHtml, renderPageHead } from './src/seo/head.js'
 import { getMetadata, getMetadataForUrl } from './src/seo/metadata.js'
-import { normalizePath, pagePaths, redirects } from './src/seo/travelPages.js'
+import { configureHotelDirectory, findTravelPage, normalizePath, pagePaths, redirects } from './src/seo/travelPages.js'
+import { isHotelPage } from './src/seo/hotelPages.js'
 import { configurePublication, getTranslation, publicationRoutes, resolvePublicPath } from './src/i18n/publication.js'
 import { builtInPublication } from './src/i18n/translations.js'
 
 const seoBlock = /<!-- page-seo:start -->[\s\S]*?<!-- page-seo:end -->/
+const languagePrompt = /<!-- language-prompt:start -->[\s\S]*?<!-- language-prompt:end -->/
 const rootElement = '<div id="root"></div>'
 const apiProxy = { '/api': 'http://localhost:5000' }
 
@@ -98,7 +100,8 @@ function travelSeo(verification, exportSource) {
         const { setPrerenderAssets } = await import('./src/assetLibrary.js')
         setPrerenderAssets(assetUrls)
         const { renderSitePage } = await import('./src/seo/prerender.jsx')
-        const documentFor = (pathname, language) => template
+        const documentFor = (pathname, language) => (isHotelPage(findTravelPage(pathname))
+          ? template.replace(languagePrompt, '') : template)
           .replace('<html lang="en">', '<html lang="' + language + '">')
           .replace(seoBlock, () => renderPageHead(pathname, language))
           .replace('</head>', () => {
@@ -169,7 +172,13 @@ function travelSeo(verification, exportSource) {
 }
 
 export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), ['GOOGLE_SITE_VERIFICATION', 'BING_SITE_VERIFICATION', 'INTL_'])
+  const env = loadEnv(mode, process.cwd(), ['GOOGLE_SITE_VERIFICATION', 'BING_SITE_VERIFICATION', 'INTL_', 'HOTEL_PUBLICATION'])
+  const hotelFile = env.HOTEL_PUBLICATION ? resolve(env.HOTEL_PUBLICATION) : new URL('../Backend/hotelDirectory.json', import.meta.url)
+  const hotelFields = ['slug', 'market', 'name', 'description', 'locality', 'city', 'region', 'website',
+    'categories', 'amenities', 'classification', 'rating']
+  const hotels = JSON.parse(readFileSync(hotelFile, 'utf8')).filter(({ published }) => published !== false)
+    .map((hotel) => Object.fromEntries(hotelFields.filter((key) => hotel[key] != null).map((key) => [key, hotel[key]])))
+  configureHotelDirectory(hotels)
   const snapshot = env.INTL_PUBLICATION ? JSON.parse(readFileSync(resolve(env.INTL_PUBLICATION), 'utf8')) : null
   configurePublication(snapshot)
   const manifest = snapshot && {
@@ -189,7 +198,10 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react(), tailwindcss(), travelSeo(verification, env.INTL_EXPORT_SOURCE)],
-    define: { 'globalThis.__ROYAL_YATRI_PUBLICATION__': JSON.stringify(manifest) },
+    define: {
+      'globalThis.__ROYAL_YATRI_PUBLICATION__': JSON.stringify(manifest),
+      'globalThis.__ROYAL_YATRI_HOTELS__': JSON.stringify(hotels),
+    },
     server: { proxy: apiProxy },
     preview: { proxy: apiProxy },
     build: {
@@ -200,6 +212,7 @@ export default defineConfig(({ mode }) => {
             groups: [
               { name: 'react-vendor', test: /[\\/]node_modules[\\/](?:react|react-dom|react-router|react-router-dom|scheduler)[\\/]/ },
               { name: 'motion', test: /[\\/]node_modules[\\/](?:framer-motion|motion-dom|motion-utils)[\\/]/ },
+              { name: 'travel-content', test: /[\\/]src[\\/]seo[\\/](?:destinationDirectory|destinationItineraries|featuredTourPackages|hotelPages|seoLandingPages|tourPackagePages|travelBlog)\.js$/ },
             ],
           },
         },

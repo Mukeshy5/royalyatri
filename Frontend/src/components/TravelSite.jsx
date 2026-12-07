@@ -13,9 +13,12 @@ import Sparkles from 'lucide-react/icons/sparkles'
 import Users from 'lucide-react/icons/users'
 import { supportEmail, supportEmailUrl, supportWhatsAppNumber, supportWhatsAppUrl } from '../contactDetails.js'
 import { fetchIndicativePrice, submitEnquiry } from '../services/api.js'
+import { analyticsAllowed, analyticsConfigured, setAnalyticsAllowed } from '../services/analytics.js'
 import { CurrencySelector, LanguageButton, PriceNote, money, usePricing } from '../i18n/VisitorPreferences.jsx'
 import LocalHome from '../i18n/LocalHome.jsx'
 import { localizedTour } from '../i18n/catalogueTranslations.js'
+import { localizedLink } from '../i18n/publication.js'
+import { hotelBookingPath, hotelDetailPath, hotelMarkets } from '../seo/hotelPages.js'
 import { destinationRegionPath, destinationRegions } from '../seo/destinationDirectory.js'
 import HomeSupport from './HomeSupport.jsx'
 import HomeHeroPhoto from './HomeHeroPhoto.jsx'
@@ -129,6 +132,8 @@ function Header({ pathname }) {
 }
 
 function Footer() {
+  const [analyticsConsent, setAnalyticsConsent] = React.useState(() => analyticsConfigured && analyticsAllowed())
+
   return (
     <Local.footer className="site-footer">
       <Local.div className="footer-main">
@@ -165,7 +170,16 @@ function Footer() {
       </Local.div>
       <Local.div className="footer-bottom">
         <Local.span>&copy; {currentYear} Royal Yatri.</Local.span>
-        <Local.div><LanguageButton /><Local.a href="/faq">FAQs</Local.a><Local.a href="/contact">Get in touch</Local.a></Local.div>
+        <Local.div>
+          <LanguageButton /><Local.a href="/faq">FAQs</Local.a><Local.a href="/contact">Get in touch</Local.a>
+          {analyticsConfigured && <Local.label className="footer-analytics">
+            <input type="checkbox" checked={analyticsConsent} onChange={(event) => {
+              const allowed = event.target.checked
+              setAnalyticsConsent(allowed)
+              setAnalyticsAllowed(allowed)
+            }} /> Optional analytics
+          </Local.label>}
+        </Local.div>
       </Local.div>
     </Local.footer>
   )
@@ -258,21 +272,27 @@ function TourGrid({ tours, error, loading, limit, showLiveDetails = true }) {
 }
 
 function SearchBar() {
+  const { language } = useLocalization()
   const [category, setCategory] = React.useState('tours')
   const [destination, setDestination] = React.useState('')
+  const [hotelMarket, setHotelMarket] = React.useState('')
   const [date, setDate] = React.useState('')
   const [travellers, setTravellers] = React.useState('2')
 
   function searchTrips(event) {
     event.preventDefault()
+    if (category === 'hotels') {
+      const hotelPath = hotelMarket ? '/hotels-in-' + hotelMarket : hotelBookingPath
+      window.location.assign(localizedLink(language, hotelPath + '#hotel-enquiry'))
+      return
+    }
     const params = new URLSearchParams()
     if (destination) params.set('destination', destination)
     if (date) params.set('date', date)
     params.set('travellers', travellers)
 
-    if (category === 'flights' || category === 'hotels') {
-      const request = category === 'flights' ? 'Flight planning assistance' : 'Hotel planning assistance'
-      params.set('request', request)
+    if (category === 'flights') {
+      params.set('request', 'Flight planning assistance')
       window.location.assign('/contact?' + params.toString())
       return
     }
@@ -298,23 +318,27 @@ function SearchBar() {
       <Local.form className="search-bar" id="booking-search" aria-label="Trip search" onSubmit={searchTrips}>
         <Local.label className="search-field">
           <Local.span><MapPin size={15} aria-hidden="true" /> Destination</Local.span>
-          <Local.select name="destination" value={destination} onChange={(event) => setDestination(event.target.value)} required>
+          {category === 'hotels' ? <Local.select name="market" value={hotelMarket} onChange={(event) => setHotelMarket(event.target.value)} required>
+            <Local.option value="" disabled>Where would you like to stay?</Local.option>
+            {hotelMarkets.map(({ market, name }) => <Local.option key={market} value={market}>{name}</Local.option>)}
+          </Local.select> : <Local.select name="destination" value={destination} onChange={(event) => setDestination(event.target.value)} required>
             <Local.option value="" disabled>Where would you like to go?</Local.option>
             {destinations.map(({ name }) => <Local.option key={name} value={name}>{name}</Local.option>)}
-          </Local.select>
+          </Local.select>}
         </Local.label>
         <Local.label className="search-field">
-          <Local.span><CalendarDays size={15} aria-hidden="true" /> Travel date</Local.span>
-          <Local.input type="date" name="date" min={earliestTravelDate} value={date} onChange={(event) => setDate(event.target.value)} />
+          <Local.span><CalendarDays size={15} aria-hidden="true" /> {category === 'hotels' ? 'Travel dates' : 'Travel date'}</Local.span>
+          {category === 'hotels' ? <Local.span>Choose dates in hotel search</Local.span> :
+            <Local.input type="date" name="date" min={earliestTravelDate} value={date} onChange={(event) => setDate(event.target.value)} />}
         </Local.label>
         <Local.label className="search-field">
-          <Local.span><Users size={15} aria-hidden="true" /> Travellers</Local.span>
+          <Local.span><Users size={15} aria-hidden="true" /> {category === 'hotels' ? 'Guests' : 'Travellers'}</Local.span>
           <Local.select name="travellers" value={travellers} onChange={(event) => setTravellers(event.target.value)}>
             <Local.option value="1">1 traveller</Local.option>
             <Local.option value="2">2 travellers</Local.option>
             <Local.option value="3">3 travellers</Local.option>
             <Local.option value="4">4 travellers</Local.option>
-            <Local.option value="5">5+ travellers</Local.option>
+              <Local.option value="5">{category === 'hotels' ? '5 travellers' : '5+ travellers'}</Local.option>
           </Local.select>
         </Local.label>
         <Local.button className="button button-orange search-submit" type="submit">
@@ -733,6 +757,7 @@ export function ToursPage({ tours, error, loading, search }) {
           <Local.a className="button button-light" href={browsing ? '#featured-packages' : '#published-journeys'}>
             {browsing ? 'Browse itineraries' : 'View your results'}
           </Local.a>
+          <Local.a className="button button-ghost" href={hotelBookingPath}>Hotels and stays</Local.a>
         </Local.div>
       </PageMasthead>
       <PageContents links={contents} />
@@ -794,6 +819,11 @@ export function ContactPage({ search, apiUrl = '/api' }) {
   const { currency, effectiveCurrency } = usePricing()
   const { hero, gallery } = getTravelPhotography('/contact')
   const requestedPackage = search.get('package')
+  const hotelRequest = search.get('hotelRequest') === '1' && !requestedPackage
+  const hotelSlug = hotelRequest ? search.get('hotel') : null
+  const requestedHotel = hotelSlug ? findTravelPage(hotelDetailPath(hotelSlug))?.hotel : null
+  const hotelName = requestedHotel?.name ?? search.get('property')?.slice(0, 120)
+  const hotelMarket = requestedHotel?.market ?? search.get('market')
   const catalogueId = /^[\w-]{1,100}$/.test(requestedPackage ?? '') ? requestedPackage : null
   const tourName = search.get('tour')?.trim().slice(0, 160)
   const destination = search.get('destination')?.trim().slice(0, 100) || ''
@@ -807,6 +837,7 @@ export function ContactPage({ search, apiUrl = '/api' }) {
   const draft = [
     ['Request', search.get('request')],
     ['Tour', t(tourName)],
+    ['Hotel', hotelRequest ? hotelName : null],
     ['Preferred month', search.get('month')],
     ['Travel date', search.get('date')],
     ['Travellers', search.get('travellers')],
@@ -816,6 +847,7 @@ export function ContactPage({ search, apiUrl = '/api' }) {
   const [whatsappLink, setWhatsappLink] = React.useState('')
   const [quote, setQuote] = React.useState(null)
   const [refresh, setRefresh] = React.useState(0)
+  const submitting = React.useRef(false)
   const price = quote?.catalogueId === catalogueId && quote.displayCurrency === effectiveCurrency ? quote : null
 
   React.useEffect(() => {
@@ -831,9 +863,22 @@ export function ContactPage({ search, apiUrl = '/api' }) {
 
   async function handleEnquirySubmit(event) {
     event.preventDefault()
+    if (submitting.current) return
     const form = event.currentTarget
     const formData = new FormData(form)
     const enquiry = Object.fromEntries(formData)
+    const hotelStay = hotelRequest ? {
+      ...(hotelSlug ? { hotel: hotelSlug } : {}),
+      ...(hotelMarket ? { market: hotelMarket } : {}),
+      guests: enquiry.tourists, rooms: enquiry.rooms, checkIn: enquiry.checkIn, checkOut: enquiry.checkOut,
+    } : null
+    if (hotelStay && (Boolean(hotelStay.checkIn) !== Boolean(hotelStay.checkOut) ||
+      (hotelStay.checkIn && hotelStay.checkOut <= hotelStay.checkIn) || Number(hotelStay.rooms) > Number(hotelStay.guests))) {
+      setStatus('error')
+      setMessage('Enter both travel dates in order and choose at least one guest per room.')
+      return
+    }
+    submitting.current = true
     setStatus('submitting')
     setMessage('')
     setWhatsappLink('')
@@ -846,6 +891,12 @@ export function ContactPage({ search, apiUrl = '/api' }) {
       t('Number of tourists') + ': ' + enquiry.tourists,
       t('Travelling from') + ': ' + enquiry.from,
       t('Travelling to') + ': ' + enquiry.destination,
+      ...(hotelStay ? [
+        t('Hotel') + ': ' + (hotelName || enquiry.destination),
+        t('Rooms') + ': ' + hotelStay.rooms,
+        t('Check-in') + ': ' + hotelStay.checkIn,
+        t('Check-out') + ': ' + hotelStay.checkOut,
+      ] : []),
       '',
       t('Trip message') + ': ' + enquiry.message,
     ].join('\n')
@@ -862,10 +913,12 @@ export function ContactPage({ search, apiUrl = '/api' }) {
         message: enquiry.message,
         language,
         currency,
+        ...(hotelStay ? { hotelStay } : {}),
         ...(price?.token ? { catalogueId, displayCurrency: effectiveCurrency, priceToken: price.token } : {}),
       })
       setStatus('success')
-      setMessage('Thank you! Our travel team will contact you soon. You can also send the trip details through WhatsApp.')
+      setMessage(hotelRequest ? 'Our travel team will contact you about a quote. You can also send the stay details through WhatsApp.'
+        : 'Thank you! Our travel team will contact you soon. You can also send the trip details through WhatsApp.')
       setWhatsappLink(whatsappUrl)
       form.reset()
     } catch (error) {
@@ -874,8 +927,11 @@ export function ContactPage({ search, apiUrl = '/api' }) {
         setQuote(null)
         setRefresh((attempt) => attempt + 1)
       }
-      const detail = error.fields ? Object.values(error.fields)[0] : error.code === 'PRICE_EXPIRED' ? error.message : null
+      const detail = error.fields ? Object.values(error.fields)[0]
+        : ['PRICE_EXPIRED', 'INVALID_HOTEL_STAY'].includes(error.code) ? error.message : null
       setMessage(detail || 'We could not reach our travel team. Please try again.')
+    } finally {
+      submitting.current = false
     }
   }
 
@@ -900,7 +956,8 @@ export function ContactPage({ search, apiUrl = '/api' }) {
           <Local.div className="contact-detail"><Local.span>OFFICE HOURS</Local.span><Local.strong>Monday to Saturday, 9am&ndash;6pm IST</Local.strong></Local.div>
         </Local.div>
         <Local.form className="contact-form" aria-labelledby="enquiry-heading" onSubmit={handleEnquirySubmit}>
-          <Local.h2 id="enquiry-heading">Tell us about your trip</Local.h2>
+          <Local.h2 id="enquiry-heading">{hotelRequest ? 'Request a hotel quote' : 'Tell us about your trip'}</Local.h2>
+          {hotelRequest && hotelName && <p><strong>{hotelName}</strong></p>}
           {catalogueId && <div className="contact-price">
             {tourName && <strong>{t(tourName)}</strong>}
             <div aria-live="polite">
@@ -917,8 +974,16 @@ export function ContactPage({ search, apiUrl = '/api' }) {
           </Local.div>
           <Local.div className="form-row">
             <Local.label>Phone number<Local.input name="phone" type="tel" autoComplete="tel" required minLength="7" maxLength="24" pattern="[+()0-9\s.-]{7,24}" placeholder="+91 98765 43210" /></Local.label>
-            <Local.label>Number of tourists<Local.input name="tourists" type="number" min="1" max="100" step="1" required placeholder="2" /></Local.label>
+            <Local.label>{hotelRequest ? 'Number of guests' : 'Number of tourists'}
+              <Local.input name="tourists" type="number" min="1" max="100" step="1" required placeholder="2"
+                defaultValue={hotelRequest ? search.get('guests') || '2' : undefined} />
+            </Local.label>
           </Local.div>
+          {hotelRequest && <Local.div className="form-row hotel-stay-row">
+            <Local.label>Check-in<Local.input name="checkIn" type="date" defaultValue={search.get('checkIn') || ''} /></Local.label>
+            <Local.label>Check-out<Local.input name="checkOut" type="date" defaultValue={search.get('checkOut') || ''} /></Local.label>
+            <Local.label>Rooms<Local.input name="rooms" type="number" min="1" max="30" required defaultValue={search.get('rooms') || '1'} /></Local.label>
+          </Local.div>}
           <Local.div className="form-row">
             <Local.label>Travelling from (starting place)<Local.input name="from" defaultValue={travellingFrom} required minLength="2" maxLength="100" placeholder="Your city or airport" /></Local.label>
             <Local.label>Travelling to (destination)
@@ -937,7 +1002,8 @@ export function ContactPage({ search, apiUrl = '/api' }) {
             {status === 'success' && <Local.strong>Enquiry submitted successfully!</Local.strong>}
             <Local.span>{message}{whatsappLink && <> <Local.a href={whatsappLink} target="_blank" rel="noopener noreferrer">Open WhatsApp</Local.a></>}</Local.span>
           </Local.div>}
-          <Local.button className="button button-dark form-submit" type="submit" disabled={status === 'submitting' || Boolean(catalogueId && !price)}>
+          <Local.button className="button button-dark form-submit" type="submit"
+            disabled={status === 'submitting' || (hotelRequest && status === 'success') || Boolean(catalogueId && !price)}>
             {status === 'submitting' ? 'Sending enquiry…' : 'Send enquiry'}
           </Local.button>
           <Local.small className="form-privacy">Your details are only used to help plan your trip.</Local.small>

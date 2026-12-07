@@ -1,21 +1,22 @@
 import React from 'react'
 import { Route, Routes } from 'react-router-dom'
 import LandingIntro from './components/seo-pages/LandingIntro.jsx'
+import HotelPage from './components/seo-pages/HotelPage.jsx'
 import {
   AboutPage, ContactPage, FAQPage, HomePage, NotFoundPage, SiteLayout, ToursPage,
 } from './components/TravelSite.jsx'
-import { packagesPath, travelPages } from './seo/travelPages.js'
+import { findTravelPage, packagesPath, travelPages } from './seo/travelPages.js'
+import { isHotelPage } from './seo/hotelPages.js'
 import { LocalizationProvider } from './i18n/Localized.jsx'
 import { VisitorPreferences } from './i18n/VisitorPreferences.jsx'
-
-const landingPages = travelPages.filter(({ path }) => path !== packagesPath)
 
 export default function SiteRoutes({ pathname, language = 'en', captureLanguage, locationSearch = '',
   tourResults, apiUrl = '/api', onMessage }) {
   const search = new URLSearchParams(locationSearch)
+  const hotelVisit = isHotelPage(findTravelPage(pathname)) || (pathname === '/contact' && search.get('hotelRequest') === '1')
   return (
     <LocalizationProvider path={pathname} language={language} captureLanguage={captureLanguage} onMessage={onMessage}>
-      <VisitorPreferences apiUrl={apiUrl}>
+      <VisitorPreferences apiUrl={apiUrl} requireLanguageChoice={!hotelVisit}>
         <SiteLayout pathname={pathname}>
           <Routes location={pathname}>
         <Route path="/" element={<HomePage {...tourResults} apiUrl={apiUrl} />} />
@@ -23,9 +24,11 @@ export default function SiteRoutes({ pathname, language = 'en', captureLanguage,
         <Route path="/about" caseSensitive element={<AboutPage />} />
         <Route path="/contact" caseSensitive element={<ContactPage key={locationSearch} search={search} apiUrl={apiUrl} />} />
         <Route path="/faq" caseSensitive element={<FAQPage />} />
-        {landingPages.map((page) => (
+        {travelPages.filter(({ path }) => path !== packagesPath).map((page) => (
           <Route key={page.path} path={page.path} caseSensitive element={
-            <LandingIntro page={page} {...(page.path === '/destinations-in-india' ? tourResults : {})} />
+            isHotelPage(page)
+              ? <HotelPage key={pathname + locationSearch} page={page} search={search} apiUrl={apiUrl} />
+              : <LandingIntro page={page} {...(page.path === '/destinations-in-india' ? tourResults : {})} />
           } />
         ))}
         <Route path="*" element={<NotFoundPage />} />

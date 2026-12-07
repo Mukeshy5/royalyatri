@@ -185,7 +185,7 @@ export default function AdminPanel({ apiUrl = '/api' }) {
     const needle = query.trim().toLowerCase()
     if (!needle) return enquiries
     return enquiries.filter((enquiry) => [
-      enquiry.name, enquiry.email, enquiry.phone, enquiry.destination, enquiry.message,
+      enquiry.name, enquiry.email, enquiry.phone, enquiry.destination, enquiry.hotelAddress, enquiry.message,
     ].some((value) => value?.toLowerCase().includes(needle)))
   }, [enquiries, query])
 
@@ -541,7 +541,7 @@ export default function AdminPanel({ apiUrl = '/api' }) {
             <div><h2>{activeTab === 'enquiries' ? 'All enquiries' : activeTab === 'invoices' ? 'All documents' : 'Admin accounts'}</h2>
               <span>{activeTab === 'enquiries' ? filteredEnquiries.length : activeTab === 'invoices' ? filteredInvoices.length : filteredAdminUsers.length} records</span></div>
             <label className="admin-search"><Search size={16} /><input value={query} onChange={(event) => setQuery(event.target.value)}
-              placeholder={activeTab === 'enquiries' ? 'Search name, email or destination'
+              placeholder={activeTab === 'enquiries' ? 'Search name, email or hotel address'
                 : activeTab === 'invoices' ? 'Search invoice or customer' : 'Search accounts or requests'} /></label>
           </div>
           {loading ? <p className="admin-empty">Loading records…</p> : activeTab === 'enquiries' ? (
@@ -553,7 +553,11 @@ export default function AdminPanel({ apiUrl = '/api' }) {
                     <tr key={enquiry._id}>
                       <td><strong>{enquiry.name}</strong><a href={'mailto:' + enquiry.email}>{enquiry.email}</a>{enquiry.phone && <small>{enquiry.phone}</small>}</td>
                       <td><strong>{enquiry.destination || 'Destination not specified'}</strong>
+                        {enquiry.hotelAddress && <small>Hotel address · {enquiry.hotelAddress}</small>}
                         <small>{enquiry.tourists ? enquiry.tourists + ' travellers' : 'Traveller count not specified'}{enquiry.travellingFrom ? ' · From ' + enquiry.travellingFrom : ''}</small>
+                        {enquiry.hotelStay && <small>Hotel stay · {enquiry.hotelStay.rooms} room(s)
+                          {enquiry.hotelStay.hotel ? ' · ' + enquiry.hotelStay.hotel : ''}
+                          {enquiry.hotelStay.checkIn ? ' · ' + enquiry.hotelStay.checkIn + ' to ' + enquiry.hotelStay.checkOut : ''}</small>}
                         {enquiry.priceSnapshot && <small>{enquiry.priceSnapshot.displayCurrency} {enquiry.priceSnapshot.displayAmount.toFixed(2)}
                           {' · Indicative · '}{enquiry.priceSnapshot.catalogueId}{enquiry.priceSnapshot.rateDate ? ' · ' + enquiry.priceSnapshot.rateDate : ''}</small>}
                         <details className="admin-message"><summary>Read message</summary><p>{enquiry.message}</p>

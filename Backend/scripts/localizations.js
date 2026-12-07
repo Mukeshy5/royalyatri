@@ -4,13 +4,14 @@ const mongoose = require('mongoose')
 const InternationalSettings = require('../models/InternationalSettings')
 const LocalizedPage = require('../models/LocalizedPage')
 const TranslationSource = require('../models/TranslationSource')
+const getMongoUri = require('../config/mongoUri')
 const { defaults } = require('../services/internationalSettings')
 
 async function run(mode, file) {
   if (!['import', 'export'].includes(mode) || !file) {
     throw new Error('Usage: node scripts/localizations.js import|export <file>')
   }
-  await mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017', {
+  await mongoose.connect(getMongoUri(), {
     dbName: process.env.MONGODB_DATABASE || 'royalyatri',
   })
   try {

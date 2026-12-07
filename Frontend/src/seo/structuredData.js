@@ -4,6 +4,7 @@ import { canonicalUrl, siteLanguage, siteName } from './canonical.js'
 import { getPageBreadcrumbs } from './seoLandingPages.js'
 import { findTravelPage, packagesPath } from './travelPages.js'
 import { getTranslation, localizedLink, localizedPath } from '../i18n/publication.js'
+import { hotelAmenities } from './hotelPages.js'
 
 const organization = { '@id': canonicalUrl('/#organization') }
 const website = { '@id': canonicalUrl('/#website') }
@@ -110,7 +111,7 @@ export function getStructuredData(pathname, metadata, language = siteLanguage) {
       })
       webPage.mainEntity = { '@id': url + '#travel-service' }
     }
-    if (page.pageType === 'guide' || page.pageType === 'article') {
+    if (['guide', 'article', 'hotel-guide'].includes(page.pageType)) {
       graph.push({
         '@type': 'Article',
         '@id': url + '#article',
@@ -124,7 +125,33 @@ export function getStructuredData(pathname, metadata, language = siteLanguage) {
       })
       webPage.mainEntity = { '@id': url + '#article' }
     }
-    if (page.path === packagesPath || ['directory', 'blog'].includes(page.pageType)) webPage['@type'] = 'CollectionPage'
+    if (page.path === packagesPath || ['directory', 'blog', 'hotel-directory'].includes(page.pageType)) webPage['@type'] = 'CollectionPage'
+    if (page.hotel) {
+      const { hotel } = page
+      const hotelId = url + '#hotel'
+      graph.push({
+        '@type': ['Hotel', 'LodgingBusiness'],
+        '@id': hotelId,
+        name: hotel.name,
+        description: text(hotel.description),
+        url: hotel.website,
+        address: {
+          '@type': 'PostalAddress', addressLocality: hotel.city,
+          addressRegion: hotel.region, addressCountry: 'IN',
+        },
+        containedInPlace: { '@type': 'Place', name: hotel.locality },
+        ...(hotel.amenities?.length && { amenityFeature: hotel.amenities.map((key) => ({
+          '@type': 'LocationFeatureSpecification', name: text(hotelAmenities[key]), value: true,
+        })) }),
+        ...(hotel.classification && (!hotel.classification.validThrough ||
+          hotel.classification.validThrough >= new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Kolkata' }).format(new Date())) && { starRating: {
+          '@type': 'Rating', ratingValue: hotel.classification.stars,
+          author: { '@type': 'Organization', name: hotel.classification.authority, url: hotel.classification.url },
+        } }),
+        mainEntityOfPage: { '@id': pageId },
+      })
+      webPage.mainEntity = { '@id': hotelId }
+    }
   }
 
   return { '@context': 'https://schema.org', '@graph': graph }

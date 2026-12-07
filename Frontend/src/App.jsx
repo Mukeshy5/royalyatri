@@ -4,7 +4,8 @@ import SiteRoutes from './SiteRoutes.jsx'
 import { fetchPackages } from './services/api.js'
 import { applyPageHead } from './seo/head.js'
 import { packagesPath } from './seo/travelPages.js'
-import { resolvePublicPath } from './i18n/publication.js'
+import { localizedPath, resolvePublicPath } from './i18n/publication.js'
+import { trackPageView } from './services/analytics.js'
 
 const apiUrl = import.meta.env.VITE_API_BASE_URL || '/api'
 const AdminPanel = lazy(() => import('./components/AdminPanel.jsx'))
@@ -22,7 +23,10 @@ export default function App() {
   }
 
   useEffect(() => {
-    if (!redirect && pathname !== '/admin') applyPageHead(pathname, language)
+    if (!redirect && pathname !== '/admin') {
+      applyPageHead(pathname, language)
+      if (pathname !== '/404') trackPageView(localizedPath(language, pathname))
+    }
   }, [pathname, language, redirect])
 
   useEffect(() => {

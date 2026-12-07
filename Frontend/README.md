@@ -33,3 +33,4 @@ Publish the entire build output, including the per-route index.html files and 40
 Optional GOOGLE_SITE_VERIFICATION and BING_SITE_VERIFICATION values add the HTML verification meta tags. After deployment, verify the property you control and submit the generated sitemap in Google Search Console and Bing Webmaster Tools. GA4 needs your own web data stream, tag and consent configuration.
 
 See the [international implementation report](../INTERNATIONAL.md) for locale coverage, deployment, and testing.
+See the [hotel booking guide](../HOTEL_BOOKING.md) for the hotel routes, catalogue publication, availability data and SEO setup.

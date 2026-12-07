@@ -1,7 +1,6 @@
 import { normalizePath, pagePaths, redirects } from '../seo/travelPages.js'
 import { builtInPublication } from './translations.js'
 
-const knownPages = new Set(pagePaths)
 export const defaultLanguages = [
   { code: 'en', name: 'English', flag: '🇬🇧', enabled: true },
   { code: 'fr', name: 'Français', flag: '🇫🇷', enabled: true },
@@ -60,7 +59,7 @@ export function localizedLink(language, url) {
   const parts = url.match(/^([^?#]+)(.*)$/)
   const path = normalizePath(parts[1])
   const target = redirects[path] ?? path
-  if (!knownPages.has(target)) return url
+  if (!pagePaths.includes(target)) return url
   return localizedPath(getTranslation(language, target) ? language : 'en', target) + parts[2]
 }
 
@@ -79,13 +78,13 @@ export function resolvePublicPath(pathname) {
     const path = getLocalePages(language).find((candidate) => normalizePath(localizedPath(language, candidate)) === normalized)
     if (path) return { path, language, redirect: pathname !== localizedPath(language, path) ? localizedPath(language, path) : undefined }
     const target = redirects[suffix] ?? suffix
-    if (knownPages.has(target) && (language === 'en' || getTranslation(language, target))) {
+    if (pagePaths.includes(target) && (language === 'en' || getTranslation(language, target))) {
       return { path: target, language, redirect: localizedPath(language, target) }
     }
     return { path: '/404', language: 'en' }
   }
   const target = redirects[normalized] ?? normalized
-  return knownPages.has(target)
+  return pagePaths.includes(target)
     ? { path: target, language: 'en', redirect: localizedPath('en', target) }
     : { path: '/404', language: 'en' }
 }

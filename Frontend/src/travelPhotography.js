@@ -205,6 +205,8 @@ const routes = {
   '/destinations/kerala/munnar': [tea, canal],
   '/destinations/kerala/alleppey': [houseboat, canal],
   '/destinations/varanasi': localPhotos['uttar-pradesh/varanasi'],
+  [homeHero.path]: [photo(homeHero.src, homeHero.descriptions.en.caption, homeHero.descriptions.en.alt,
+    'Compare stays by the walking approach to the City Palace or access to the lake.')],
   '/states/rajasthan': statePhotos.rajasthan,
   '/india': indiaRoutes,
   '/india/states': [hawa, hampi, goa, varanasi],

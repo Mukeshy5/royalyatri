@@ -28,6 +28,7 @@ Golden Triangle|Triangle d’or|Goldenes Dreieck|Triángulo de Oro|स्वर�
 Home|Accueil|Startseite|Inicio|मुखपृष्ठ
 Hotel Booking India|Réservation d’hôtels en Inde|Hotelbuchung in Indien|Reserva de hoteles en India|भारत में होटल बुकिंग
 Hotels and stays|Hôtels et hébergements|Hotels und Unterkünfte|Hoteles y alojamiento|होटल और ठहरने की जगहें
+Optional analytics|Statistiques facultatives|Optionale Analyse|Analítica opcional|वैकल्पिक विश्लेषण
 India Cultural Tours|Circuits culturels en Inde|Kulturreisen in Indien|Viajes culturales por India|भारत की सांस्कृतिक यात्राएँ
 India Holiday Packages|Séjours de vacances en Inde|Urlaubsreisen in Indien|Vacaciones organizadas en India|भारत में छुट्टियों के पैकेज
 India Luxury Tours|Circuits de luxe en Inde|Luxusreisen in Indien|Viajes de lujo por India|भारत में लग्ज़री टूर

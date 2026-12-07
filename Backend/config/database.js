@@ -6,7 +6,11 @@ const AdminAccountRequest = require('../models/AdminAccountRequest')
 const InvoiceTemplate = require('../models/InvoiceTemplate')
 const TourPackage = require('../models/TourPackage')
 const LocalizedPage = require('../models/LocalizedPage')
+const { Hotel } = require('../models/Hotel')
+const Enquiry = require('../models/Enquiry')
+const getMongoUri = require('./mongoUri')
 const catalogue = require('../tourCatalogue.json')
+const hotels = require('../hotelDirectory.json')
 const invoiceTemplates = require('./invoiceTemplates')
 
 async function seedInitialAdmin() {
@@ -25,7 +29,7 @@ async function seedInitialAdmin() {
 }
 
 async function connectDatabase() {
-  await mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017', {
+  await mongoose.connect(getMongoUri(), {
     dbName: process.env.MONGODB_DATABASE || 'royalyatri',
   })
   await AdminUser.init()
@@ -33,6 +37,8 @@ async function connectDatabase() {
   await InvoiceTemplate.init()
   await TourPackage.init()
   await LocalizedPage.init()
+  await Hotel.init()
+  await Enquiry.init()
   await seedInitialAdmin()
   await InvoiceTemplate.bulkWrite(invoiceTemplates.map((template) => ({
     updateOne: {
@@ -47,6 +53,9 @@ async function connectDatabase() {
       update: { $setOnInsert: { catalogueId: id, ...tour } },
       upsert: true,
     },
+  })))
+  await Hotel.bulkWrite(hotels.map((hotel) => ({
+    updateOne: { filter: { slug: hotel.slug }, update: { $setOnInsert: hotel }, upsert: true },
   })))
   return mongoose.connection
 }

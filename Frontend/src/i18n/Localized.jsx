@@ -49,5 +49,5 @@ function localizedElement(tag) {
   return LocalizedElement
 }
 
-const tags = 'a article aside b blockquote button caption dd details div dt em figcaption figure footer form h1 h2 h3 h4 h5 header img input label legend li main nav ol optgroup option p section select small span strong summary textarea time ul'.split(' ')
+const tags = 'a article aside b blockquote button caption dd details div dt em fieldset figcaption figure footer form h1 h2 h3 h4 h5 header img input label legend li main nav ol optgroup option p section select small span strong summary textarea time ul'.split(' ')
 export const Local = Object.fromEntries(tags.map((tag) => [tag, localizedElement(tag)]))

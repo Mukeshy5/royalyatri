@@ -209,6 +209,7 @@
 }
 .footer-bottom > div { display: flex; flex-wrap: wrap; gap: 8px 20px; }
 .footer-bottom a:hover { text-decoration: underline; }
+.footer-analytics { display: inline-flex; align-items: center; gap: .45rem; cursor: pointer; }
 
 @media (max-width: 850px) {
   .footer-main { grid-template-columns: 1fr 1fr; }

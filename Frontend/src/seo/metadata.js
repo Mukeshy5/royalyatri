@@ -1,6 +1,7 @@
 import { getBrandLogoUrl } from '../assetLibrary.js'
 import { canonicalUrl, siteName } from './canonical.js'
 import { findTravelPage } from './travelPages.js'
+import { getTravelPhotography } from '../travelPhotography.js'
 import { getDefaultLanguage, getLanguages, getTranslation, localizedPath, resolvePublicPath } from '../i18n/publication.js'
 
 const sitePages = {
@@ -33,22 +34,25 @@ function baseMetadata(pathname) {
   }
 
   const hasPageDetails = page.pageType === 'tour' ? page.itinerary?.length : page.highlights?.length
-  const incompleteGuide = page.pageType && !['directory', 'blog', 'article'].includes(page.pageType) &&
+  const incompleteGuide = page.pageType && !['directory', 'blog', 'article', 'hotel-directory', 'hotel-guide', 'hotel-property'].includes(page.pageType) &&
     !(page.intro && page.heroImage && hasPageDetails && page.faqs?.length)
-  const heroImage = page.heroImage === '/logo.webp' || page.heroImage === '/logo.png'
+  const hotelPhoto = page.photoPath ? getTravelPhotography(page.photoPath).hero : undefined
+  const pageImage = hotelPhoto?.src ?? page.heroImage
+  const heroImage = pageImage === '/logo.webp' || pageImage === '/logo.png'
     ? getBrandLogoUrl()
-    : page.heroImage ?? getBrandLogoUrl()
+    : pageImage ?? getBrandLogoUrl()
   const image = heroImage === '/amber-fort-hero.webp' ? '/images/seo/amber-fort-social.jpg' : heroImage
+  const title = page.seoTitle ?? page.title
 
   return {
-    title: page.title.includes(siteName) ? page.title : page.title + ' | ' + siteName,
+    title: title.includes(siteName) ? title : title + ' | ' + siteName,
     description: page.description,
     robots: page.published === false || incompleteGuide ? 'noindex, follow' : 'index, follow, max-image-preview:large',
     canonicalPath: page.canonicalPath,
     image: image.startsWith('/')
       ? canonicalUrl(image)
       : 'https://images.unsplash.com/' + image + '?auto=format&fit=crop&w=1200&q=85',
-    imageAlt: page.heroAlt ?? defaultImageAlt,
+    imageAlt: hotelPhoto?.alt ?? page.heroAlt ?? defaultImageAlt,
   }
 }
 

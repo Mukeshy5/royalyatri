@@ -1,5 +1,6 @@
 import { Local } from '../../i18n/Localized.jsx'
-import { findTravelPage, getLandingAction, internationalPath } from '../../seo/travelPages.js'
+import { findTravelPage, getLandingAction, internationalPath, onlinePaymentPath } from '../../seo/travelPages.js'
+import { hotelBookingPath } from '../../seo/hotelPages.js'
 import {
   AttractionLandingPage,
   CityDestinationLandingPage,
@@ -70,6 +71,7 @@ export default function LandingIntro({ page, tours, error, loading }) {
         intro={page.description} photo={hero} variant={isInternational ? 'directory' : 'service'}>
         <Local.div className="travel-masthead-actions">
           <Local.a className="button button-dark" href={action.href}>{action.label}</Local.a>
+          {page.path === onlinePaymentPath && <Local.a className="text-link" href={hotelBookingPath}>Hotels and stays</Local.a>}
         </Local.div>
       </PageMasthead>
       <PageContents links={contents} />

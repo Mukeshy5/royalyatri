@@ -80,6 +80,7 @@ export default function DestinationDirectoryPage({ page, tours, error, loading }
       <PageMasthead label="Destination directory" title={page.title} intro={page.intro} photo={hero} variant="directory">
         <Local.div className="travel-masthead-actions">
           <Local.a className="button button-dark" href="#destination-finder">Find a destination</Local.a>
+          <Local.a className="button button-ghost" href="/hotels-in-india">Hotels and stays</Local.a>
           <Local.a className="button button-ghost" href={action.href}>{action.label}</Local.a>
         </Local.div>
       </PageMasthead>

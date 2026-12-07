@@ -27,9 +27,10 @@ function currencyForLocale(locale) {
   }
 }
 
-export function VisitorPreferences({ apiUrl, children }) {
+export function VisitorPreferences({ apiUrl, requireLanguageChoice = true, children }) {
   const { language, path, t } = useLocalization()
-  const [needsLanguage, setNeedsLanguage] = useState(() => typeof window !== 'undefined' && !readPreference(languagePreference))
+  const [needsInitialLanguage, setNeedsInitialLanguage] = useState(() => typeof window !== 'undefined' && !readPreference(languagePreference))
+  const needsLanguage = requireLanguageChoice && needsInitialLanguage
   const [changingLanguage, setChangingLanguage] = useState(false)
   const [selected, setSelected] = useState(() => path === '/' && language === 'en' ? getDefaultLanguage() : language)
   const [currency, setCurrency] = useState(base)
@@ -67,7 +68,7 @@ export function VisitorPreferences({ apiUrl, children }) {
     event.preventDefault()
     savePreference(languagePreference, selected)
     if (selected === language) {
-      setNeedsLanguage(false)
+      setNeedsInitialLanguage(false)
       setChangingLanguage(false)
       return
     }

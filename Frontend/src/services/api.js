@@ -1,8 +1,8 @@
 async function requestApi(apiUrl, path, options = {}) {
-  const { headers = {}, ...fetchOptions } = options
+  const { headers = {}, credentials = 'include', ...fetchOptions } = options
   const response = await fetch(apiUrl + path, {
     ...fetchOptions,
-    credentials: 'include',
+    credentials,
     headers: {
       ...(fetchOptions.body ? { 'Content-Type': 'application/json' } : {}),
       ...headers,
@@ -46,6 +46,10 @@ export function submitEnquiry(apiUrl, enquiry) {
     method: 'POST',
     body: JSON.stringify(enquiry),
   })
+}
+
+export function fetchHotels(apiUrl, query, signal) {
+  return requestApi(apiUrl, '/hotels?' + query, { signal, credentials: 'omit' })
 }
 
 export function adminLogin(apiUrl, credentials) {
