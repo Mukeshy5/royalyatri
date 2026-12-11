@@ -18,9 +18,12 @@ Tell us where you want to go and how you like to travel. We’ll help you plan a
 Travel between Jaipur, Jodhpur and Udaipur for markets, forts and lakefront walks.|Parcourez Jaipur, Jodhpur et Udaipur, entre marchés, forts et promenades au bord du lac.|Besuchen Sie Jaipur, Jodhpur und Udaipur mit ihren Märkten, Festungen und Spazierwegen am Wasser.|Viaja entre Jaipur, Jodhpur y Udaipur para conocer mercados, fuertes y paseos junto al lago.|बाज़ारों, किलों और झील किनारे की सैर के लिए जयपुर, जोधपुर और उदयपुर जाएँ।
 Travel illustration|Illustration de voyage|Reiseillustration|Ilustración de viaje|यात्रा का चित्रण
 A place to begin|Un point de départ|Ein möglicher Anfang|Un lugar para empezar|शुरुआत की एक जगह
+A journey across India|Un voyage à travers l’Inde|Eine Reise durch Indien|Un viaje por India|भारत की एक यात्रा
+A country full of ways to explore|Un pays aux mille façons de voyager|Ein Land voller Entdeckungsmöglichkeiten|Un país lleno de formas de explorar|घूमने के अनगिनत तरीकों वाला देश
+Discover destinations|Découvrir les destinations|Reiseziele entdecken|Descubre destinos|गंतव्य देखें
 Featured destination|Destination à découvrir|Besonderes Reiseziel|Destino destacado|खास गंतव्य
-Let the lake set the pace|Laissez le lac donner le rythme|Lassen Sie den See das Tempo bestimmen|Deja que el lago marque el ritmo|झील को अपनी रफ़्तार तय करने दें
-Explore Udaipur|Découvrir Udaipur|Udaipur entdecken|Descubre Udaipur|उदयपुर देखें
+India travel collage with the Taj Mahal, India Gate, Varanasi ghats, road travel and an airplane|Montage de voyage en Inde avec le Taj Mahal, la Porte de l’Inde, les ghats de Varanasi, des véhicules et un avion|Indien-Collage mit Taj Mahal, India Gate, den Ghats von Varanasi, Fahrzeugen und einem Flugzeug|Collage de viaje por India con el Taj Mahal, India Gate, los ghats de Benarés, vehículos y un avión|ताजमहल, इंडिया गेट, वाराणसी के घाट, सड़क यात्रा और विमान वाला भारत यात्रा कोलाज
+One country, countless journeys|Un pays, mille voyages|Ein Land, unzählige Reisen|Un país, innumerables viajes|एक देश, अनगिनत यात्राएँ
 `
 
 export const contactCopy = `
