@@ -17,6 +17,10 @@ Start with a route that suits your interests, then discuss dates, hotels and tra
 Tell us where you want to go and how you like to travel. We’ll help you plan an India itinerary with time to enjoy each stop.|Dites-nous où vous souhaitez aller et comment vous aimez voyager. Nous créerons avec vous un itinéraire qui vous laisse le temps de profiter de chaque étape.|Sagen Sie uns, wohin Sie möchten und wie Sie gern reisen. Gemeinsam planen wir eine Indienreise mit genügend Zeit für jede Station.|Dinos adónde quieres ir y cómo te gusta viajar. Te ayudaremos a preparar una ruta por India con tiempo para disfrutar de cada parada.|बताइए आप कहाँ जाना चाहते हैं और कैसे घूमना पसंद करते हैं। हम ऐसी यात्रा बनाने में मदद करेंगे जिसमें हर जगह के लिए पर्याप्त समय हो।
 Travel between Jaipur, Jodhpur and Udaipur for markets, forts and lakefront walks.|Parcourez Jaipur, Jodhpur et Udaipur, entre marchés, forts et promenades au bord du lac.|Besuchen Sie Jaipur, Jodhpur und Udaipur mit ihren Märkten, Festungen und Spazierwegen am Wasser.|Viaja entre Jaipur, Jodhpur y Udaipur para conocer mercados, fuertes y paseos junto al lago.|बाज़ारों, किलों और झील किनारे की सैर के लिए जयपुर, जोधपुर और उदयपुर जाएँ।
 Travel illustration|Illustration de voyage|Reiseillustration|Ilustración de viaje|यात्रा का चित्रण
+A place to begin|Un point de départ|Ein möglicher Anfang|Un lugar para empezar|शुरुआत की एक जगह
+Featured destination|Destination à découvrir|Besonderes Reiseziel|Destino destacado|खास गंतव्य
+Let the lake set the pace|Laissez le lac donner le rythme|Lassen Sie den See das Tempo bestimmen|Deja que el lago marque el ritmo|झील को अपनी रफ़्तार तय करने दें
+Explore Udaipur|Découvrir Udaipur|Udaipur entdecken|Descubre Udaipur|उदयपुर देखें
 `
 
 export const contactCopy = `
