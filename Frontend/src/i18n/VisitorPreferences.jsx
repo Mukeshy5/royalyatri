@@ -2,12 +2,11 @@ import React, { createContext, useContext, useEffect, useLayoutEffect, useRef, u
 import { getBrandLogoUrl } from '../assetLibrary.js'
 import { fetchMarket } from '../services/api.js'
 import { Local, useLocalization } from './Localized.jsx'
-import { getDefaultLanguage, getLanguages, getLocalePages, localizedPath } from './publication.js'
+import { getLanguages } from './publication.js'
 
 const base = 'INR'
 const europeanRegions = new Set('AD AT BE BG HR CY CZ DK EE FI FR DE GR HU IS IT LV LI LT LU MT MC ME NL NO PL PT RO SM SK SI ES SE CH VA XK'.split(' '))
 const PriceContext = createContext({ currency: base, effectiveCurrency: base, rates: { quotes: { INR: 1 } } })
-const languagePreference = 'royalyatri-language'
 const currencyPreference = 'royalyatri-currency'
 
 function readPreference(name) {
@@ -27,11 +26,11 @@ function currencyForLocale(locale) {
   }
 }
 
-export function VisitorPreferences({ apiUrl, children }) {
-  const { language, path, t } = useLocalization()
-  const [showWelcome, setShowWelcome] = useState(() => path === '/' && typeof window !== 'undefined' && !readPreference(languagePreference))
+export function VisitorPreferences({ apiUrl, preferredLanguage, hasSavedLanguage, onLanguageChange, children }) {
+  const { path, t } = useLocalization()
+  const [showWelcome, setShowWelcome] = useState(() => path === '/' && typeof window !== 'undefined' && !hasSavedLanguage)
   const [changingLanguage, setChangingLanguage] = useState(false)
-  const [selected, setSelected] = useState(() => path === '/' && language === 'en' ? getDefaultLanguage() : language)
+  const [selected, setSelected] = useState(preferredLanguage)
   const [currency, setCurrency] = useState(base)
   const [market, setMarket] = useState(null)
   const dialog = useRef(null)
@@ -58,34 +57,27 @@ export function VisitorPreferences({ apiUrl, children }) {
   }, [open])
 
   function changeLanguage() {
-    setSelected(language)
+    setSelected(preferredLanguage)
     setChangingLanguage(true)
   }
 
   function dismissLanguageChoice() {
-    if (showWelcome) savePreference(languagePreference, language)
+    if (showWelcome) onLanguageChange(preferredLanguage)
     setShowWelcome(false)
     setChangingLanguage(false)
   }
 
   function continueInLanguage(event) {
     event.preventDefault()
-    savePreference(languagePreference, selected)
-    if (selected === language) {
-      setShowWelcome(false)
-      setChangingLanguage(false)
-      return
-    }
-    const pages = getLocalePages(selected)
-    const samePage = pages.includes(path)
-    const target = samePage ? path : pages.includes('/') ? '/' : pages[0]
-    window.location.assign(localizedPath(selected, target) + (samePage ? window.location.search + window.location.hash : ''))
+    onLanguageChange(selected)
+    setShowWelcome(false)
+    setChangingLanguage(false)
   }
 
   const rates = market?.rates ?? { quotes: { INR: 1 } }
   const effectiveCurrency = rates.quotes[currency] ? currency : base
   const value = {
-    currency, effectiveCurrency, rates, changeLanguage,
+    currency, effectiveCurrency, rates, changeLanguage, preferredLanguage,
     currencies: market?.currencies ?? [base],
     chooseCurrency(code) {
       savePreference(currencyPreference, code)
@@ -125,11 +117,10 @@ export function money(value, currency, language) {
 }
 
 export function LanguageButton() {
-  const { changeLanguage } = usePricing()
-  const { language } = useLocalization()
-  const current = getLanguages().find(({ code }) => code === language)
+  const { changeLanguage, preferredLanguage } = usePricing()
+  const current = getLanguages().find(({ code }) => code === preferredLanguage)
   return <Local.button type="button" className="preference-button" onClick={changeLanguage} aria-label="Change language">
-    <span aria-hidden="true">{current?.flag}</span> <span lang={language}>{current?.name}</span>
+    <span aria-hidden="true">{current?.flag}</span> <span lang={preferredLanguage}>{current?.name}</span>
   </Local.button>
 }
 

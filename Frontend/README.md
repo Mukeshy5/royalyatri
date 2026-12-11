@@ -22,11 +22,11 @@ Production builds use `https://royalyatri.onrender.com/api` by default; local de
 
 Run `npm run build` in the frontend directory to create a production build.
 
-The Destinations in India directory uses `/en/destinations-in-india`. The previous URL redirects permanently to the English route.
+Pages use clean URLs such as `/destinations-in-india`. The header and footer language controls update the current page and save the preference in localStorage. Pages awaiting translation display their English content and keep the saved preference for the next translated page.
 
 ## Search and deployment
 
-Production builds prerender the registered React routes, including their page metadata and structured data. The canonical origin is `https://www.royalyatri.com`, the destination of the live Vercel domain redirect. Vite generates the sitemap, a branded 404 and permanent legacy redirects from the publication.
+Production builds prerender one English HTML document per public route, including its metadata and structured data. The canonical origin is `https://www.royalyatri.com`. Vite generates a clean-URL sitemap, a branded 404 and 301 mappings for former language paths and translated slugs. For example, `/en/` redirects to `/` and `/fr/a-propos` redirects to `/about`. Verify the redirects on the Vercel preview before release. [Google site moves with URL changes](https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes)
 
 Build and validate the Vercel artifact from `Frontend`. Link the CLI to the existing project and pull its production environment before preparing a release.
 

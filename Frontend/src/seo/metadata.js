@@ -2,12 +2,18 @@ import { getBrandLogoUrl } from '../assetLibrary.js'
 import { canonicalUrl, siteName } from './canonical.js'
 import { findTravelPage } from './travelPages.js'
 import { getTravelPhotography, homeHero } from '../travelPhotography.js'
-import { getDefaultLanguage, getLanguages, getTranslation, localizedPath, resolvePublicPath } from '../i18n/publication.js'
+import { getTranslation, resolvePublicPath } from '../i18n/publication.js'
 
 const sitePages = {
   '/': {
     title: 'India Tour Packages & Custom Holidays',
-    description: 'Plan India tours with Royal Yatri. Explore Golden Triangle itineraries, private and luxury tours, family holidays, and tailor-made trips for visitors to India.',
+    description: 'Explore India with Royal Yatri. Discover Golden Triangle tours, luxury holidays, private trips, family vacations and customized India tour packages.',
+    social: {
+      openGraphDescription: 'Discover India with Royal Yatri. Explore private tours, luxury holidays, Golden Triangle tours and customized travel experiences.',
+      openGraphImageAlt: 'Discover the beauty of Udaipur and Lake Pichola with Royal Yatri',
+      twitterDescription: 'Explore customized India tours, private trips and luxury travel experiences with Royal Yatri.',
+      twitterImageAlt: 'Udaipur City Palace and Lake Pichola',
+    },
   },
   '/about': {
     title: 'About Royal Yatri | Thoughtful India Journeys',
@@ -24,8 +30,15 @@ const sitePages = {
 }
 
 const defaultImageAlt = 'Royal Yatri logo'
+const amberFortSocialImage = '/images/seo/amber-fort-social.jpg'
+const socialImageSizes = {
+  [homeHero.src]: { width: homeHero.width, height: homeHero.height },
+  [amberFortSocialImage]: { width: 1200, height: 600 },
+}
 
 function baseMetadata(pathname) {
+  if (pathname === '/admin') return { title: siteName + ' Admin', robots: 'noindex, nofollow' }
+
   const page = findTravelPage(pathname) ?? sitePages[pathname]
   if (!page) return {
     title: 'Page not found | ' + siteName,
@@ -42,60 +55,40 @@ function baseMetadata(pathname) {
   const heroImage = pageImage === '/logo.webp' || pageImage === '/logo.png'
     ? getBrandLogoUrl()
     : pageImage ?? getBrandLogoUrl()
-  const image = heroImage === '/amber-fort-hero.webp' ? '/images/seo/amber-fort-social.jpg' : heroImage
+  const image = heroImage === '/amber-fort-hero.webp' ? amberFortSocialImage : heroImage
   const title = page.seoTitle ?? page.title
 
   return {
     title: title.includes(siteName) ? title : title + ' | ' + siteName,
     description: page.description,
-    robots: page.published === false || incompleteGuide ? 'noindex, follow' : 'index, follow, max-image-preview:large',
+    robots: page.published === false || incompleteGuide ? 'noindex, follow'
+      : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
     canonicalPath: page.canonicalPath,
     image: image.startsWith('photo-')
       ? 'https://images.unsplash.com/' + image + '?auto=format&fit=crop&w=1200&q=85'
       : canonicalUrl(image),
     imageAlt: photo?.alt ?? page.heroAlt ?? defaultImageAlt,
+    imageSize: socialImageSizes[image],
+    social: page.social,
     article: ['guide', 'article', 'hotel-guide'].includes(page.pageType),
-  }
-}
-
-function metadataForLanguage(pathname, language, base) {
-  if (!base || pathname === '/404') return base
-  const translation = getTranslation(language, pathname)
-  const target = base.canonicalPath ?? pathname
-  const override = translation?.canonicalPath
-  const canonicalPath = override ||
-    localizedPath(language === 'en' || getTranslation(language, target) ? language : 'en', target)
-  return {
-    ...base,
-    language,
-    title: translation?.title || base.title,
-    description: translation?.description || base.description,
-    imageAlt: translation?.imageAlt || (pathname === '/' && homeHero.descriptions[language]?.alt) ||
-      translation?.messages?.[base.imageAlt] || base.imageAlt,
-    robots: translation?.index === false ? 'noindex, follow' : base.robots,
-    canonical: canonicalUrl(canonicalPath),
   }
 }
 
 export function getMetadata(pathname, language = 'en') {
   const base = baseMetadata(pathname)
-  const metadata = metadataForLanguage(pathname, language, base)
-  if (!metadata.canonical || metadata.robots.includes('noindex') ||
-    metadata.canonical !== canonicalUrl(localizedPath(language, pathname))) return metadata
-  const alternates = getLanguages().flatMap(({ code }) => {
-    if (code !== 'en' && !getTranslation(code, pathname)) return []
-    const variant = metadataForLanguage(pathname, code, base)
-    return variant.robots.includes('noindex') || variant.canonical !== canonicalUrl(localizedPath(code, pathname))
-      ? [] : [{ language: code, href: variant.canonical }]
-  })
-  if (alternates.length > 1) {
-    const fallback = alternates.find((variant) => variant.language === getDefaultLanguage()) ?? alternates[0]
-    alternates.push({ ...fallback, language: 'x-default' })
+  if (pathname === '/404' || pathname === '/admin') return base
+  const canonicalEdition = getTranslation('en', pathname)
+  const translation = getTranslation(language, pathname) ?? canonicalEdition
+  const { path: canonicalPath } = resolvePublicPath(canonicalEdition?.canonicalPath || base.canonicalPath || pathname)
+  return {
+    ...base,
+    language,
+    title: translation?.title || base.title,
+    description: translation?.description || base.description,
+    social: language === 'en' ? base.social : undefined,
+    imageAlt: translation?.imageAlt || (pathname === '/' && homeHero.descriptions[language]?.alt) ||
+      translation?.messages?.[base.imageAlt] || base.imageAlt,
+    robots: canonicalEdition?.index === false ? 'noindex, follow' : base.robots,
+    canonical: canonicalUrl(canonicalPath === '/404' || canonicalPath === '/admin' ? pathname : canonicalPath),
   }
-  return { ...metadata, alternates: alternates.length > 1 ? alternates : [] }
-}
-
-export function getMetadataForUrl(url) {
-  const { path, language } = resolvePublicPath(url)
-  return getMetadata(path, language)
 }

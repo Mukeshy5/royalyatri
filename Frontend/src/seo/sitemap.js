@@ -2,7 +2,7 @@ import { canonicalUrl } from './canonical.js'
 import { escapeHtml } from './head.js'
 
 const xml = '<?xml version="1.0" encoding="UTF-8"?>\n'
-const urlset = '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
+const urlset = '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
 const end = '</urlset>\n'
 const maxUrls = 50_000
 const maxBytes = 52_428_800
@@ -17,10 +17,8 @@ export function createSitemaps(pages) {
     size = Buffer.byteLength(xml + urlset + end)
   }
 
-  for (const { canonical, alternates = [] } of pages) {
-    const row = '  <url><loc>' + escapeHtml(canonical) + '</loc>' + alternates.map(({ href, language }) =>
-      '<xhtml:link rel="alternate" hreflang="' + escapeHtml(language) + '" href="' + escapeHtml(href) + '" />'
-    ).join('') + '</url>\n'
+  for (const { canonical } of pages) {
+    const row = '  <url><loc>' + escapeHtml(canonical) + '</loc></url>\n'
     const bytes = Buffer.byteLength(row)
     if (entries.length === maxUrls || size + bytes > maxBytes) flush('sitemap-' + (files.size + 1) + '.xml')
     entries.push(row)

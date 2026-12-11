@@ -9,18 +9,22 @@ export const defaultLanguages = [
   { code: 'hi', name: 'हिन्दी', flag: '🇮🇳', enabled: true },
 ]
 
-const pageMessages = typeof document === 'undefined' ? null :
-  JSON.parse(document.getElementById('localized-page-copy')?.textContent ?? 'null')
+const pageCopies = new Map()
+const languagePreference = 'royalyatri-language'
+const copyElement = typeof document === 'undefined' ? null : document.getElementById('localized-page-copy')
+if (copyElement) {
+  const { path, messages } = JSON.parse(copyElement.textContent)
+  pageCopies.set(path, messages)
+}
 let publication = mergePublication(globalThis.__ROYAL_YATRI_PUBLICATION__)
+let legacyRedirects
 
 function mergePublication(snapshot) {
   const source = snapshot ?? {}
   const translations = {}
   for (const code of new Set([...Object.keys(builtInPublication), ...Object.keys(source.translations ?? {})])) {
-    const runtime = pageMessages?.language === code ? pageMessages : null
     const overrides = Object.fromEntries(Object.entries(source.translations?.[code] ?? {}).map(([path, entry]) => {
-      const messages = runtime?.path === path ? runtime.messages : entry.messages
-      return [path, { ...entry, messages: { ...builtInPublication[code]?.[path]?.messages, ...messages } }]
+      return [path, { ...entry, messages: { ...builtInPublication[code]?.[path]?.messages, ...entry.messages } }]
     }))
     translations[code] = { ...builtInPublication[code], ...overrides }
   }
@@ -29,6 +33,7 @@ function mergePublication(snapshot) {
 
 export function configurePublication(snapshot) {
   publication = mergePublication(snapshot)
+  legacyRedirects = undefined
 }
 
 export function getLanguages() {
@@ -39,56 +44,93 @@ export function getDefaultLanguage() {
   return getLanguages().some(({ code }) => code === publication.defaultLanguage) ? publication.defaultLanguage : 'en'
 }
 
+export function getSavedLanguage() {
+  try {
+    const saved = window.localStorage.getItem(languagePreference)
+    return getLanguages().some(({ code }) => code === saved) ? saved : null
+  } catch {
+    return null
+  }
+}
+
+export function saveLanguage(language) {
+  try { window.localStorage.setItem(languagePreference, language) } catch { /* Keep the choice for this visit. */ }
+}
+
 export function getLocalePages(code) {
   return code === 'en' ? pagePaths : pagePaths.filter((path) => publication.translations[code]?.[path]?.published)
 }
 
 export function getTranslation(code, path) {
   const entry = publication.translations[code]?.[path]
-  return entry?.published ? entry : null
+  if (!entry?.published) return null
+  const copy = pageCopies.get(path)?.[code]
+  return copy ? { ...entry, messages: { ...entry.messages, ...copy } } : entry
 }
 
-export function localizedPath(language, path) {
-  const slug = getTranslation(language, path)?.slug
-  if (path === '/') return '/' + language + '/'
-  return '/' + language + (slug || path)
+export function needsPageCopy(path) {
+  return !pageCopies.has(path) && Object.values(publication.translations)
+    .some((pages) => pages[path]?.published && pages[path].hasMessages)
 }
 
-export function localizedLink(language, url) {
+export async function loadPageCopy(path, signal) {
+  const response = await fetch(path, { signal })
+  if (!response.ok) return false
+  const html = new DOMParser().parseFromString(await response.text(), 'text/html')
+  const copy = JSON.parse(html.getElementById('localized-page-copy')?.textContent ?? 'null')
+  if (signal.aborted || copy?.path !== path) return false
+  pageCopies.set(path, copy.messages)
+  return true
+}
+
+export function getLegacyRedirects() {
+  if (legacyRedirects) return legacyRedirects
+  const pages = new Set(pagePaths)
+  const aliases = Object.entries(redirects).filter(([, target]) => pages.has(target))
+  const rules = new Map(aliases)
+  const codes = new Set([
+    ...defaultLanguages.map(({ code }) => code),
+    ...publication.languages.map(({ code }) => code),
+    ...Object.keys(publication.translations),
+  ])
+
+  for (const code of codes) {
+    const prefix = '/' + code
+    const previousSlugs = Object.entries(builtInPublication[code] ?? {})
+    const currentSlugs = Object.entries(publication.translations[code] ?? {})
+    for (const path of pagePaths) {
+      rules.set(path === '/' ? prefix : prefix + path, path)
+    }
+    for (const [alias, target] of aliases) rules.set(prefix + alias, target)
+    for (const [path, { slug }] of [...previousSlugs, ...currentSlugs]) {
+      if (slug && pages.has(path)) rules.set(prefix + normalizePath(slug), path)
+    }
+    // A published localized slug took precedence over the language-prefixed English path.
+    const publishedPaths = new Map([[prefix, '/']])
+    for (const path of pagePaths) {
+      const translation = getTranslation(code, path)
+      if (path === '/' || (code !== 'en' && !translation)) continue
+      const from = prefix + normalizePath(translation?.slug || path)
+      const target = publishedPaths.get(from)
+      if (target && target !== path) throw new Error('Localized paths must be unique: ' + from)
+      publishedPaths.set(from, path)
+    }
+    for (const [from, to] of publishedPaths) rules.set(from, to)
+  }
+  legacyRedirects = rules
+  return rules
+}
+
+export function cleanLink(url) {
   if (typeof url !== 'string' || !url.startsWith('/') || url.startsWith('//')) return url
   const parts = url.match(/^([^?#]+)(.*)$/)
-  const path = normalizePath(parts[1])
-  const target = redirects[path] ?? path
-  if (!pagePaths.includes(target)) return url
-  return localizedPath(getTranslation(language, target) ? language : 'en', target) + parts[2]
+  const { path } = resolvePublicPath(parts[1])
+  return path === '/404' ? url : path + parts[2]
 }
 
 export function resolvePublicPath(pathname) {
-  const normalized = normalizePath(pathname)
-  if (normalized === '/admin') return { path: '/admin', language: 'en', redirect: pathname !== '/admin' ? '/admin' : undefined }
-  if (normalized === '/') {
-    const requested = getDefaultLanguage()
-    const fallback = getLocalePages(requested).includes('/') ? requested : 'en'
-    return { path: '/', language: fallback, redirect: localizedPath(fallback, '/') }
-  }
-  const [, code, rest = ''] = normalized.match(/^\/([^/]+)(\/.*)?$/) ?? []
-  const language = getLanguages().find((entry) => entry.code === code)?.code
-  if (language) {
-    const suffix = rest || '/'
-    const path = getLocalePages(language).find((candidate) => normalizePath(localizedPath(language, candidate)) === normalized)
-    if (path) return { path, language, redirect: pathname !== localizedPath(language, path) ? localizedPath(language, path) : undefined }
-    const target = redirects[suffix] ?? suffix
-    if (pagePaths.includes(target) && (language === 'en' || getTranslation(language, target))) {
-      return { path: target, language, redirect: localizedPath(language, target) }
-    }
-    return { path: '/404', language: 'en' }
-  }
-  const target = redirects[normalized] ?? normalized
-  return pagePaths.includes(target)
-    ? { path: target, language: 'en', redirect: localizedPath('en', target) }
-    : { path: '/404', language: 'en' }
-}
-
-export function publicationRoutes() {
-  return getLanguages().flatMap(({ code }) => getLocalePages(code).map((path) => localizedPath(code, path)))
+  const normalized = normalizePath(pathname.replace(/\/index\.html$/, '/'))
+  const path = getLegacyRedirects().get(normalized) ?? normalized
+  if (path !== '/admin' && !pagePaths.includes(path)) return { path: '/404' }
+  return { path, redirect: pathname === path ? undefined : path }
 }

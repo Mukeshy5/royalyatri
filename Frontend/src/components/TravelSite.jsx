@@ -18,7 +18,7 @@ import { planningFaqs } from '../seo/planningFaqs.js'
 import { CurrencySelector, LanguageButton, PriceNote, money, usePricing } from '../i18n/VisitorPreferences.jsx'
 import LocalHome from '../i18n/LocalHome.jsx'
 import { localizedTour } from '../i18n/catalogueTranslations.js'
-import { localizedLink } from '../i18n/publication.js'
+import { cleanLink } from '../i18n/publication.js'
 import { hotelBookingPath, hotelDetailPath, hotelMarkets } from '../seo/hotelPages.js'
 import { destinationRegionPath, destinationRegions } from '../seo/destinationDirectory.js'
 import HomeSupport from './HomeSupport.jsx'
@@ -276,7 +276,6 @@ function TourGrid({ tours, error, loading, limit, showLiveDetails = true }) {
 }
 
 function SearchBar() {
-  const { language } = useLocalization()
   const [category, setCategory] = React.useState('tours')
   const [destination, setDestination] = React.useState('')
   const [hotelMarket, setHotelMarket] = React.useState('')
@@ -287,7 +286,7 @@ function SearchBar() {
     event.preventDefault()
     if (category === 'hotels') {
       const hotelPath = hotelMarket ? '/hotels-in-' + hotelMarket : hotelBookingPath
-      window.location.assign(localizedLink(language, hotelPath + '#hotel-enquiry'))
+      window.location.assign(cleanLink(hotelPath + '#hotel-enquiry'))
       return
     }
     const params = new URLSearchParams()

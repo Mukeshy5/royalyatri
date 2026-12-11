@@ -51,6 +51,14 @@ Lighthouse 13.8 mobile navigation tests ran against the local production preview
 | Home | 100 | 81 | 3.8 s | 0 | 340 ms |
 | Seven-day itinerary | 100 | 95 | 2.5 s | 0 | 180 ms |
 
+## HTML template and link previews
+
+`Frontend/index.html` contains the supplied homepage metadata, structured data, JavaScript-disabled message and React entry point. The homepage meta tags and JSON-LD sit together inside the SEO markers. Vite replaces that block with one route-specific head in development and production. The same code updates the metadata during React navigation.
+
+The English home page uses the supplied title, descriptions and Udaipur WebP share image. Open Graph includes the secure URL, media type and dimensions. Alternate locales come from published translations. The admin entry retains its noindex directive. The WebP favicon comes from the existing square Royal Yatri icon. [Open Graph metadata specification](https://ogp.me/) · [Google favicon guidelines](https://developers.google.com/search/docs/appearance/favicon-in-search)
+
+The Vercel build and SEO audit passed for 413 URLs. The checks verify a single JSON-LD block per indexable page, the WebP favicon in the build and the homepage share image settings. Recheck the deployed homepage in Facebook Sharing Debugger and Google Search Console after release. [Facebook Sharing Debugger](https://developers.facebook.com/tools/debug/) · [Google URL Inspection](https://support.google.com/webmasters/answer/9012289)
+
 ## Modified files
 
 | Area | Files under `Frontend/` unless noted |
@@ -58,6 +66,6 @@ Lighthouse 13.8 mobile navigation tests ran against the local production preview
 | Deployment and audit | `.env.example`, `.gitignore`, `index.html`, `package.json`, `public/robots.txt`, `vite.config.js`, `scripts/build-vercel.js`, `scripts/check-international.js` |
 | Canonicals and metadata | `src/seo/canonical.js`, `src/seo/head.js`, `src/seo/metadata.js`, `src/seo/planningFaqs.js`, `src/seo/sitemap.js`, `src/seo/structuredData.js` |
 | Editorial and route data | `src/seo/seoLandingPages.js`, `src/seo/sitePolicies.js`, `src/seo/travelBlog.js`, `src/seo/travelPages.js` |
-| Pages and visitor controls | `src/SiteRoutes.jsx`, `src/components/HomeHeroPhoto.jsx`, `src/components/HomeSupport.jsx`, `src/components/TravelSite.jsx`, `src/components/seo-pages/HotelPage.jsx`, `src/components/seo-pages/LandingIntro.jsx`, `src/components/seo-pages/TravelGuide.jsx`, `src/contactDetails.js`, `src/i18n/VisitorPreferences.jsx`, `src/i18n/commonCopy.js`, `src/i18n/publication.js`, `src/i18n/translations.js`, `src/services/analytics.js`, `src/travelPhotography.js` |
-| Performance assets | `src/assets/logo.webp`, `src/css/fonts.css`, `src/index.css`, the two new `public/images/home/udaipur-lake-pichola-*.webp` sizes, and the six WOFF2 subsets and two OFL licenses under `src/fonts/` |
+| Pages and visitor controls | `src/App.jsx`, `src/SiteRoutes.jsx`, `src/components/HomeHeroPhoto.jsx`, `src/components/HomeSupport.jsx`, `src/components/TravelSite.jsx`, `src/components/seo-pages/HotelPage.jsx`, `src/components/seo-pages/LandingIntro.jsx`, `src/components/seo-pages/TravelGuide.jsx`, `src/contactDetails.js`, `src/i18n/VisitorPreferences.jsx`, `src/i18n/commonCopy.js`, `src/i18n/publication.js`, `src/i18n/translations.js`, `src/services/analytics.js`, `src/travelPhotography.js` |
+| Images and fonts | `public/favicon.webp`, `src/assets/logo.webp`, `src/css/fonts.css`, `src/index.css`, the two new `public/images/home/udaipur-lake-pichola-*.webp` sizes, `public/images/seo/udaipur-lake-pichola-social.jpg`, and the six WOFF2 subsets and two OFL licenses under `src/fonts/` |
 | Documentation | `Frontend/README.md`, `INTERNATIONAL.md`, `HOTEL_BOOKING.md`, `SEO_REPORT.md` |

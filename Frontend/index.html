@@ -1,33 +1,214 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="en" prefix="og: https://ogp.me/ns#">
   <head>
+    <!-- =================================
+         01. Essential Configuration
+    ================================== -->
+
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0"
+    />
+
     <meta name="theme-color" content="#15382e" />
-    <link rel="icon" type="image/webp" href="./src/assets/logo.webp" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+
+    <!-- =================================
+         02. Brand Identity
+    ================================== -->
+
+    <link
+      rel="icon"
+      type="image/webp"
+      href="/favicon.webp"
+    />
+
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="/apple-touch-icon.png"
+    />
+
+    <!-- =================================
+         03. Primary SEO
+    ================================== -->
+
+    <!-- Vite replaces this fallback with the SEO head for each route. -->
     <!-- page-seo:start -->
+
     <title>India Tour Packages &amp; Custom Holidays | Royal Yatri</title>
-    <meta data-page-seo name="description" content="Plan India tours with Royal Yatri. Explore Golden Triangle itineraries, private and luxury tours, family holidays, and tailor-made trips for visitors to India." />
-    <meta data-page-seo name="robots" content="index, follow, max-image-preview:large" />
-    <meta data-page-seo property="og:type" content="website" />
-    <meta data-page-seo property="og:site_name" content="Royal Yatri" />
-    <meta data-page-seo property="og:locale" content="en_IN" />
-    <meta data-page-seo property="og:title" content="India Tour Packages &amp; Custom Holidays | Royal Yatri" />
-    <meta data-page-seo property="og:description" content="Plan India tours with Royal Yatri. Explore Golden Triangle itineraries, private and luxury tours, family holidays, and tailor-made trips for visitors to India." />
-    <meta data-page-seo property="og:url" content="https://www.royalyatri.com/en/" />
-    <meta data-page-seo property="og:image" content="https://www.royalyatri.com/images/home/udaipur-lake-pichola.webp" />
-    <meta data-page-seo property="og:image:alt" content="Golden light on Udaipur’s City Palace reflected in Lake Pichola" />
-    <meta data-page-seo name="twitter:card" content="summary_large_image" />
-    <meta data-page-seo name="twitter:title" content="India Tour Packages &amp; Custom Holidays | Royal Yatri" />
-    <meta data-page-seo name="twitter:description" content="Plan India tours with Royal Yatri. Explore Golden Triangle itineraries, private and luxury tours, family holidays, and tailor-made trips for visitors to India." />
-    <meta data-page-seo name="twitter:image" content="https://www.royalyatri.com/images/home/udaipur-lake-pichola.webp" />
-    <meta data-page-seo name="twitter:image:alt" content="Golden light on Udaipur’s City Palace reflected in Lake Pichola" />
-    <link data-page-seo rel="canonical" href="https://www.royalyatri.com/en/" />
+
+    <meta
+      data-page-seo
+      name="description"
+      content="Explore India with Royal Yatri. Discover Golden Triangle tours, luxury holidays, private trips, family vacations and customized India tour packages."
+    />
+
+    <meta
+      data-page-seo
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
+
+    <link
+      data-page-seo
+      rel="canonical"
+      href="https://www.royalyatri.com/"
+    />
+
+    <!-- =================================
+         04. Open Graph SEO
+    ================================== -->
+
+    <meta
+      data-page-seo
+      property="og:type"
+      content="website"
+    />
+
+    <meta
+      data-page-seo
+      property="og:site_name"
+      content="Royal Yatri"
+    />
+
+    <meta
+      data-page-seo
+      property="og:locale"
+      content="en_IN"
+    />
+
+    <meta
+      data-page-seo
+      property="og:title"
+      content="India Tour Packages &amp; Custom Holidays | Royal Yatri"
+    />
+
+    <meta
+      data-page-seo
+      property="og:description"
+      content="Discover India with Royal Yatri. Explore private tours, luxury holidays, Golden Triangle tours and customized travel experiences."
+    />
+
+    <meta
+      data-page-seo
+      property="og:url"
+      content="https://www.royalyatri.com/"
+    />
+
+    <meta
+      data-page-seo
+      property="og:image"
+      content="https://www.royalyatri.com/images/home/udaipur-lake-pichola.webp"
+    />
+
+    <meta
+      data-page-seo
+      property="og:image:type"
+      content="image/webp"
+    />
+
+    <meta
+      data-page-seo
+      property="og:image:alt"
+      content="Discover the beauty of Udaipur and Lake Pichola with Royal Yatri"
+    />
+
+    <!-- =================================
+         05. Twitter / X SEO
+    ================================== -->
+
+    <meta
+      data-page-seo
+      name="twitter:card"
+      content="summary_large_image"
+    />
+
+    <meta
+      data-page-seo
+      name="twitter:title"
+      content="India Tour Packages &amp; Custom Holidays | Royal Yatri"
+    />
+
+    <meta
+      data-page-seo
+      name="twitter:description"
+      content="Explore customized India tours, private trips and luxury travel experiences with Royal Yatri."
+    />
+
+    <meta
+      data-page-seo
+      name="twitter:image"
+      content="https://www.royalyatri.com/images/home/udaipur-lake-pichola.webp"
+    />
+
+    <meta
+      data-page-seo
+      name="twitter:image:alt"
+      content="Udaipur City Palace and Lake Pichola"
+    />
+
+    <!-- =================================
+         06. Structured Data
+    ================================== -->
+
+    <script data-page-seo type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "TravelAgency",
+            "@id": "https://www.royalyatri.com/#organization",
+            "name": "Royal Yatri",
+            "url": "https://www.royalyatri.com/",
+            "description": "Royal Yatri provides customized India tours, private trips, luxury holidays and travel experiences.",
+            "areaServed": {
+              "@type": "Country",
+              "name": "India"
+            }
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://www.royalyatri.com/#website",
+            "url": "https://www.royalyatri.com/",
+            "name": "Royal Yatri",
+            "publisher": {
+              "@id": "https://www.royalyatri.com/#organization"
+            }
+          }
+        ]
+      }
+    </script>
+
     <!-- page-seo:end -->
+
+    <!-- =================================
+         07. Search Engine Verification
+    ================================== -->
+
+    <!-- Vite adds google-site-verification from GOOGLE_SITE_VERIFICATION. -->
+    <!-- Vite adds msvalidate.01 from BING_SITE_VERIFICATION. -->
+
   </head>
+
   <body>
+
+    <noscript>
+      <p lang="en">
+        Royal Yatri offers India tour packages, customized holidays, private
+        tours and travel experiences. Please enable JavaScript to access the
+        complete website.
+      </p>
+    </noscript>
+
+    <!-- React Application -->
+
     <div id="root"></div>
+
+    <!-- Vite Entry Point -->
+
     <script type="module" src="/src/main.jsx"></script>
+
   </body>
 </html>

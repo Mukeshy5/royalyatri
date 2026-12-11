@@ -6,7 +6,7 @@ const frontend = fileURLToPath(new URL('../', import.meta.url))
 const dist = join(frontend, 'dist')
 const output = resolve(frontend, '.vercel', 'output')
 const escapeRegex = (path) => path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-const redirect = (src, location) => ({ src, status: 301, headers: { Location: location } })
+const redirect = (src, location) => ({ src, caseSensitive: true, status: 301, headers: { Location: location } })
 const rules = (await readFile(join(dist, '_redirects'), 'utf8')).trim().split('\n').map((rule) => rule.split(' '))
 const routes = [{
   src: '^/.*$',
@@ -27,19 +27,30 @@ const routes = [{
 }]
 const overrides = {}
 const cleanPages = []
+const redirectsByTarget = new Map()
 
 for (const [from, to, status] of rules) {
   if (status === '301!') {
-    routes.push(redirect(from === '/' ? '^/(?:index\\.html)?$' : '^' + escapeRegex(from) + '/?$', to))
+    if (from === '/index.html') {
+      routes.push(redirect('^/index\\.html$', to))
+      continue
+    }
+    if (!redirectsByTarget.has(to)) redirectsByTarget.set(to, [])
+    redirectsByTarget.get(to).push(escapeRegex(from))
   } else if (status === '200') {
     const path = escapeRegex(from)
-    if (from.endsWith('/')) {
-      routes.push(redirect('^' + path.slice(0, -1) + '(?:/index\\.html)?$', from))
-      routes.push({ src: '^' + path + '$', dest: to })
+    if (from === '/') {
+      routes.push({ src: '^/$', dest: to })
     } else {
       cleanPages.push(path)
       overrides[to.slice(1)] = { path: from.slice(1), contentType: 'text/html; charset=utf-8' }
     }
+  }
+}
+
+for (const [target, paths] of redirectsByTarget) {
+  for (let offset = 0; offset < paths.length; offset += 35) {
+    routes.push(redirect('^(?:' + paths.slice(offset, offset + 35).join('|') + ')(?:/(?:index\\.html)?)?$', target))
   }
 }
 

@@ -41,8 +41,11 @@ async function run(mode, file) {
     const records = await LocalizedPage.find().lean()
     const translations = {}
     for (const { language, path, messages, title, description, imageAlt, focusKeyword, slug, canonicalPath, index, published } of records) {
-      if (!settings.languages.some(({ code, enabled }) => code === language && enabled)) continue
       translations[language] ??= {}
+      if (!settings.languages.some(({ code, enabled }) => code === language && enabled)) {
+        if (slug) translations[language][path] = { slug, published: false }
+        continue
+      }
       translations[language][path] = {
         published, requireCoverage: language !== 'en', title, description, imageAlt, focusKeyword, slug, canonicalPath, index,
         messages: Object.fromEntries(Object.entries(messages ?? {}).map(([key, value]) => [Buffer.from(key, 'base64url').toString(), value])),

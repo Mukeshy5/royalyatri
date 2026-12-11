@@ -21,39 +21,70 @@ const sitemapDocs = childSitemaps.length
 const entries = sitemapDocs.flatMap((xml) => {
   assert.match(xml, /<urlset\b/)
   assert(Buffer.byteLength(xml) <= 52_428_800)
-  const urls = [...xml.matchAll(/<url><loc>([^<]+)<\/loc>(.*?)<\/url>/g)]
+  assert.doesNotMatch(xml, /hreflang/)
+  const urls = [...xml.matchAll(/<url><loc>([^<]+)<\/loc><\/url>/g)]
   assert(urls.length <= 50_000)
   return urls
 })
-const sitemap = new Map(entries.map((entry) => [entry[1], entry[2]]))
+const sitemap = new Set(entries.map((entry) => entry[1]))
 assert.equal(entries.length, sitemap.size)
 assert(entries.length > 100)
 assert(robots.includes('Sitemap: ' + origin + '/sitemap.xml'))
-assert.match(redirects, /^\/tours \/en\/[^ ]+ 301!$/m)
-assert.match(await read('404.html'), /noindex, follow/)
-assert.match(await read('admin/index.html'), /noindex, nofollow/)
-
-if (!process.env.INTL_PUBLICATION) {
-  for (const language of ['en', 'fr', 'de', 'es', 'hi']) assert(sitemap.has(origin + '/' + language + '/'))
-  assert(!sitemap.has(origin + '/fr/destinations/sarnath'))
-  assert.match(await read('en/travel-guides/buddhist-circuit-india/index.html'), /"@type":"BlogPosting"/)
-  assert.match(await read('en/destinations/sarnath/index.html'), /"@type":"TouristDestination"/)
+assert.match(redirects, /^\/tours \/india-tour-packages 301!$/m)
+assert(sitemap.has(origin + '/'))
+const legacyTargets = new Map(redirects.split('\n').filter((line) => line.endsWith('301!'))
+  .map((line) => line.split(' ').slice(0, 2)))
+for (const [from, target] of [
+  ['/en', '/'], ['/fr', '/'], ['/hi', '/'], ['/fr/a-propos', '/about'],
+  ['/de/kontakt', '/contact'], ['/es/paquetes-india', '/india-tour-packages'],
+  ['/hi/bharat-tour-package', '/india-tour-packages'], ['/en/destinations-in-india', '/destinations-in-india'],
+  ['/fr/destinations/sarnath', '/destinations/sarnath'], ['/index.html', '/'],
+]) {
+  assert.equal(legacyTargets.get(from), target, from)
 }
+assert.match(await read('404.html'), /noindex, follow/)
+const adminHtml = await read('admin/index.html')
+assert.match(adminHtml, /<title>Royal Yatri Admin<\/title>/)
+assert.match(adminHtml, /name="robots" content="noindex, nofollow"/)
+assert.doesNotMatch(adminHtml, /rel="canonical"|property="og:|application\/ld\+json/)
+
+assert.match(await read('travel-guides/buddhist-circuit-india/index.html'), /"@type":"BlogPosting"/)
+assert.match(await read('destinations/sarnath/index.html'), /"@type":"TouristDestination"/)
 
 const files = new Set((await readdir(root, { recursive: true })).map((file) => file.replaceAll('\\', '/')))
+const homeHtml = await read('index.html')
+assert.match(homeHtml, /<link\s+rel="icon"\s+type="image\/webp"\s+href="\/favicon\.webp"/)
+assert(files.has('favicon.webp'))
+assert(files.has('apple-touch-icon.png'))
+assert.match(homeHtml, /<noscript>[\s\S]+?enable JavaScript[\s\S]+?<\/noscript>/)
+assert.match(homeHtml, /property="og:image:type" content="image\/webp"/)
+assert.match(homeHtml, /property="og:image:width" content="1800"/)
+assert.match(homeHtml, /property="og:image:height" content="922"/)
+assert(homeHtml.includes('property="og:image:secure_url" content="' + origin + '/images/home/udaipur-lake-pichola.webp"'))
+assert.match(homeHtml, /name="twitter:image:alt" content="Udaipur City Palace and Lake Pichola"/)
+assert.match(homeHtml, /property="og:image:alt" content="Discover the beauty of Udaipur and Lake Pichola with Royal Yatri"/)
 const routePaths = new Set(redirects.split('\n').filter((line) => line.endsWith(' 200')).map((line) => line.split(' ')[0]))
+for (const [from, target] of legacyTargets) {
+  assert(routePaths.has(target), from + ' redirects to missing ' + target)
+  assert(!routePaths.has(from), from + ' is served as a separate page')
+}
 const titles = new Set()
 const descriptions = new Set()
 const unescape = (value) => value.replace(/&(?:amp|#x27|#39|quot|lt|gt);/g, (entity) => ({
   '&amp;': '&', '&#x27;': "'", '&#39;': "'", '&quot;': '"', '&lt;': '<', '&gt;': '>',
 })[entity])
 
-for (const [url, alternateTags] of sitemap) {
+for (const url of sitemap) {
   const pathname = new URL(url).pathname
-  const [language] = pathname.slice(1).split('/')
+  assert(routePaths.has(pathname), url)
   const html = await read(join(pathname.slice(1), 'index.html').replaceAll('\\', '/'))
-  assert(html.includes('<html lang="' + language + '">'), url)
-  assert(html.includes('rel="canonical" href="' + url + '"'), url)
+  assert(html.includes('<html lang="en"'), url)
+  assert.doesNotMatch(html, /hreflang=|og:locale:alternate/, url)
+  assert.deepEqual([...html.matchAll(/rel="canonical" href="([^"]+)"/g)].map((match) => match[1]), [url], url)
+  assert.equal([...html.matchAll(/<title>/g)].length, 1, url)
+  assert.equal([...html.matchAll(/name="description"/g)].length, 1, url)
+  assert.equal([...html.matchAll(/name="robots"/g)].length, 1, url)
+  assert.equal([...html.matchAll(/type="application\/ld\+json"/g)].length, 1, url)
   assert.equal([...html.matchAll(/<h1(?:\s|>)/g)].length, 1, url)
   assert.match(html, /name="robots" content="index, follow/)
   const title = html.match(/<title>([^<]+)<\/title>/)?.[1]
@@ -67,7 +98,7 @@ for (const [url, alternateTags] of sitemap) {
     'name="twitter:card"', 'name="twitter:title"', 'name="twitter:description"', 'name="twitter:image:alt"']) {
     assert.match(html, new RegExp(attribute + ' content="[^"]+"'), url)
   }
-  for (const field of ['property="og:image"', 'name="twitter:image"']) {
+  for (const field of ['property="og:image"', 'property="og:image:secure_url"', 'name="twitter:image"']) {
     const source = html.match(new RegExp(field + ' content="([^"]+)"'))?.[1]
     assert(source, url + ' missing ' + field)
     const image = new URL(unescape(source))
@@ -86,11 +117,6 @@ for (const [url, alternateTags] of sitemap) {
       assert(html.includes('id="' + decodeURIComponent(link.hash.slice(1)) + '"'), url + ' links to missing ' + href)
     }
   }
-  for (const [, code, href] of alternateTags.matchAll(/hreflang="([^"]+)" href="([^"]+)"/g)) {
-    assert(sitemap.has(href), href)
-    assert(html.includes('hreflang="' + code + '" href="' + href + '"'), url)
-    assert(sitemap.get(href).includes('hreflang="' + language + '" href="' + url + '"'), href)
-  }
   const json = html.match(/type="application\/ld\+json">([^<]+)<\/script>/)?.[1]
   assert(json, url + ' is missing structured data')
   const schema = JSON.parse(json)
@@ -98,9 +124,9 @@ for (const [url, alternateTags] of sitemap) {
   assert(schema['@graph'].some(({ '@id': id, url: pageUrl }) => id === url + '#webpage' && pageUrl === url), url)
 }
 
-console.log('Verified ' + entries.length + ' sitemap URLs, unique page metadata, social images, internal links, schema and reciprocal alternates.')
+console.log('Verified ' + entries.length + ' clean sitemap URLs, ' + legacyTargets.size + ' redirects, page metadata, links and schema.')
 
-const faq = await read('en/faq/index.html')
+const faq = await read('faq/index.html')
 const faqSchema = JSON.parse(faq.match(/type="application\/ld\+json">([^<]+)<\/script>/)[1])
 const questions = faqSchema['@graph'].find(({ '@type': type }) => type === 'FAQPage')?.mainEntity
 assert(questions?.length)
@@ -109,25 +135,23 @@ for (const question of questions) {
   assert(unescape(faq).includes(question.acceptedAnswer.text))
 }
 
-const hotelBookingHtml = await read('en/hotel-booking-india/index.html')
+const hotelBookingHtml = await read('hotel-booking-india/index.html')
 assert.match(hotelBookingHtml, /Hotel booking enquiry/)
 assert.match(hotelBookingHtml, /name="hotelAddress"/)
 assert.match(hotelBookingHtml, /name="phone"/)
 assert(!hotelBookingHtml.includes('Find a hotel'))
 for (const { path } of hotelEditorialPages.filter(({ pageType }) => pageType === 'hotel-directory')) {
-  const html = await read('en' + path + '/index.html')
+  const html = await read(path.slice(1) + '/index.html')
   assert.match(html, /name="hotelAddress"/, path)
   assert(!html.includes('hotel-listings'), path)
   assert(!html.includes('Hotel listings'), path)
   assert(!html.includes('Find a hotel'), path)
 }
 
-const editorialPaths = new Set(hotelEditorialPages.map(({ path }) => '/en' + path))
-const legacyTargets = new Map(redirects.split('\n').filter((line) => line.endsWith('301!'))
-  .map((line) => line.split(' ').slice(0, 2)))
+const editorialPaths = new Set(hotelEditorialPages.map(({ path }) => path))
 const hotelEntries = [...sitemap.keys()].filter((url) => {
   const { pathname } = new URL(url)
-  return editorialPaths.has(pathname) || pathname.startsWith('/en/hotels/')
+  return editorialPaths.has(pathname) || pathname.startsWith('/hotels/')
 })
 assert(hotelEntries.length >= editorialPaths.size)
 const hotelTitles = new Set()
@@ -154,7 +178,7 @@ for (const url of hotelEntries) {
   assert(graph.some((entity) => entity['@type'] === 'WebSite'), url)
   assert(graph.some((entity) => entity['@type'].includes('Organization')), url)
   assert(!graph.some((entity) => ['FAQPage', 'Product', 'Offer'].includes(entity['@type'])), url)
-  if (pathname.startsWith('/en/hotels/')) {
+  if (pathname.startsWith('/hotels/')) {
     const property = graph.find((entity) => Array.isArray(entity['@type']) && entity['@type'].includes('Hotel'))
     assert(property?.['@type'].includes('LodgingBusiness'), url)
     assert(html.includes('href="' + property.url + '"'), url)
@@ -165,13 +189,13 @@ for (const url of hotelEntries) {
 }
 for (const pathname of editorialPaths) {
   assert(sitemap.has(origin + pathname), pathname)
-  assert(redirects.includes(pathname.slice(3) + ' ' + pathname + ' 301!'), pathname)
+  assert.equal(legacyTargets.get('/en' + pathname), pathname)
 }
 for (const { path, links } of hotelEditorialPages) {
-  const html = await read('en' + path + '/index.html')
+  const html = await read(path.slice(1) + '/index.html')
   for (const link of links) {
-    const target = legacyTargets.get(link)
-    assert(target && html.includes('href="' + target + '"'), path + ' links to ' + link)
+    const target = legacyTargets.get(link) ?? link
+    assert(html.includes('href="' + target + '"'), path + ' links to ' + link)
   }
 }
 console.log('Verified ' + hotelEntries.length + ' hotel pages, unique titles and descriptions, social tags, breadcrumbs and property schema.')

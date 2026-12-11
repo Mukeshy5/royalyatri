@@ -1,5 +1,5 @@
 import React, { createContext, useContext } from 'react'
-import { getTranslation, localizedLink } from './publication.js'
+import { cleanLink, getTranslation } from './publication.js'
 
 const LocalizationContext = createContext({ language: 'en', path: '/', t: (message) => message })
 const contentAttributes = ['alt', 'aria-label', 'label', 'placeholder', 'title']
@@ -32,17 +32,14 @@ function translateChildren(children, t) {
 
 function localizedElement(tag) {
   function LocalizedElement({ children, ...props }) {
-    const { language, t } = useLocalization()
+    const { t } = useLocalization()
     if (props.translate !== 'no') {
       for (const name of contentAttributes) {
         if (typeof props[name] === 'string') props[name] = t(props[name])
       }
       children = translateChildren(children, t)
     }
-    if (props.href) {
-      props.href = localizedLink(language, props.href)
-      if (language !== 'en' && props.href.startsWith('/en/')) props.hrefLang = 'en'
-    }
+    if (props.href) props.href = cleanLink(props.href)
     return React.createElement(tag, props, children)
   }
   LocalizedElement.displayName = 'Localized(' + tag + ')'

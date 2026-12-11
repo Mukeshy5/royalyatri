@@ -1,37 +1,40 @@
-import { readFile, writeFile } from 'node:fs/promises'
+import { readFile, readdir, writeFile } from 'node:fs/promises'
 import { readFileSync } from 'node:fs'
-import { extname, resolve } from 'node:path'
+import { extname, relative, resolve } from 'node:path'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig, loadEnv } from 'vite'
 import { canonicalUrl } from './src/seo/canonical.js'
 import { renderPageHead } from './src/seo/head.js'
 import { createSitemaps } from './src/seo/sitemap.js'
-import { getMetadata, getMetadataForUrl } from './src/seo/metadata.js'
-import { configureHotelDirectory, normalizePath, pagePaths, redirects } from './src/seo/travelPages.js'
-import { configurePublication, getTranslation, localizedPath, publicationRoutes, resolvePublicPath } from './src/i18n/publication.js'
+import { getMetadata } from './src/seo/metadata.js'
+import { configureHotelDirectory, pagePaths } from './src/seo/travelPages.js'
+import { configurePublication, getLanguages, getLegacyRedirects, getTranslation, resolvePublicPath } from './src/i18n/publication.js'
 import { builtInPublication } from './src/i18n/translations.js'
+import { setPrerenderAssets } from './src/assetLibrary.js'
 
-const seoBlock = /<!-- page-seo:start -->[\s\S]*?<!-- page-seo:end -->/
+const seoBlock = /(<!-- page-seo:start -->)[\s\S]*?(<!-- page-seo:end -->)/
 const rootElement = '<div id="root"></div>'
 const apiProxy = { '/api': 'http://localhost:5000' }
+
+function withPageHead(html, pathname) {
+  return html.replace(seoBlock, (_block, start, end) => start + '\n    ' + renderPageHead(pathname) + '\n    ' + end)
+}
 
 function registerPageMiddleware(server, previewDirectory) {
   server.middlewares.use(async (request, response, next) => {
     if (request.method !== 'GET' && request.method !== 'HEAD') return next()
 
     const url = new URL(request.url, 'http://localhost')
-    const pathname = normalizePath(url.pathname)
-    const indexRequest = url.pathname.endsWith('/index.html')
-    const route = resolvePublicPath(indexRequest ? url.pathname.slice(0, -'index.html'.length) : url.pathname)
-    const destination = route.redirect ?? (indexRequest && route.path !== '/404' ? localizedPath(route.language, route.path) : undefined)
-    if (destination) {
-      response.writeHead(301, { Location: destination + url.search })
+    const pathname = url.pathname
+    const { path, redirect } = resolvePublicPath(pathname)
+    if (redirect) {
+      response.writeHead(301, { Location: redirect + url.search })
       return response.end()
     }
     if (!previewDirectory) return next()
-    if (route.path !== '/404') {
-      request.url = pathname + '/index.html' + url.search
+    if (path !== '/404') {
+      request.url = (path === '/' ? '' : path) + '/index.html' + url.search
       return next()
     }
     if (pathname !== '/404.html' && (
@@ -52,12 +55,15 @@ function registerPageMiddleware(server, previewDirectory) {
   })
 }
 
-function travelSeo(verification, exportSource) {
+function travelSeo(verification, exportSource, snapshot) {
   let isClientBuild = false
 
-  function translationScript(path, language) {
-    const messages = getTranslation(language, path)?.messages
-    return messages && JSON.stringify({ language, path, messages }).replaceAll('<', '\\u003c')
+  function translationScript(path) {
+    const messages = Object.fromEntries(Object.entries(snapshot?.translations ?? {}).flatMap(([code, pages]) => {
+      const page = pages[path]
+      return page?.published && Object.keys(page.messages ?? {}).length ? [[code, page.messages]] : []
+    }))
+    return Object.keys(messages).length && JSON.stringify({ path, messages }).replaceAll('<', '\\u003c')
   }
 
   return {
@@ -65,18 +71,27 @@ function travelSeo(verification, exportSource) {
     configResolved(config) {
       isClientBuild = config.command === 'build' && !config.build.ssr
     },
-    configureServer(server) {
+    async configureServer(server) {
+      const source = resolve(server.config.root, 'src')
+      const files = await readdir(resolve(source, 'assets'), { recursive: true, withFileTypes: true })
+      setPrerenderAssets(Object.fromEntries(files
+        .filter((file) => file.isFile() && /\.(avif|jpe?g|png|webp)$/i.test(file.name))
+        .map((file) => {
+          const path = relative(source, resolve(file.parentPath, file.name)).replaceAll('\\', '/')
+          return [path, '/src/' + path]
+        })))
       registerPageMiddleware(server)
     },
     configurePreviewServer(server) {
       registerPageMiddleware(server, resolve(server.config.root, server.config.build.outDir))
     },
-    transformIndexHtml(_html, context) {
+    transformIndexHtml(html, context) {
       const tags = verification.map(([name, content]) => ({ tag: 'meta', attrs: { name, content } }))
       if (context.server) {
-        const { path, language } = resolvePublicPath(new URL(context.originalUrl ?? context.path, 'http://localhost').pathname)
-        const content = translationScript(path, language)
+        const { path } = resolvePublicPath(new URL(context.originalUrl ?? context.path, 'http://localhost').pathname)
+        const content = translationScript(path)
         if (content) tags.push({ tag: 'script', attrs: { type: 'application/json', id: 'localized-page-copy' }, children: content })
+        return { html: withPageHead(html, path), tags }
       }
       return tags
     },
@@ -97,22 +112,19 @@ function travelSeo(verification, exportSource) {
             .filter(Boolean)
             .map((name) => [name, '/' + entry.fileName])
         }))
-        const { setPrerenderAssets } = await import('./src/assetLibrary.js')
         setPrerenderAssets(assetUrls)
         const { renderSitePage } = await import('./src/seo/prerender.jsx')
-        const documentFor = (pathname, language) => template
-          .replace('<html lang="en">', '<html lang="' + language + '">')
-          .replace(seoBlock, () => renderPageHead(pathname, language))
+        const documentFor = (pathname) => withPageHead(template, pathname)
           .replace('</head>', () => {
-            const copy = translationScript(pathname, language)
+            const copy = translationScript(pathname)
             return (copy ? '<script id="localized-page-copy" type="application/json">' + copy + '</script>' : '') + '</head>'
           })
-          .replace(rootElement, () => '<div id="root">' + renderSitePage(pathname, language) + '</div>')
+          .replace(rootElement, () => '<div id="root">' + renderSitePage(pathname) + '</div>')
 
-        index.source = documentFor('/', 'en')
+        index.source = documentFor('/')
         const emit = (fileName, source) => this.emitFile({ type: 'asset', fileName, source })
-        const routes = publicationRoutes()
-        if (new Set(routes.map(normalizePath)).size !== routes.length) throw new Error('Localized paths must be unique.')
+        if (new Set(pagePaths).size !== pagePaths.length) throw new Error('Public paths must be unique.')
+        const languages = getLanguages().filter(({ code }) => code !== 'en')
         const capture = {}
         if (exportSource) {
           for (const path of pagePaths) {
@@ -126,44 +138,32 @@ function travelSeo(verification, exportSource) {
           }
           await writeFile(resolve(exportSource), JSON.stringify({ pages: capture, translations: builtInPublication }, null, 2) + '\n')
         }
-        for (const url of routes) {
-          const { path, language } = resolvePublicPath(url)
-          const translation = getTranslation(language, path)
-          if (translation?.requireCoverage) {
+        for (const path of pagePaths) {
+          for (const { code } of languages) {
+            const translation = getTranslation(code, path)
+            if (!translation?.requireCoverage) continue
             const missing = new Set()
             renderSitePage(path, 'en', (message) => {
               if (!translation.messages?.[message]) missing.add(message)
-            }, language)
-            if (missing.size) throw new Error(url + ' is missing translations for ' + [...missing].slice(0, 5).join(', '))
+            }, code)
+            if (missing.size) throw new Error(path + ' is missing ' + code + ' translations for ' + [...missing].slice(0, 5).join(', '))
           }
-          emit(normalizePath(url).slice(1) + '/index.html', documentFor(path, language))
+          if (path !== '/') emit(path.slice(1) + '/index.html', documentFor(path))
         }
-        emit('404.html', documentFor('/404', 'en'))
-        emit('admin/index.html', template.replace(seoBlock,
-          '<title>Royal Yatri Admin</title><meta name="robots" content="noindex, nofollow">'))
+        emit('404.html', documentFor('/404'))
+        emit('admin/index.html', withPageHead(template, '/admin'))
 
-        const urls = routes
-          .map((pathname) => ({ pathname, ...getMetadataForUrl(pathname) }))
+        const urls = pagePaths
+          .map((pathname) => ({ pathname, ...getMetadata(pathname) }))
           .filter(({ pathname, canonical, robots }) => canonical === canonicalUrl(pathname) && !robots.includes('noindex'))
         for (const [name, xml] of createSitemaps(urls)) emit(name, xml)
 
-        const aliases = [...Object.keys(redirects), ...pagePaths]
-        const routesSet = new Set(routes)
-        const aliasesByTarget = new Map()
-        for (const alias of aliases) {
-          const target = redirects[alias] ?? alias
-          if (!aliasesByTarget.has(target)) aliasesByTarget.set(target, [])
-          aliasesByTarget.get(target).push(alias)
-        }
-        const rules = aliases.map((from) => from + ' ' + resolvePublicPath(from).redirect + ' 301!')
+        const rules = [...getLegacyRedirects()].map(([from, to]) => from + ' ' + to + ' 301!')
+        rules.push('/index.html / 301!')
+        rules.push('/ /index.html 200')
         rules.push('/admin /admin/index.html 200')
-        for (const url of routes) {
-          const { path, language } = resolvePublicPath(url)
-          for (const from of aliasesByTarget.get(path) ?? []) {
-            const oldUrl = '/' + language + from
-            if (from !== '/' && oldUrl !== url && !routesSet.has(oldUrl)) rules.push(oldUrl + ' ' + url + ' 301!')
-          }
-          rules.push(url + ' ' + normalizePath(url) + '/index.html 200')
+        for (const path of pagePaths) {
+          if (path !== '/') rules.push(path + ' ' + path + '/index.html 200')
         }
         emit('_redirects', rules.join('\n') + '\n')
       },
@@ -185,9 +185,8 @@ export default defineConfig(({ mode }) => {
     ...snapshot,
     translations: Object.fromEntries(Object.entries(snapshot.translations ?? {}).map(([language, content]) => [
       language, Object.fromEntries(Object.entries(content).map(([path, entry]) => {
-        const metadata = { ...entry }
-        delete metadata.messages
-        return [path, metadata]
+        const { messages, ...metadata } = entry
+        return [path, { ...metadata, hasMessages: Boolean(Object.keys(messages ?? {}).length) }]
       })),
     ])),
   }
@@ -197,7 +196,7 @@ export default defineConfig(({ mode }) => {
   ].filter(([, value]) => value?.trim())
 
   return {
-    plugins: [react(), tailwindcss(), travelSeo(verification, env.INTL_EXPORT_SOURCE)],
+    plugins: [react(), tailwindcss(), travelSeo(verification, env.INTL_EXPORT_SOURCE, snapshot)],
     define: {
       'globalThis.__ROYAL_YATRI_PUBLICATION__': JSON.stringify(manifest),
       'globalThis.__ROYAL_YATRI_HOTELS__': JSON.stringify(hotels),

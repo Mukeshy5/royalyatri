@@ -6,14 +6,14 @@ Royal Yatri now has an English hotel directory with 15 destination guides, six b
 
 | English route | Search intent and content |
 | --- | --- |
-| `/en/hotel-booking-india` | Hotel booking enquiry form, destination guides and follow-up from the Royal Yatri team |
-| `/en/hotels-in-india` | Where to stay in India by route, destination and neighbourhood |
-| `/en/luxury-hotels-in-india` | Luxury resorts and palace stays, with room and inclusions guidance |
-| `/en/budget-hotels-in-india` | Affordable rooms and total-stay cost for domestic and overseas travellers |
-| `/en/heritage-hotels-in-rajasthan` | Palace and haveli stays in Jaipur, Jodhpur and Udaipur |
-| `/en/travel-guides/hotel-booking-india` | India hotel planning for overseas travellers, including arrival dates, INR totals, documents and cancellations |
-| `/en/hotels-in-{destination}` | Delhi, Agra, Jaipur, Varanasi, Lucknow, Mumbai, Goa, Kerala, Udaipur, Jodhpur, Rishikesh, Amritsar, Ayodhya, Srinagar and Manali |
-| `/en/hotels/{slug}` | A published property's profile, locality, amenities, direct website and quote enquiry |
+| `/hotel-booking-india` | Hotel booking enquiry form, destination guides and follow-up from the Royal Yatri team |
+| `/hotels-in-india` | Where to stay in India by route, destination and neighbourhood |
+| `/luxury-hotels-in-india` | Luxury resorts and palace stays, with room and inclusions guidance |
+| `/budget-hotels-in-india` | Affordable rooms and total-stay cost for domestic and overseas travellers |
+| `/heritage-hotels-in-rajasthan` | Palace and haveli stays in Jaipur, Jodhpur and Udaipur |
+| `/travel-guides/hotel-booking-india` | India hotel planning for overseas travellers, including arrival dates, INR totals, documents and cancellations |
+| `/hotels-in-{destination}` | Delhi, Agra, Jaipur, Varanasi, Lucknow, Mumbai, Goa, Kerala, Udaipur, Jodhpur, Rishikesh, Amritsar, Ayodhya, Srinagar and Manali |
+| `/hotels/{slug}` | A published property's profile, locality, amenities, direct website and quote enquiry |
 
 The destination pages cover decisions such as staying near a Taj Mahal gate in Agra, choosing between a ghat and a road-accessible hotel in Varanasi, and comparing Kerala's backwater and inland resorts. Airport, railway, family, boutique and star-classification terms are used where the subject fits. Hotel pages link to destination guides, private and Buddhist tours, tour packages, travel planning and the existing payment instructions for confirmed bookings. Destination guides and several booking entry points link back.
 
@@ -21,7 +21,7 @@ The destination pages cover decisions such as staying near a Taj Mahal gate in A
 
 Techmagnate's India FY25 report, based on Google Keyword Planner, reports 673.51 lakh searches in its Hotel Booking bucket, 479.56 lakh in Popular Destination, and 9.76 lakh in Luxury Hotel. These are historical topic totals. The reviewed results for Delhi hotel searches include large booking sites with city, station, airport and landmark pages. The site therefore uses the national pages for broad demand and gives more specific searches their own editorial sections, such as Taj East Gate access, Aerocity transfer timing, or boat access to a Kerala resort. Exact current volume and organic difficulty by phrase and origin market were unavailable. Google Ads competition counts advertisers. [FY25 volume report](https://www.techmagnate.com/wp-content/uploads/2025/06/Hotels-Industry-Trends-India-FY_25new.pdf#page=8) · [Booking.com Delhi listings](https://www.booking.com/city/in/delhi.html) · [MakeMyTrip Delhi listings](https://www.makemytrip.com/hotels/delhi-hotels.html) · [Google Keyword Planner metrics](https://support.google.com/google-ads/answer/3022575)
 
-English serves India and English-language searches from the US, UK, Canada, Australia, Germany, France, UAE and Singapore. Publish reviewed translations through the existing International workflow. The build includes hreflang only between published, indexable, self-canonical translations. See [INTERNATIONAL.md](INTERNATIONAL.md). [Google's localized versions guidance](https://developers.google.com/search/docs/specialty/international/localized-versions)
+English serves search crawlers at each clean hotel URL. Publish reviewed translations through the International workflow for visitors who select another language. Former language-prefixed hotel links redirect to the clean URL. See [INTERNATIONAL.md](INTERNATIONAL.md).
 
 ## Catalogue and availability
 

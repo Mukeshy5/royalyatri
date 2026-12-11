@@ -4,7 +4,7 @@ const root = '/international'
 const currencies = ['INR', 'USD', 'GBP', 'EUR']
 const fields = [
   ['title', 'Meta title'], ['description', 'Meta description'], ['focusKeyword', 'Focus keyword'],
-  ['slug', 'Localized slug'], ['canonicalPath', 'Canonical path'], ['imageAlt', 'Social image alt text'],
+  ['slug', 'Legacy localized slug'], ['canonicalPath', 'Canonical path'], ['imageAlt', 'Social image alt text'],
 ]
 const tourFields = ['name', 'region', 'duration', 'tag', 'summary']
 const put = (body) => ({ method: 'PUT', body: JSON.stringify(body) })
@@ -161,12 +161,12 @@ export default function InternationalAdmin({ apiRequest }) {
         perform(() => apiRequest(root + '/page', put({ ...page, language, path, messages: Object.entries(page.messages) })),
           'Page saved. Export and deploy a frontend build to publish changes.')
       }}>
-        {fields.map(([field, label]) => <label key={field}>{label}
+        {fields.filter(([field]) => language === 'en' || field !== 'canonicalPath').map(([field, label]) => <label key={field}>{label}
           <input value={page[field] ?? ''} disabled={field === 'slug' && path === '/'}
             placeholder={source[field] || ''} onChange={(event) => setPage({ ...page, [field]: event.target.value })} />
         </label>)}
-        <label className="admin-inline-check"><input type="checkbox" checked={page.index}
-          onChange={(event) => setPage({ ...page, index: event.target.checked })} />Allow indexing</label>
+        {language === 'en' && <label className="admin-inline-check"><input type="checkbox" checked={page.index}
+          onChange={(event) => setPage({ ...page, index: event.target.checked })} />Allow indexing</label>}
         <label className="admin-inline-check"><input type="checkbox" checked={page.published}
           onChange={(event) => setPage({ ...page, published: event.target.checked })} />Include in next publication</label>
         {language !== 'en' && <details><summary>Page copy and image descriptions</summary>

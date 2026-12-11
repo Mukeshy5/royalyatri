@@ -2,9 +2,9 @@
 
 ## What the build includes
 
-- The localized homepage offers a dismissible first-visit chooser for English, French, German, Spanish or Hindi. Deep links open directly. Visitors can change the selection through the header or footer, and the browser remembers it.
-- The home, about, contact and enquiry, FAQ, payment instructions, tour catalogue, travel-guide index, and seasonal travel article have separate versions in all five languages. The non-English home and catalogue use shorter versions of the existing layouts. The four catalogue records supplied with the repository have translated descriptions, durations, and labels. Other tours appear in a non-English catalogue once their complete translation is saved.
-- The build prerenders the existing pages under `/en/`, redirects legacy addresses permanently, and emits self-referencing canonicals and reciprocal hreflang for indexable variants. Unpublished routes return a 404. Links to a guide whose translation is pending lead to the available English guide.
+- The homepage offers a dismissible first-visit chooser for English, French, German, Spanish or Hindi. The header and footer controls change the current page in place. The browser saves the selection in localStorage for other pages and future visits.
+- The home, about, contact and enquiry, FAQ, payment instructions, tour catalogue, travel-guide index, and seasonal travel article offer all five languages on the same URLs. The non-English home and catalogue use shorter versions of the existing layouts. The four catalogue records supplied with the repository have translated descriptions, durations, and labels. Other tours appear in a non-English catalogue once their complete translation is saved. A page awaiting translation displays its English copy and retains the visitor's language preference.
+- The build prerenders English at each clean URL and makes published translations available to the browser. Former language prefixes and translated slugs return 301 to their clean destinations. The sitemap lists the indexable canonical URLs, and missing pages return 404.
 - The original destination guides now have route suggestions for the priority destinations. Delhi, Sarnath, and Kushinagar have dedicated guides. The travel-guide index connects six existing guides and two new articles about travel seasons and planning the Buddhist circuit.
 - The package enquiry form displays INR, USD, GBP, or EUR estimates using dated Frankfurter reference rates. The API keeps the last available rates for up to seven days, then uses INR if live data is unavailable. The selected display currency and an API-signed price snapshot can be stored with a package enquiry. Prices stay indicative while the team prepares a confirmed quote. [Frankfurter API documentation](https://frankfurter.dev/)
 - The existing admin dashboard has an International workspace for language settings, currencies, rate status, tour translations, page copy, and search metadata. Currency settings and catalogue translations use the API immediately. Page copy, language settings, and SEO metadata go live with the next frontend publication.
@@ -25,7 +25,7 @@
    node scripts/localizations.js import ../Frontend/translation-source.local
    ```
 
-5. Save edits under **Admin → International**. Export the current publication and build it. The build rejects missing strings on published non-English routes and duplicate slugs. The generated data files are local build inputs.
+5. Save edits under **Admin → International**. Export the current publication and build it. The build validates published translations and flags conflicting legacy slugs. The English entry controls canonical and indexing settings for the shared URL. The generated data files are local build inputs.
 
    ```powershell
    # From Backend
@@ -48,7 +48,7 @@ No npm dependencies were added. Frontend localization uses React context and the
 | Enquiries | Optional price snapshot stores catalogue ID, INR amount, displayed amount, display currency, exchange rate, and rate date. Enquiries also record preferred currency and language. |
 | International settings | Stores enabled languages and currencies, the default language, and the rate refresh interval. |
 | Exchange rates | Caches validated provider rates and timestamps in MongoDB. |
-| Localized pages and source catalogue | Stores English source strings, reviewed translations, slug and canonical overrides, indexing settings, social image alt text, and other editorial SEO fields. |
+| Localized pages and source catalogue | Stores English source strings, reviewed translations, legacy slug mappings, canonical and indexing settings, and editorial metadata. |
 
 Existing packages and enquiries remain readable without a migration. Page localization records are loaded with the import command above.
 
@@ -56,18 +56,17 @@ Existing packages and enquiries remain readable without a migration. Page locali
 
 Commercial searches lead to the relevant tour, package, or enquiry page. The Golden Triangle and Taj Mahal pages serve route and day-trip planning. Rajasthan, Kerala, and Kashmir serve destination comparisons and package enquiries. The Buddhist circuit guide serves pilgrimage planning across Bodh Gaya, Sarnath, and Kushinagar. Travel-season and first-trip planning queries lead to guide content. This mapping uses observed result types instead of estimated keyword volumes. [India tourism training material](https://bharatskills.gov.in/pdf/E_Books/CTS/137/English/TT/Travel%20_%20Tour%20Assistant%20TT.pdf#page=188) · [IRCTC destination guide](https://www.irctctourism.com/irtourism/top-tourist-places-india/) · [Ministry of Tourism Buddhist sites](https://www.pib.gov.in/PressNoteDetails.aspx?ModuleId=3&NoteId=160178&id=160178&lang=1&reg=5)
 
-France, Germany, and Spain have pages in their respective languages. The English URLs serve English-language searches in the US, UK, Australia, Canada, Japan, and other markets. Japanese or country-specific editions require their own approved content. [Google guidance for localized versions](https://developers.google.com/search/docs/specialty/international/localized-versions)
+Search crawlers receive the English documents at the shared URLs. Language selection serves visitors in the browser. Separate search listings for translated editions depend on separately crawlable URLs, so the shared URLs carry a single canonical without per-language hreflang. [Google guidance for locale-adaptive pages](https://developers.google.com/search/docs/specialty/international/locale-adaptive-pages)
 
 1. Verify the `royalyatri.com` domain property in Google Search Console and submit `https://www.royalyatri.com/sitemap.xml`. The build accepts an optional `GOOGLE_SITE_VERIFICATION` meta token for the HTTPS URL-prefix property.
-2. Inspect the English and localized home URLs, a priority destination, and a guide article. Check the live HTML, indexed canonical, crawl status, and redirects from former URLs.
+2. Inspect the home page, a priority destination, and a guide article. Check the live HTML, indexed canonical, crawl status, and redirects from former URLs such as `/en/` and `/fr/a-propos`.
 3. Validate structured data and review mobile PageSpeed Insights or Search Console’s field data after the public release. The production build was checked locally. Public indexing and field Core Web Vitals require a deployed release. [Google developer SEO guide](https://developers.google.com/search/docs/fundamentals/get-started-developers)
 
 ## Verification and remaining work
 
-- The backend suite passed 23 tests. An isolated MongoDB smoke test also confirmed admin login, catalogue translation persistence, INR quoting, currency mismatch rejection, and an enquiry price snapshot.
-- The frontend production build and SEO script verified 363 sitemap URLs, prerendered headings, canonical tags, reciprocal language alternates, and JSON-LD. HTTP checks confirmed 200 for a localized page and the admin entry, 301 for a legacy URL, and 404 for an unpublished translation. A MongoDB import and export test preserved the seeded translations.
+- The backend suite passed 32 tests, including the local MongoDB hotel integration. Earlier isolated checks also confirmed admin login, catalogue translation persistence, INR quoting, currency mismatch rejection and an enquiry price snapshot.
+- The frontend production build verified 381 indexable URLs and 2,129 redirect mappings. Local HTTP checks confirmed 200 for clean pages, 301 with query parameters for legacy URLs and 404 for unknown paths.
 - Live Frankfurter fetches were unavailable during the local API smoke test. The automated tests cover conversion, coalesced refreshes, stale data, and INR fallback. Live foreign-currency display on the production host remains to be verified.
-- The desktop browser session was stopped before the interactive checks finished. Language selection, preference persistence, and mobile layout still need a browser pass.
 - The remaining destination, itinerary, service, and blog pages need approved translations. Drafts can be created in the admin workspace and published using the workflow above.
 - This repository records enquiries and admin invoices. It has no live hotel inventory, customer checkout, or payment gateway to price or exercise. Those require a production inventory and payment integration.
 

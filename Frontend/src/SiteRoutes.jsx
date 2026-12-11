@@ -11,11 +11,12 @@ import { LocalizationProvider } from './i18n/Localized.jsx'
 import { VisitorPreferences } from './i18n/VisitorPreferences.jsx'
 
 export default function SiteRoutes({ pathname, language = 'en', captureLanguage, locationSearch = '',
-  tourResults, apiUrl = '/api', onMessage }) {
+  tourResults, apiUrl = '/api', onMessage, preferredLanguage = language, hasSavedLanguage, onLanguageChange }) {
   const search = new URLSearchParams(locationSearch)
   return (
     <LocalizationProvider path={pathname} language={language} captureLanguage={captureLanguage} onMessage={onMessage}>
-      <VisitorPreferences apiUrl={apiUrl}>
+      <VisitorPreferences apiUrl={apiUrl} preferredLanguage={preferredLanguage}
+        hasSavedLanguage={hasSavedLanguage} onLanguageChange={onLanguageChange}>
         <SiteLayout pathname={pathname}>
           <Routes location={pathname}>
         <Route path="/" element={<HomePage {...tourResults} apiUrl={apiUrl} />} />

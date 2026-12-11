@@ -1,34 +1,50 @@
-import { siteName } from './canonical.js'
+import { siteName, siteOrigin } from './canonical.js'
 import { getMetadata } from './metadata.js'
 import { getStructuredData } from './structuredData.js'
 
+const locales = { en: 'en_IN', fr: 'fr_FR', de: 'de_DE', es: 'es_ES', hi: 'hi_IN' }
+const imageTypes = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', avif: 'image/avif' }
+
+function openGraphLocale(language) {
+  const [code, region] = language.split('-')
+  return region ? code + '_' + region.toUpperCase() : locales[code]
+}
+
 function pageHead(pathname, language = 'en') {
   const metadata = getMetadata(pathname, language)
-  const locales = { en: 'en_IN', fr: 'fr_FR', de: 'de_DE', es: 'es_ES', hi: 'hi_IN' }
+  const locale = openGraphLocale(language)
   const meta = [
-    ['name', 'description', metadata.description],
+    ...(metadata.description ? [['name', 'description', metadata.description]] : []),
     ['name', 'robots', metadata.robots],
-    ...(metadata.canonical ? [
+  ]
+  if (metadata.canonical) {
+    const social = metadata.social ?? {}
+    const image = new URL(metadata.image)
+    const imageType = image.origin === siteOrigin && imageTypes[image.pathname.split('.').at(-1).toLowerCase()]
+    meta.push(
       ['property', 'og:type', metadata.article ? 'article' : 'website'],
       ['property', 'og:site_name', siteName],
-      ['property', 'og:locale', locales[language] ?? language.replace('-', '_')],
+      ...(locale ? [['property', 'og:locale', locale]] : []),
       ['property', 'og:title', metadata.title],
-      ['property', 'og:description', metadata.description],
+      ['property', 'og:description', social.openGraphDescription ?? metadata.description],
       ['property', 'og:url', metadata.canonical],
       ['property', 'og:image', metadata.image],
-      ['property', 'og:image:alt', metadata.imageAlt],
+      ...(image.protocol === 'https:' ? [['property', 'og:image:secure_url', metadata.image]] : []),
+      ...(imageType ? [['property', 'og:image:type', imageType]] : []),
+      ...(metadata.imageSize ? [
+        ['property', 'og:image:width', String(metadata.imageSize.width)],
+        ['property', 'og:image:height', String(metadata.imageSize.height)],
+      ] : []),
+      ['property', 'og:image:alt', social.openGraphImageAlt ?? metadata.imageAlt],
       ['name', 'twitter:card', 'summary_large_image'],
       ['name', 'twitter:title', metadata.title],
-      ['name', 'twitter:description', metadata.description],
+      ['name', 'twitter:description', social.twitterDescription ?? metadata.description],
       ['name', 'twitter:image', metadata.image],
-      ['name', 'twitter:image:alt', metadata.imageAlt],
-    ] : []),
-  ]
+      ['name', 'twitter:image:alt', social.twitterImageAlt ?? metadata.imageAlt],
+    )
+  }
   const tags = meta.map(([attribute, key, value]) => ['meta', { [attribute]: key, content: value }])
   if (metadata.canonical) tags.push(['link', { rel: 'canonical', href: metadata.canonical }])
-  for (const alternate of metadata.alternates ?? []) {
-    tags.push(['link', { rel: 'alternate', hreflang: alternate.language, href: alternate.href }])
-  }
   const schema = getStructuredData(pathname, metadata, language)
   if (schema) tags.push(['script', { type: 'application/ld+json' }, JSON.stringify(schema).replace(/</g, '\\u003c')])
   return { title: metadata.title, tags }

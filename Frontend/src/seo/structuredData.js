@@ -3,7 +3,7 @@ import { instagramUrl, supportEmail, supportWhatsAppNumber, supportWhatsAppUrl }
 import { canonicalUrl, siteLanguage, siteName } from './canonical.js'
 import { getPageBreadcrumbs } from './seoLandingPages.js'
 import { findTravelPage, packagesPath } from './travelPages.js'
-import { getTranslation, localizedLink, localizedPath } from '../i18n/publication.js'
+import { cleanLink, getTranslation } from '../i18n/publication.js'
 import { hotelAmenities } from './hotelPages.js'
 import { planningFaqs } from './planningFaqs.js'
 
@@ -12,7 +12,7 @@ const website = { '@id': canonicalUrl('/#website') }
 const destinationTypes = new Set(['destination', 'region', 'state', 'city', 'india'])
 
 export function getStructuredData(pathname, metadata, language = siteLanguage) {
-  const url = canonicalUrl(localizedPath(language, pathname))
+  const url = canonicalUrl(pathname)
   if (metadata.canonical !== url || metadata.robots.includes('noindex')) return undefined
 
   const page = findTravelPage(pathname)
@@ -36,7 +36,8 @@ export function getStructuredData(pathname, metadata, language = siteLanguage) {
       '@type': ['Organization', 'TravelAgency'],
       ...organization,
       name: siteName,
-      url: canonicalUrl('/en/'),
+      url: canonicalUrl('/'),
+      description: 'Royal Yatri provides customized India tours, private trips, luxury holidays and travel experiences.',
       logo: { '@type': 'ImageObject', url: canonicalUrl(getBrandLogoUrl()) },
       email: supportEmail,
       telephone: supportWhatsAppNumber.replaceAll(' ', ''),
@@ -48,7 +49,7 @@ export function getStructuredData(pathname, metadata, language = siteLanguage) {
       '@type': 'WebSite',
       ...website,
       name: siteName,
-      url: canonicalUrl('/en/'),
+      url: canonicalUrl('/'),
       publisher: organization,
       inLanguage: siteLanguage,
     },
@@ -71,7 +72,7 @@ export function getStructuredData(pathname, metadata, language = siteLanguage) {
         '@type': 'ListItem',
         position: index + 1,
         name: text(label),
-        item: canonicalUrl(localizedLink(language, path)),
+        item: canonicalUrl(cleanLink(path)),
       })),
     })
 
