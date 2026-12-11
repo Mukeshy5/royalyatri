@@ -1,15 +1,30 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
+import { readFile, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { hotelEditorialPages } from '../src/seo/hotelPages.js'
+import { siteOrigin as origin } from '../src/seo/canonical.js'
 
 const root = new URL('../dist/', import.meta.url)
 const read = (file) => readFile(new URL(file, root), 'utf8')
-const origin = 'https://royalyatri.com'
 const index = await read('sitemap.xml')
 const redirects = await read('_redirects')
 const robots = await read('robots.txt')
-const entries = [...index.matchAll(/<url><loc>([^<]+)<\/loc>(.*?)<\/url>/g)]
+const childSitemaps = [...index.matchAll(/<sitemap><loc>([^<]+)<\/loc><\/sitemap>/g)]
+const sitemapDocs = childSitemaps.length
+  ? await Promise.all(childSitemaps.map(([, href]) => {
+    const url = new URL(href)
+    assert.equal(url.origin, origin)
+    assert.match(url.pathname, /^\/sitemap-\d+\.xml$/)
+    return read(url.pathname.slice(1))
+  }))
+  : [index]
+const entries = sitemapDocs.flatMap((xml) => {
+  assert.match(xml, /<urlset\b/)
+  assert(Buffer.byteLength(xml) <= 52_428_800)
+  const urls = [...xml.matchAll(/<url><loc>([^<]+)<\/loc>(.*?)<\/url>/g)]
+  assert(urls.length <= 50_000)
+  return urls
+})
 const sitemap = new Map(entries.map((entry) => [entry[1], entry[2]]))
 assert.equal(entries.length, sitemap.size)
 assert(entries.length > 100)
@@ -21,9 +36,17 @@ assert.match(await read('admin/index.html'), /noindex, nofollow/)
 if (!process.env.INTL_PUBLICATION) {
   for (const language of ['en', 'fr', 'de', 'es', 'hi']) assert(sitemap.has(origin + '/' + language + '/'))
   assert(!sitemap.has(origin + '/fr/destinations/sarnath'))
-  assert.match(await read('en/travel-guides/buddhist-circuit-india/index.html'), /"@type":"Article"/)
+  assert.match(await read('en/travel-guides/buddhist-circuit-india/index.html'), /"@type":"BlogPosting"/)
   assert.match(await read('en/destinations/sarnath/index.html'), /"@type":"TouristDestination"/)
 }
+
+const files = new Set((await readdir(root, { recursive: true })).map((file) => file.replaceAll('\\', '/')))
+const routePaths = new Set(redirects.split('\n').filter((line) => line.endsWith(' 200')).map((line) => line.split(' ')[0]))
+const titles = new Set()
+const descriptions = new Set()
+const unescape = (value) => value.replace(/&(?:amp|#x27|#39|quot|lt|gt);/g, (entity) => ({
+  '&amp;': '&', '&#x27;': "'", '&#39;': "'", '&quot;': '"', '&lt;': '<', '&gt;': '>',
+})[entity])
 
 for (const [url, alternateTags] of sitemap) {
   const pathname = new URL(url).pathname
@@ -31,18 +54,60 @@ for (const [url, alternateTags] of sitemap) {
   const html = await read(join(pathname.slice(1), 'index.html').replaceAll('\\', '/'))
   assert(html.includes('<html lang="' + language + '">'), url)
   assert(html.includes('rel="canonical" href="' + url + '"'), url)
-  assert.match(html, /<h1(?:\s|>)/)
+  assert.equal([...html.matchAll(/<h1(?:\s|>)/g)].length, 1, url)
+  assert.match(html, /name="robots" content="index, follow/)
+  const title = html.match(/<title>([^<]+)<\/title>/)?.[1]
+  const description = html.match(/name="description" content="([^"]+)"/)?.[1]
+  assert(title && !titles.has(title), 'Missing or duplicate title on ' + url)
+  assert(description && !descriptions.has(description), 'Missing or duplicate description on ' + url)
+  titles.add(title)
+  descriptions.add(description)
+
+  for (const attribute of ['property="og:title"', 'property="og:description"', 'property="og:image:alt"',
+    'name="twitter:card"', 'name="twitter:title"', 'name="twitter:description"', 'name="twitter:image:alt"']) {
+    assert.match(html, new RegExp(attribute + ' content="[^"]+"'), url)
+  }
+  for (const field of ['property="og:image"', 'name="twitter:image"']) {
+    const source = html.match(new RegExp(field + ' content="([^"]+)"'))?.[1]
+    assert(source, url + ' missing ' + field)
+    const image = new URL(unescape(source))
+    assert.equal(image.protocol, 'https:', url)
+    assert(!image.pathname.includes('://'), source)
+    if (image.origin === origin) assert(files.has(decodeURIComponent(image.pathname.slice(1))), source)
+  }
+  assert(!html.includes('data-language-pending'), url)
+
+  for (const [, href] of html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)) {
+    const link = new URL(unescape(href), url)
+    if (link.origin !== origin) continue
+    assert(routePaths.has(link.pathname) || files.has(decodeURIComponent(link.pathname.slice(1))),
+      url + ' links to missing ' + href)
+    if (link.hash && link.pathname === pathname) {
+      assert(html.includes('id="' + decodeURIComponent(link.hash.slice(1)) + '"'), url + ' links to missing ' + href)
+    }
+  }
   for (const [, code, href] of alternateTags.matchAll(/hreflang="([^"]+)" href="([^"]+)"/g)) {
     assert(sitemap.has(href), href)
     assert(html.includes('hreflang="' + code + '" href="' + href + '"'), url)
     assert(sitemap.get(href).includes('hreflang="' + language + '" href="' + url + '"'), href)
   }
-  for (const [, json] of html.matchAll(/type="application\/ld\+json">([^<]+)<\/script>/g)) {
-    assert.equal(JSON.parse(json)['@context'], 'https://schema.org', url)
-  }
+  const json = html.match(/type="application\/ld\+json">([^<]+)<\/script>/)?.[1]
+  assert(json, url + ' is missing structured data')
+  const schema = JSON.parse(json)
+  assert.equal(schema['@context'], 'https://schema.org', url)
+  assert(schema['@graph'].some(({ '@id': id, url: pageUrl }) => id === url + '#webpage' && pageUrl === url), url)
 }
 
-console.log('Verified ' + entries.length + ' sitemap URLs, localized metadata and reciprocal alternates.')
+console.log('Verified ' + entries.length + ' sitemap URLs, unique page metadata, social images, internal links, schema and reciprocal alternates.')
+
+const faq = await read('en/faq/index.html')
+const faqSchema = JSON.parse(faq.match(/type="application\/ld\+json">([^<]+)<\/script>/)[1])
+const questions = faqSchema['@graph'].find(({ '@type': type }) => type === 'FAQPage')?.mainEntity
+assert(questions?.length)
+for (const question of questions) {
+  assert(unescape(faq).includes(question.name))
+  assert(unescape(faq).includes(question.acceptedAnswer.text))
+}
 
 const hotelBookingHtml = await read('en/hotel-booking-india/index.html')
 assert.match(hotelBookingHtml, /Hotel booking enquiry/)

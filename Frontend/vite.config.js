@@ -5,15 +5,14 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig, loadEnv } from 'vite'
 import { canonicalUrl } from './src/seo/canonical.js'
-import { escapeHtml, renderPageHead } from './src/seo/head.js'
+import { renderPageHead } from './src/seo/head.js'
+import { createSitemaps } from './src/seo/sitemap.js'
 import { getMetadata, getMetadataForUrl } from './src/seo/metadata.js'
-import { configureHotelDirectory, findTravelPage, normalizePath, pagePaths, redirects } from './src/seo/travelPages.js'
-import { isHotelPage } from './src/seo/hotelPages.js'
-import { configurePublication, getTranslation, publicationRoutes, resolvePublicPath } from './src/i18n/publication.js'
+import { configureHotelDirectory, normalizePath, pagePaths, redirects } from './src/seo/travelPages.js'
+import { configurePublication, getTranslation, localizedPath, publicationRoutes, resolvePublicPath } from './src/i18n/publication.js'
 import { builtInPublication } from './src/i18n/translations.js'
 
 const seoBlock = /<!-- page-seo:start -->[\s\S]*?<!-- page-seo:end -->/
-const languagePrompt = /<!-- language-prompt:start -->[\s\S]*?<!-- language-prompt:end -->/
 const rootElement = '<div id="root"></div>'
 const apiProxy = { '/api': 'http://localhost:5000' }
 
@@ -23,8 +22,9 @@ function registerPageMiddleware(server, previewDirectory) {
 
     const url = new URL(request.url, 'http://localhost')
     const pathname = normalizePath(url.pathname)
-    const route = resolvePublicPath(url.pathname)
-    const destination = route.redirect
+    const indexRequest = url.pathname.endsWith('/index.html')
+    const route = resolvePublicPath(indexRequest ? url.pathname.slice(0, -'index.html'.length) : url.pathname)
+    const destination = route.redirect ?? (indexRequest && route.path !== '/404' ? localizedPath(route.language, route.path) : undefined)
     if (destination) {
       response.writeHead(301, { Location: destination + url.search })
       return response.end()
@@ -34,10 +34,10 @@ function registerPageMiddleware(server, previewDirectory) {
       request.url = pathname + '/index.html' + url.search
       return next()
     }
-    if (
+    if (pathname !== '/404.html' && (
       pathname === '/api' || pathname.startsWith('/api/') || pathname.startsWith('/.') ||
       extname(pathname) || (!request.headers.accept?.includes('text/html') && request.headers.accept !== '*/*')
-    ) return next()
+    )) return next()
 
     try {
       const page = await readFile(resolve(previewDirectory, '404.html'))
@@ -100,8 +100,7 @@ function travelSeo(verification, exportSource) {
         const { setPrerenderAssets } = await import('./src/assetLibrary.js')
         setPrerenderAssets(assetUrls)
         const { renderSitePage } = await import('./src/seo/prerender.jsx')
-        const documentFor = (pathname, language) => (isHotelPage(findTravelPage(pathname))
-          ? template.replace(languagePrompt, '') : template)
+        const documentFor = (pathname, language) => template
           .replace('<html lang="en">', '<html lang="' + language + '">')
           .replace(seoBlock, () => renderPageHead(pathname, language))
           .replace('</head>', () => {
@@ -119,9 +118,9 @@ function travelSeo(verification, exportSource) {
           for (const path of pagePaths) {
             const messages = new Set()
             renderSitePage(path, 'en', (message) => messages.add(message), 'fr')
-              for (const pages of Object.values(builtInPublication)) {
-                for (const message of Object.keys(pages[path]?.messages ?? {})) messages.add(message)
-              }
+            for (const pages of Object.values(builtInPublication)) {
+              for (const message of Object.keys(pages[path]?.messages ?? {})) messages.add(message)
+            }
             const { title, description, imageAlt } = getMetadata(path)
             capture[path] = { title, description, imageAlt, messages: [...messages].sort() }
           }
@@ -146,22 +145,23 @@ function travelSeo(verification, exportSource) {
         const urls = routes
           .map((pathname) => ({ pathname, ...getMetadataForUrl(pathname) }))
           .filter(({ pathname, canonical, robots }) => canonical === canonicalUrl(pathname) && !robots.includes('noindex'))
-          .map(({ canonical, alternates }) => '  <url><loc>' + escapeHtml(canonical) + '</loc>' +
-            (alternates ?? []).map(({ href, language }) =>
-              '<xhtml:link rel="alternate" hreflang="' + escapeHtml(language) + '" href="' + escapeHtml(href) + '" />').join('') + '</url>')
-        emit('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n' +
-          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' +
-          urls.join('\n') + '\n</urlset>\n')
+        for (const [name, xml] of createSitemaps(urls)) emit(name, xml)
 
         const aliases = [...Object.keys(redirects), ...pagePaths]
+        const routesSet = new Set(routes)
+        const aliasesByTarget = new Map()
+        for (const alias of aliases) {
+          const target = redirects[alias] ?? alias
+          if (!aliasesByTarget.has(target)) aliasesByTarget.set(target, [])
+          aliasesByTarget.get(target).push(alias)
+        }
         const rules = aliases.map((from) => from + ' ' + resolvePublicPath(from).redirect + ' 301!')
         rules.push('/admin /admin/index.html 200')
         for (const url of routes) {
           const { path, language } = resolvePublicPath(url)
-          for (const from of aliases) {
+          for (const from of aliasesByTarget.get(path) ?? []) {
             const oldUrl = '/' + language + from
-            if (from !== '/' && (redirects[from] ?? from) === path && oldUrl !== url &&
-              !routes.includes(oldUrl)) rules.push(oldUrl + ' ' + url + ' 301!')
+            if (from !== '/' && oldUrl !== url && !routesSet.has(oldUrl)) rules.push(oldUrl + ' ' + url + ' 301!')
           }
           rules.push(url + ' ' + normalizePath(url) + '/index.html 200')
         }

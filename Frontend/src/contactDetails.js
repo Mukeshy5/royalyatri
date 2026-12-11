@@ -3,3 +3,4 @@ export const supportWhatsAppUrl = 'https://wa.me/' + supportWhatsAppNumber.repla
 
 export const supportEmail = 'royalyatari1@gmail.com'
 export const supportEmailUrl = 'mailto:' + supportEmail
+export const instagramUrl = 'https://www.instagram.com/royalyatri1/'

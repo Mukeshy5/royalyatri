@@ -2,6 +2,7 @@ import { getAssetByPath } from './assetLibrary.js'
 
 export const homeHero = {
   src: '/images/home/udaipur-lake-pichola.webp',
+  srcSet: '/images/home/udaipur-lake-pichola-768.webp 768w, /images/home/udaipur-lake-pichola-1200.webp 1200w, /images/home/udaipur-lake-pichola.webp 1800w',
   width: 1800,
   height: 922,
   path: '/destinations-in-india/rajasthan/udaipur',

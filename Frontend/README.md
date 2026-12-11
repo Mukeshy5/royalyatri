@@ -26,11 +26,26 @@ The Destinations in India directory uses `/en/destinations-in-india`. The previo
 
 ## Search and deployment
 
-Production builds prerender the registered React routes, including their page metadata and structured data. The canonical origin is https://royalyatri.com. Vite generates sitemap.xml, 404.html and permanent legacy redirects at build time. The public robots.txt points to the production sitemap.
+Production builds prerender the registered React routes, including their page metadata and structured data. The canonical origin is `https://www.royalyatri.com`, the destination of the live Vercel domain redirect. Vite generates the sitemap, a branded 404 and permanent legacy redirects from the publication.
 
-Publish the entire build output, including the per-route index.html files and 404.html. Hosts that understand _redirects and _headers can use the supplied routing and header rules. On other hosts, configure the equivalent permanent redirects, real 404 responses, HTTPS redirects, compression and immutable caching for fingerprinted assets. Preserve the API proxy or set VITE_API_BASE_URL for a separate backend.
+Build and validate the Vercel artifact from `Frontend`. Link the CLI to the existing project and pull its production environment before preparing a release.
 
-Optional GOOGLE_SITE_VERIFICATION and BING_SITE_VERIFICATION values add the HTML verification meta tags. After deployment, verify the property you control and submit the generated sitemap in Google Search Console and Bing Webmaster Tools. GA4 needs your own web data stream, tag and consent configuration.
+```powershell
+npm ci
+npx vercel link
+npx vercel env pull .env.production.local --environment=production
+npm run build:vercel
+npm run test:seo
+npx vercel deploy --prebuilt
+```
+
+Check the preview, then release with `npx vercel deploy --prebuilt --prod`. The build generates `.vercel/output` with static route mappings, redirects, a real HTTP 404 and cache headers. Use this prebuilt step in the release pipeline so each publication carries its current routes. In Vercel **Settings → Domains**, keep `www.royalyatri.com` as the production host and redirect the apex to it. Confirm HTTPS and public crawler access on the production domain. [Vercel Build Output API](https://vercel.com/docs/build-output-api) · [Vercel domain redirects](https://vercel.com/docs/domains/working-with-domains/deploying-and-redirecting)
+
+On hosts that use `_redirects` and `_headers`, publish the complete `dist` output with the supplied rules. Configure equivalent host routing, HTTPS, compression, 404 responses and asset caching on other platforms. Allow `https://www.royalyatri.com` in the separate API's `CORS_ORIGIN` and set `VITE_API_BASE_URL` if the API hostname differs from the default.
+
+`GOOGLE_SITE_VERIFICATION` and `BING_SITE_VERIFICATION` add optional verification meta tags. `VITE_GA4_MEASUREMENT_ID` enables footer opt-in analytics, including the `generate_lead` event for successful trip and hotel enquiries.
+
+See the [SEO delivery report](../SEO_REPORT.md) for query targeting, verification results and production search setup.
 
 See the [international implementation report](../INTERNATIONAL.md) for locale coverage, deployment, and testing.
 See the [hotel booking guide](../HOTEL_BOOKING.md) for the hotel routes, catalogue publication, availability data and SEO setup.

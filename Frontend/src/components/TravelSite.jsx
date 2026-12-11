@@ -13,7 +13,8 @@ import Sparkles from 'lucide-react/icons/sparkles'
 import Users from 'lucide-react/icons/users'
 import { supportEmail, supportEmailUrl, supportWhatsAppNumber, supportWhatsAppUrl } from '../contactDetails.js'
 import { fetchIndicativePrice, submitEnquiry } from '../services/api.js'
-import { analyticsAllowed, analyticsConfigured, setAnalyticsAllowed } from '../services/analytics.js'
+import { analyticsAllowed, analyticsConfigured, setAnalyticsAllowed, trackLead } from '../services/analytics.js'
+import { planningFaqs } from '../seo/planningFaqs.js'
 import { CurrencySelector, LanguageButton, PriceNote, money, usePricing } from '../i18n/VisitorPreferences.jsx'
 import LocalHome from '../i18n/LocalHome.jsx'
 import { localizedTour } from '../i18n/catalogueTranslations.js'
@@ -172,6 +173,9 @@ function Footer() {
         <Local.span>&copy; {currentYear} Royal Yatri.</Local.span>
         <Local.div>
           <LanguageButton /><Local.a href="/faq">FAQs</Local.a><Local.a href="/contact">Get in touch</Local.a>
+          <Local.a href="/privacy-policy">Privacy policy</Local.a>
+          <Local.a href="/terms-and-conditions">Terms and conditions</Local.a>
+          <Local.a href="/booking-and-cancellation-policy">Booking and cancellation policy</Local.a>
           {analyticsConfigured && <Local.label className="footer-analytics">
             <input type="checkbox" checked={analyticsConsent} onChange={(event) => {
               const allowed = event.target.checked
@@ -916,6 +920,7 @@ export function ContactPage({ search, apiUrl = '/api' }) {
         ...(hotelStay ? { hotelStay } : {}),
         ...(price?.token ? { catalogueId, displayCurrency: effectiveCurrency, priceToken: price.token } : {}),
       })
+      trackLead(hotelRequest ? 'hotel_enquiry' : 'trip_enquiry')
       setStatus('success')
       setMessage(hotelRequest ? 'Our travel team will contact you about a quote. You can also send the stay details through WhatsApp.'
         : 'Thank you! Our travel team will contact you soon. You can also send the trip details through WhatsApp.')
@@ -1006,7 +1011,7 @@ export function ContactPage({ search, apiUrl = '/api' }) {
             disabled={status === 'submitting' || (hotelRequest && status === 'success') || Boolean(catalogueId && !price)}>
             {status === 'submitting' ? 'Sending enquiry…' : 'Send enquiry'}
           </Local.button>
-          <Local.small className="form-privacy">Your details are only used to help plan your trip.</Local.small>
+          <Local.small className="form-privacy">Your details are only used to help plan your trip. <Local.a href="/privacy-policy">Privacy policy</Local.a></Local.small>
         </Local.form>
       </Local.section>
       <TravelGallery photos={gallery} title="Questions about an existing booking?"
@@ -1041,7 +1046,7 @@ export function FAQPage() {
           <Local.p>Can't find what you're looking for? <Local.a href="/contact">Talk to a real person.</Local.a></Local.p>
         </Local.div>
         <Local.div className="faq-list">
-          {faqs.map(([question, answer]) => (
+          {planningFaqs.map(([question, answer]) => (
             <Local.details key={question}><Local.summary>{question}<Local.span aria-hidden="true">+</Local.span></Local.summary><Local.p>{answer}</Local.p></Local.details>
           ))}
         </Local.div>

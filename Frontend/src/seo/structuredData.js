@@ -1,25 +1,27 @@
 import { getBrandLogoUrl } from '../assetLibrary.js'
-import { supportEmail, supportWhatsAppNumber, supportWhatsAppUrl } from '../contactDetails.js'
+import { instagramUrl, supportEmail, supportWhatsAppNumber, supportWhatsAppUrl } from '../contactDetails.js'
 import { canonicalUrl, siteLanguage, siteName } from './canonical.js'
 import { getPageBreadcrumbs } from './seoLandingPages.js'
 import { findTravelPage, packagesPath } from './travelPages.js'
 import { getTranslation, localizedLink, localizedPath } from '../i18n/publication.js'
 import { hotelAmenities } from './hotelPages.js'
+import { planningFaqs } from './planningFaqs.js'
 
 const organization = { '@id': canonicalUrl('/#organization') }
 const website = { '@id': canonicalUrl('/#website') }
 const destinationTypes = new Set(['destination', 'region', 'state', 'city', 'india'])
 
 export function getStructuredData(pathname, metadata, language = siteLanguage) {
-  if (!metadata.canonical) return undefined
+  const url = canonicalUrl(localizedPath(language, pathname))
+  if (metadata.canonical !== url || metadata.robots.includes('noindex')) return undefined
 
   const page = findTravelPage(pathname)
-  const url = canonicalUrl(localizedPath(language, pathname))
   const messages = getTranslation(language, pathname)?.messages
   const text = (value) => messages?.[value] ?? value
   const pageId = url + '#webpage'
   const webPage = {
-    '@type': pathname === '/about' ? 'AboutPage' : pathname === '/contact' ? 'ContactPage' : 'WebPage',
+    '@type': pathname === '/about' ? 'AboutPage' : pathname === '/contact' ? 'ContactPage'
+      : pathname === '/faq' ? 'FAQPage' : 'WebPage',
     '@id': pageId,
     url,
     name: page ? text(page.title) : metadata.title,
@@ -39,8 +41,8 @@ export function getStructuredData(pathname, metadata, language = siteLanguage) {
       email: supportEmail,
       telephone: supportWhatsAppNumber.replaceAll(' ', ''),
       areaServed: { '@type': 'Country', name: 'India' },
-      contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', url: supportWhatsAppUrl, availableLanguage: 'English' },
-      sameAs: ['https://www.instagram.com/royalyatri1/'],
+      contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: supportEmail, url: supportWhatsAppUrl },
+      sameAs: [instagramUrl],
     },
     {
       '@type': 'WebSite',
@@ -52,6 +54,11 @@ export function getStructuredData(pathname, metadata, language = siteLanguage) {
     },
     webPage,
   ]
+  if (pathname === '/faq') webPage.mainEntity = planningFaqs.map(([question, answer]) => ({
+    '@type': 'Question',
+    name: text(question),
+    acceptedAnswer: { '@type': 'Answer', text: text(answer) },
+  }))
 
   if (page) {
     const breadcrumbs = getPageBreadcrumbs(page, findTravelPage)
@@ -113,7 +120,7 @@ export function getStructuredData(pathname, metadata, language = siteLanguage) {
     }
     if (['guide', 'article', 'hotel-guide'].includes(page.pageType)) {
       graph.push({
-        '@type': 'Article',
+        '@type': page.pageType === 'article' ? 'BlogPosting' : 'Article',
         '@id': url + '#article',
         headline: text(page.title),
         description: metadata.description,
@@ -122,6 +129,7 @@ export function getStructuredData(pathname, metadata, language = siteLanguage) {
         author: organization,
         publisher: organization,
         inLanguage: language,
+        ...(page.sources?.length && { citation: page.sources.map(([, source]) => source) }),
       })
       webPage.mainEntity = { '@id': url + '#article' }
     }

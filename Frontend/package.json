@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:vercel": "npm run build && node scripts/build-vercel.js",
     "lint": "oxlint",
     "test:seo": "node scripts/check-international.js",
     "preview": "vite preview"

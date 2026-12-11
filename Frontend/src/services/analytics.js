@@ -27,6 +27,10 @@ export function setAnalyticsAllowed(allowed) {
   else lastPage = ''
 }
 
+function sanitizedReferrer() {
+  return document.referrer ? new URL(document.referrer).origin + '/' : ''
+}
+
 export function trackPageView(path) {
   if (!analyticsConfigured || !analyticsAllowed() || path === lastPage || path.startsWith('/admin')) return
   const pageLocation = new URL(path, window.location.origin).href
@@ -37,21 +41,26 @@ export function trackPageView(path) {
     window.gtag('js', new Date())
     window.gtag('config', measurementId, {
       send_page_view: false, page_location: pageLocation, allow_google_signals: false,
-      allow_ad_personalization_signals: false,
+      allow_ad_personalization_signals: false, page_referrer: sanitizedReferrer(),
     })
     const script = document.createElement('script')
     script.async = true
     script.src = 'https://www.googletagmanager.com/gtag/js?id=' + measurementId
     document.head.append(script)
   }
-  let referrer = ''
-  if (lastPage) referrer = new URL(lastPage, window.location.origin).href
-  else if (document.referrer) {
-    const source = new URL(document.referrer)
-    referrer = source.origin + source.pathname
-  }
+  const referrer = lastPage ? new URL(lastPage, window.location.origin).href : sanitizedReferrer()
   window.gtag('event', 'page_view', {
     send_to: measurementId, page_location: pageLocation, page_referrer: referrer, page_title: document.title,
   })
   lastPage = path
+}
+
+export function trackLead(source) {
+  if (!analyticsConfigured || !initialized || !analyticsAllowed() || !lastPage) return
+  window.gtag('event', 'generate_lead', {
+    send_to: measurementId,
+    lead_source: source,
+    page_location: new URL(lastPage, window.location.origin).href,
+    page_referrer: sanitizedReferrer(),
+  })
 }

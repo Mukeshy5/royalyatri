@@ -1,7 +1,7 @@
 import { getBrandLogoUrl } from '../assetLibrary.js'
 import { canonicalUrl, siteName } from './canonical.js'
 import { findTravelPage } from './travelPages.js'
-import { getTravelPhotography } from '../travelPhotography.js'
+import { getTravelPhotography, homeHero } from '../travelPhotography.js'
 import { getDefaultLanguage, getLanguages, getTranslation, localizedPath, resolvePublicPath } from '../i18n/publication.js'
 
 const sitePages = {
@@ -34,10 +34,11 @@ function baseMetadata(pathname) {
   }
 
   const hasPageDetails = page.pageType === 'tour' ? page.itinerary?.length : page.highlights?.length
-  const incompleteGuide = page.pageType && !['directory', 'blog', 'article', 'hotel-directory', 'hotel-guide', 'hotel-property'].includes(page.pageType) &&
+  const incompleteGuide = page.pageType && !['directory', 'blog', 'article', 'policy', 'hotel-directory', 'hotel-guide', 'hotel-property'].includes(page.pageType) &&
     !(page.intro && page.heroImage && hasPageDetails && page.faqs?.length)
-  const hotelPhoto = page.photoPath ? getTravelPhotography(page.photoPath).hero : undefined
-  const pageImage = hotelPhoto?.src ?? page.heroImage
+  const photo = pathname === '/' ? { src: homeHero.src, alt: homeHero.descriptions.en.alt }
+    : getTravelPhotography(page.photoPath ?? pathname).hero
+  const pageImage = photo?.src ?? page.heroImage
   const heroImage = pageImage === '/logo.webp' || pageImage === '/logo.png'
     ? getBrandLogoUrl()
     : pageImage ?? getBrandLogoUrl()
@@ -49,10 +50,11 @@ function baseMetadata(pathname) {
     description: page.description,
     robots: page.published === false || incompleteGuide ? 'noindex, follow' : 'index, follow, max-image-preview:large',
     canonicalPath: page.canonicalPath,
-    image: image.startsWith('/')
-      ? canonicalUrl(image)
-      : 'https://images.unsplash.com/' + image + '?auto=format&fit=crop&w=1200&q=85',
-    imageAlt: hotelPhoto?.alt ?? page.heroAlt ?? defaultImageAlt,
+    image: image.startsWith('photo-')
+      ? 'https://images.unsplash.com/' + image + '?auto=format&fit=crop&w=1200&q=85'
+      : canonicalUrl(image),
+    imageAlt: photo?.alt ?? page.heroAlt ?? defaultImageAlt,
+    article: ['guide', 'article', 'hotel-guide'].includes(page.pageType),
   }
 }
 
@@ -68,7 +70,8 @@ function metadataForLanguage(pathname, language, base) {
     language,
     title: translation?.title || base.title,
     description: translation?.description || base.description,
-    imageAlt: translation?.imageAlt || base.imageAlt,
+    imageAlt: translation?.imageAlt || (pathname === '/' && homeHero.descriptions[language]?.alt) ||
+      translation?.messages?.[base.imageAlt] || base.imageAlt,
     robots: translation?.index === false ? 'noindex, follow' : base.robots,
     canonical: canonicalUrl(canonicalPath),
   }

@@ -27,17 +27,16 @@ function currencyForLocale(locale) {
   }
 }
 
-export function VisitorPreferences({ apiUrl, requireLanguageChoice = true, children }) {
+export function VisitorPreferences({ apiUrl, children }) {
   const { language, path, t } = useLocalization()
-  const [needsInitialLanguage, setNeedsInitialLanguage] = useState(() => typeof window !== 'undefined' && !readPreference(languagePreference))
-  const needsLanguage = requireLanguageChoice && needsInitialLanguage
+  const [showWelcome, setShowWelcome] = useState(() => path === '/' && typeof window !== 'undefined' && !readPreference(languagePreference))
   const [changingLanguage, setChangingLanguage] = useState(false)
   const [selected, setSelected] = useState(() => path === '/' && language === 'en' ? getDefaultLanguage() : language)
   const [currency, setCurrency] = useState(base)
   const [market, setMarket] = useState(null)
   const dialog = useRef(null)
   const languages = getLanguages()
-  const open = needsLanguage || changingLanguage
+  const open = showWelcome || changingLanguage
 
   useEffect(() => {
     if (path !== '/contact') return
@@ -53,22 +52,27 @@ export function VisitorPreferences({ apiUrl, requireLanguageChoice = true, child
   }, [apiUrl, path])
 
   useLayoutEffect(() => {
-    if (!needsLanguage) document.documentElement.removeAttribute('data-language-pending')
     const element = dialog.current
     if (open && element && !element.open) element.showModal()
     if (!open && element?.open) element.close()
-  }, [needsLanguage, open])
+  }, [open])
 
   function changeLanguage() {
     setSelected(language)
     setChangingLanguage(true)
   }
 
+  function dismissLanguageChoice() {
+    if (showWelcome) savePreference(languagePreference, language)
+    setShowWelcome(false)
+    setChangingLanguage(false)
+  }
+
   function continueInLanguage(event) {
     event.preventDefault()
     savePreference(languagePreference, selected)
     if (selected === language) {
-      setNeedsInitialLanguage(false)
+      setShowWelcome(false)
       setChangingLanguage(false)
       return
     }
@@ -90,12 +94,9 @@ export function VisitorPreferences({ apiUrl, requireLanguageChoice = true, child
   }
 
   return <PriceContext.Provider value={value}>
-    {!needsLanguage && <div className="visitor-site">{children}</div>}
+    <div className="visitor-site">{children}</div>
     <dialog className="language-dialog" ref={dialog} aria-labelledby="language-dialog-title"
-      onCancel={(event) => {
-        if (needsLanguage) event.preventDefault()
-        else setChangingLanguage(false)
-      }}>
+      onCancel={dismissLanguageChoice}>
       <form onSubmit={continueInLanguage}>
         <img src={getBrandLogoUrl()} width="144" height="48" alt="Royal Yatri" />
         <Local.h2 id="language-dialog-title">Welcome to Royal Yatri</Local.h2>
@@ -107,8 +108,8 @@ export function VisitorPreferences({ apiUrl, requireLanguageChoice = true, child
           </label>)}
         </fieldset>
         <Local.button className="button button-dark" type="submit">Continue</Local.button>
-        {!needsLanguage && <button className="language-dismiss" type="button" aria-label={t('Close language selection')}
-          onClick={() => setChangingLanguage(false)}>×</button>}
+        <button className="language-dismiss" type="button" aria-label={t('Close language selection')}
+          onClick={dismissLanguageChoice}>×</button>
       </form>
     </dialog>
   </PriceContext.Provider>

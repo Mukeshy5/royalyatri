@@ -5,7 +5,7 @@ import HotelPage from './components/seo-pages/HotelPage.jsx'
 import {
   AboutPage, ContactPage, FAQPage, HomePage, NotFoundPage, SiteLayout, ToursPage,
 } from './components/TravelSite.jsx'
-import { findTravelPage, packagesPath, travelPages } from './seo/travelPages.js'
+import { packagesPath, travelPages } from './seo/travelPages.js'
 import { isHotelPage } from './seo/hotelPages.js'
 import { LocalizationProvider } from './i18n/Localized.jsx'
 import { VisitorPreferences } from './i18n/VisitorPreferences.jsx'
@@ -13,10 +13,9 @@ import { VisitorPreferences } from './i18n/VisitorPreferences.jsx'
 export default function SiteRoutes({ pathname, language = 'en', captureLanguage, locationSearch = '',
   tourResults, apiUrl = '/api', onMessage }) {
   const search = new URLSearchParams(locationSearch)
-  const hotelVisit = isHotelPage(findTravelPage(pathname)) || (pathname === '/contact' && search.get('hotelRequest') === '1')
   return (
     <LocalizationProvider path={pathname} language={language} captureLanguage={captureLanguage} onMessage={onMessage}>
-      <VisitorPreferences apiUrl={apiUrl} requireLanguageChoice={!hotelVisit}>
+      <VisitorPreferences apiUrl={apiUrl}>
         <SiteLayout pathname={pathname}>
           <Routes location={pathname}>
         <Route path="/" element={<HomePage {...tourResults} apiUrl={apiUrl} />} />

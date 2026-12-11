@@ -69,6 +69,6 @@ export const builtInPublication = Object.fromEntries(languages.map((language, in
   language, Object.fromEntries(pages.map(([path, copy, metadata]) => {
     const [slug, title, description] = metadata[index]
     const messages = messagesFor(commonCopy + copy, index)
-    return [path, { slug, title, description, imageAlt: 'Royal Yatri', messages, published: true, requireCoverage: true }]
+    return [path, { slug, title, description, messages, published: true, requireCoverage: true }]
   })),
 ]))

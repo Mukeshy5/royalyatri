@@ -2,7 +2,7 @@
 
 ## What the build includes
 
-- Visitors can choose English, French, German, Spanish, or Hindi on their first visit and change the selection from the header or footer. The browser remembers the preference on the localized URL.
+- The localized homepage offers a dismissible first-visit chooser for English, French, German, Spanish or Hindi. Deep links open directly. Visitors can change the selection through the header or footer, and the browser remembers it.
 - The home, about, contact and enquiry, FAQ, payment instructions, tour catalogue, travel-guide index, and seasonal travel article have separate versions in all five languages. The non-English home and catalogue use shorter versions of the existing layouts. The four catalogue records supplied with the repository have translated descriptions, durations, and labels. Other tours appear in a non-English catalogue once their complete translation is saved.
 - The build prerenders the existing pages under `/en/`, redirects legacy addresses permanently, and emits self-referencing canonicals and reciprocal hreflang for indexable variants. Unpublished routes return a 404. Links to a guide whose translation is pending lead to the available English guide.
 - The original destination guides now have route suggestions for the priority destinations. Delhi, Sarnath, and Kushinagar have dedicated guides. The travel-guide index connects six existing guides and two new articles about travel seasons and planning the Buddhist circuit.
@@ -58,7 +58,7 @@ Commercial searches lead to the relevant tour, package, or enquiry page. The Gol
 
 France, Germany, and Spain have pages in their respective languages. The English URLs serve English-language searches in the US, UK, Australia, Canada, Japan, and other markets. Japanese or country-specific editions require their own approved content. [Google guidance for localized versions](https://developers.google.com/search/docs/specialty/international/localized-versions)
 
-1. Verify the `royalyatri.com` property in Google Search Console and submit `https://royalyatri.com/sitemap.xml`. The build accepts an optional `GOOGLE_SITE_VERIFICATION` meta token.
+1. Verify the `royalyatri.com` domain property in Google Search Console and submit `https://www.royalyatri.com/sitemap.xml`. The build accepts an optional `GOOGLE_SITE_VERIFICATION` meta token for the HTTPS URL-prefix property.
 2. Inspect the English and localized home URLs, a priority destination, and a guide article. Check the live HTML, indexed canonical, crawl status, and redirects from former URLs.
 3. Validate structured data and review mobile PageSpeed Insights or Search Console’s field data after the public release. The production build was checked locally. Public indexing and field Core Web Vitals require a deployed release. [Google developer SEO guide](https://developers.google.com/search/docs/fundamentals/get-started-developers)
 

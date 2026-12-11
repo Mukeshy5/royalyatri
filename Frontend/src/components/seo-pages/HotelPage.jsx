@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { Local, useLocalization } from '../../i18n/Localized.jsx'
 import { submitEnquiry } from '../../services/api.js'
+import { trackLead } from '../../services/analytics.js'
 import { hotelAmenities, hotelBookingPath, hotelCategories, hotelMarkets } from '../../seo/hotelPages.js'
 import { findTravelPage } from '../../seo/travelPages.js'
 import { getTravelPhotography } from '../../travelPhotography.js'
@@ -67,6 +68,7 @@ function HotelEnquiryForm({ apiUrl }) {
         message: 'Hotel booking enquiry for: ' + values.hotelAddress,
         language,
       })
+      trackLead('hotel_enquiry')
       setStatus('success')
       setMessage('Thank you. Your hotel enquiry has been sent to our travel team.')
       form.reset()

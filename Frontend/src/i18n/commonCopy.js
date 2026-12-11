@@ -1,6 +1,17 @@
 export const unchangedNames = 'Andaman|Andhra Pradesh|Bihar|Goa|Gujarat|Himachal Pradesh|Instagram|Jaipur|Jharkhand|Karnataka|Kashmir|Kerala|LINE|Madhya Pradesh|Maharashtra|Nagaland|Rajasthan|Royal Yatri|Royal Yatri.|Sikkim|Tamil Nadu|Uttar Pradesh|Uttarakhand|WhatsApp|WHATSAPP'
 
 export const commonCopy = `
+Privacy policy|Politique de confidentialité|Datenschutzerklärung|Política de privacidad|गोपनीयता नीति
+Terms and conditions|Conditions générales|Allgemeine Geschäftsbedingungen|Términos y condiciones|नियम और शर्तें
+Booking and cancellation policy|Conditions de réservation et d’annulation|Buchungs- und Stornobedingungen|Política de reserva y cancelación|बुकिंग और रद्द करने की नीति
+Written by|Rédigé par|Verfasst von|Escrito por|लेखक
+7-day India itinerary|Itinéraire de 7 jours en Inde|7 Tage Indien|Itinerario de 7 días por India|भारत में 7 दिन का यात्रा कार्यक्रम
+10-day India itinerary|Itinéraire de 10 jours en Inde|10 Tage Indien|Itinerario de 10 días por India|भारत में 10 दिन का यात्रा कार्यक्रम
+India tourist visa guide|Guide du visa touristique indien|Leitfaden zum Touristenvisum für Indien|Guía del visado turístico de India|भारत के पर्यटक वीज़ा की गाइड
+India travel safety tips|Conseils de sécurité pour voyager en Inde|Sicherheitstipps für Indienreisen|Consejos de seguridad para viajar por India|भारत यात्रा के लिए सुरक्षा सुझाव
+Luxury and budget travel in India|Voyages de luxe et à petit budget en Inde|Luxusreisen und günstige Reisen in Indien|Viajes de lujo y económicos por India|भारत में लग्ज़री और किफ़ायती यात्राएँ
+Family holiday destinations in India|Destinations familiales en Inde|Reiseziele für Familien in Indien|Destinos familiares en India|भारत में पारिवारिक छुट्टियों के ठिकाने
+Indian culture and heritage travel|Voyages culturels et patrimoniaux en Inde|Kultur- und Geschichtsreisen in Indien|Viajes culturales y patrimoniales por India|भारत की संस्कृति और विरासत की यात्राएँ
 About us|À propos|Über uns|Quiénes somos|हमारे बारे में
 Adventure Activities India|Aventures en Inde|Abenteueraktivitäten in Indien|Actividades de aventura en India|भारत में रोमांचक गतिविधियाँ
 Best Places to Visit in India|Les lieux à découvrir en Inde|Die schönsten Reiseziele Indiens|Los mejores lugares para visitar en India|भारत में घूमने की बेहतरीन जगहें

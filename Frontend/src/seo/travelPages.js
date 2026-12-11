@@ -6,6 +6,7 @@ import { seoLandingPages } from './seoLandingPages.js'
 import { destinationDirectoryPage, destinationPages, destinationRegionPath, destinationRegions } from './destinationDirectory.js'
 import { additionalDestinations, suggestedItineraries } from './destinationItineraries.js'
 import { travelBlogPages } from './travelBlog.js'
+import { sitePolicies } from './sitePolicies.js'
 import { hotelEditorialPages, hotelLinksForTravelPage, hotelPropertyPages } from './hotelPages.js'
 
 export { packagesPath, privateToursPath, priorityTourPackagePages }
@@ -38,6 +39,11 @@ export const redirects = {
   '/packages/category/luxury': luxuryToursPath,
   '/honeymoon-packages-india': '/packages/category/honeymoon',
   '/budget-tour-packages-india': '/packages/category/budget',
+  '/travel-guide': '/travel-guides',
+  '/tours/luxury-india-tours': '/india-luxury-tours',
+  '/tours/family-holidays': familyToursPath,
+  '/tours/private-india-tours': privateToursPath,
+  '/destinations/rajasthan': '/destinations-in-india/rajasthan',
 }
 
 const honeymoonCategory = {
@@ -254,6 +260,7 @@ export const travelPages = [
   ...destinationPages.filter(({ path }) => !redirects[path]),
   ...additionalDestinations,
   ...travelBlogPages,
+  ...sitePolicies,
   ...hotelEditorialPages,
 ].map(resolvePageLinks)
 

@@ -1,5 +1,7 @@
+# Public travel pages are open to search crawlers, including OAI-SearchBot and PerplexityBot.
 User-agent: *
 Allow: /
+Disallow: /api$
 Disallow: /api/
 
-Sitemap: https://royalyatri.com/sitemap.xml
+Sitemap: https://www.royalyatri.com/sitemap.xml

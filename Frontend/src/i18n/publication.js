@@ -65,7 +65,7 @@ export function localizedLink(language, url) {
 
 export function resolvePublicPath(pathname) {
   const normalized = normalizePath(pathname)
-  if (normalized === '/admin') return { path: '/admin', language: 'en' }
+  if (normalized === '/admin') return { path: '/admin', language: 'en', redirect: pathname !== '/admin' ? '/admin' : undefined }
   if (normalized === '/') {
     const requested = getDefaultLanguage()
     const fallback = getLocalePages(requested).includes('/') ? requested : 'en'

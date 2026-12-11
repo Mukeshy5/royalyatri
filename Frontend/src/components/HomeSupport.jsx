@@ -1,11 +1,11 @@
 import { Local } from '../i18n/Localized.jsx'
 import React from 'react'
-import { supportWhatsAppUrl } from '../contactDetails.js'
+import { instagramUrl, supportWhatsAppUrl } from '../contactDetails.js'
 
 const supportLinks = [
   { id: 'whatsapp', label: 'WhatsApp', href: supportWhatsAppUrl },
   { id: 'line', label: 'LINE', href: 'https://line.me/ti/p/FfuXwWnvjQ' },
-  { id: 'instagram', label: 'Instagram', href: 'https://www.instagram.com/royalyatri1?lqvp=a3R1OXVhMHgxZDQ5' },
+  { id: 'instagram', label: 'Instagram', href: instagramUrl },
 ]
 
 const supportIcons = {

@@ -1,4 +1,4 @@
-export const siteOrigin = 'https://royalyatri.com'
+export const siteOrigin = 'https://www.royalyatri.com'
 export const siteName = 'Royal Yatri'
 export const siteLanguage = 'en'
 

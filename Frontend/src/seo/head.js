@@ -9,7 +9,7 @@ function pageHead(pathname, language = 'en') {
     ['name', 'description', metadata.description],
     ['name', 'robots', metadata.robots],
     ...(metadata.canonical ? [
-      ['property', 'og:type', 'website'],
+      ['property', 'og:type', metadata.article ? 'article' : 'website'],
       ['property', 'og:site_name', siteName],
       ['property', 'og:locale', locales[language] ?? language.replace('-', '_')],
       ['property', 'og:title', metadata.title],
