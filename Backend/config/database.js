@@ -12,6 +12,7 @@ const getMongoUri = require('./mongoUri')
 const catalogue = require('../tourCatalogue.json')
 const hotels = require('../hotelDirectory.json')
 const invoiceTemplates = require('./invoiceTemplates')
+const { seedTourismPages } = require('../tourism/publication')
 
 async function seedInitialAdmin() {
   const email = process.env.ADMIN_EMAIL?.trim().toLowerCase()
@@ -39,6 +40,7 @@ async function connectDatabase() {
   await LocalizedPage.init()
   await Hotel.init()
   await Enquiry.init()
+  await seedTourismPages()
   await seedInitialAdmin()
   await InvoiceTemplate.bulkWrite(invoiceTemplates.map((template) => ({
     updateOne: {

@@ -146,6 +146,8 @@ function Footer() {
         <Local.div className="footer-column">
           <Local.h3>Explore</Local.h3>
           <Local.a href="/destinations-in-india">Destinations</Local.a>
+          <Local.a href="/places-to-visit-in-india">India by state and season</Local.a>
+          <Local.a href="/pilgrimage-places-in-india">Pilgrimage in India</Local.a>
           <Local.a href={packagesPath}>India tour packages</Local.a>
           <Local.a href={internationalPath}>International tours</Local.a>
           <Local.a href="/buddhist-tours-in-india">Buddhist tours</Local.a>

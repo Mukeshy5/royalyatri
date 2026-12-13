@@ -48,4 +48,21 @@ On hosts that use `_redirects` and `_headers`, publish the complete `dist` outpu
 See the [SEO delivery report](../SEO_REPORT.md) for query targeting, verification results and production search setup.
 
 See the [international implementation report](../INTERNATIONAL.md) for locale coverage, deployment, and testing.
+
+## Tourism SEO publication
+
+The **Tourism SEO** tab in `/admin` manages destinations, temples, Jyotirlingas, state and seasonal pages, editorial guides, and enquiry-led packages. The backend seeds the initial pages in MongoDB by stable key. A restart preserves editorial edits, drafts, and URL history.
+
+Build the public website from the current MongoDB edition before deploying content changes. From the project root in PowerShell, run:
+
+```powershell
+npm --prefix Backend run tourism:export -- ../Frontend/tourism-publication.local
+$env:TOURISM_PUBLICATION = 'tourism-publication.local'
+npm --prefix Frontend run build:vercel
+npm --prefix Frontend run test:seo
+```
+
+The export uses the configured backend database. The prebuilt output includes prerendered HTML, indexable URLs in `sitemap.xml`, permanent redirects from older paths, and locally served WebP images. A draft is omitted from the public build. Published pages marked **noindex** still have a public URL. The existing India directory stays published at `/places-to-visit-in-india` because it is a primary navigation destination. Its content and index setting are editable.
+
+Local builds without `TOURISM_PUBLICATION` use the initial editorial content. In production, set the export as a build input so the deployment uses the CMS edition. The Char Dham pages link directly to official registration and shrine notices for travel dates and access updates.
 See the [hotel booking guide](../HOTEL_BOOKING.md) for the hotel routes, catalogue publication, availability data and SEO setup.

@@ -1,4 +1,14 @@
 import { Local } from '../../i18n/Localized.jsx'
+
+export function PhotoCredit({ credit }) {
+  return <Local.small>
+    <Local.a href={credit.source}>{credit.author}</Local.a>
+    {' · '}
+    <Local.a href={credit.licenseUrl}>{credit.license}</Local.a>
+    {credit.modifications && <> · {credit.modifications}</>}
+  </Local.small>
+}
+
 export function PhotoCaption({ photo, detail = false }) {
   return (
     <Local.figcaption className="travel-photo-caption">
@@ -6,13 +16,7 @@ export function PhotoCaption({ photo, detail = false }) {
       {photo.context && <Local.small>{photo.context}</Local.small>}
       {detail && photo.detail && <Local.p>{photo.detail}</Local.p>}
       {photo.illustration && <Local.small>Travel illustration</Local.small>}
-      {photo.credit && (
-        <Local.small>
-          <Local.a href={photo.credit.source}>{photo.credit.author}</Local.a>
-          {' · '}
-          <Local.a href={photo.credit.licenseUrl}>{photo.credit.license}</Local.a>
-        </Local.small>
-      )}
+      {photo.credit && <PhotoCredit credit={photo.credit} />}
     </Local.figcaption>
   )
 }
@@ -23,7 +27,8 @@ export function TravelPhoto({ photo, className = '', priority = false, detail = 
   return (
     <Local.figure className={['travel-photo', className].filter(Boolean).join(' ')}>
       <Local.div className="travel-photo-media">
-        <Local.img src={photo.src} alt={photo.alt} loading={priority ? undefined : 'lazy'} fetchPriority={priority ? 'high' : undefined} />
+        <Local.img src={photo.src} alt={photo.alt} width={photo.width} height={photo.height}
+          srcSet={photo.srcSet} sizes={photo.sizes} loading={priority ? undefined : 'lazy'} fetchPriority={priority ? 'high' : undefined} />
       </Local.div>
       <PhotoCaption photo={photo} detail={detail} />
     </Local.figure>

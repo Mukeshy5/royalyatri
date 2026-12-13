@@ -21,6 +21,10 @@ const routes = [{
   headers: { 'Cache-Control': 'public, max-age=31536000, immutable' },
   continue: true,
 }, {
+  src: '^/images/tourism/.*$',
+  headers: { 'Cache-Control': 'public, max-age=604800' },
+  continue: true,
+}, {
   src: '^/admin(?:/.*)?$',
   headers: { 'X-Robots-Tag': 'noindex, nofollow' },
   continue: true,

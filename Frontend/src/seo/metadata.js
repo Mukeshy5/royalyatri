@@ -3,6 +3,7 @@ import { canonicalUrl, siteName } from './canonical.js'
 import { findTravelPage } from './travelPages.js'
 import { getTravelPhotography, homeHero } from '../travelPhotography.js'
 import { getTranslation, resolvePublicPath } from '../i18n/publication.js'
+import { tourismPhotography } from './tourismPages.js'
 
 const sitePages = {
   '/': {
@@ -47,10 +48,10 @@ function baseMetadata(pathname) {
   }
 
   const hasPageDetails = page.pageType === 'tour' ? page.itinerary?.length : page.highlights?.length
-  const incompleteGuide = page.pageType && !['directory', 'blog', 'article', 'policy', 'hotel-directory', 'hotel-guide', 'hotel-property'].includes(page.pageType) &&
+  const incompleteGuide = !page.tourism && page.pageType && !['directory', 'blog', 'article', 'policy', 'hotel-directory', 'hotel-guide', 'hotel-property'].includes(page.pageType) &&
     !(page.intro && page.heroImage && hasPageDetails && page.faqs?.length)
   const photo = pathname === '/' ? { src: homeHero.src, alt: homeHero.descriptions.en.alt }
-    : getTravelPhotography(page.photoPath ?? pathname).hero
+    : page.tourism ? tourismPhotography(page, getTravelPhotography).hero : getTravelPhotography(page.photoPath ?? pathname).hero
   const pageImage = photo?.src ?? page.heroImage
   const heroImage = pageImage === '/logo.webp' || pageImage === '/logo.png'
     ? getBrandLogoUrl()
@@ -61,14 +62,14 @@ function baseMetadata(pathname) {
   return {
     title: title.includes(siteName) ? title : title + ' | ' + siteName,
     description: page.description,
-    robots: page.published === false || incompleteGuide ? 'noindex, follow'
+    robots: page.published === false || page.index === false || incompleteGuide ? 'noindex, follow'
       : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
     canonicalPath: page.canonicalPath,
     image: image.startsWith('photo-')
       ? 'https://images.unsplash.com/' + image + '?auto=format&fit=crop&w=1200&q=85'
       : canonicalUrl(image),
     imageAlt: photo?.alt ?? page.heroAlt ?? defaultImageAlt,
-    imageSize: socialImageSizes[image],
+    imageSize: socialImageSizes[image] ?? (photo?.width && { width: photo.width, height: photo.height }),
     social: page.social,
     article: ['guide', 'article', 'hotel-guide'].includes(page.pageType),
   }

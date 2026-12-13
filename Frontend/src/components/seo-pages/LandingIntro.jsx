@@ -15,12 +15,14 @@ import Breadcrumbs from './Breadcrumbs.jsx'
 import DestinationDirectoryPage from './DestinationDirectory.jsx'
 import TourPackageLanding from './TourPackageLanding.jsx'
 import TravelGuide from './TravelGuide.jsx'
+import TourismPage from './TourismPage.jsx'
 import InternationalToursNotice from '../InternationalToursNotice.jsx'
 import { getTravelPhotography } from '../../travelPhotography.js'
 import { PageContents, PageMasthead } from './PageMasthead.jsx'
 import { TravelGallery } from './TravelPhoto.jsx'
 
 export default function LandingIntro({ page, tours, error, loading }) {
+  if (page.tourism) return <TourismPage page={page} />
   if (['blog', 'article', 'policy'].includes(page.pageType)) return <TravelGuide page={page} />
   if (page.pageType === 'tour') {
     return <TourPackageLanding page={page} />

@@ -11,6 +11,7 @@ import {
 } from '../services/api.js'
 import InvoiceBuilder from './InvoiceBuilder.jsx'
 import InternationalAdmin from './InternationalAdmin.jsx'
+import TourismAdmin from './TourismAdmin.jsx'
 import '../css/admin.css'
 
 const enquiryStatuses = ['new', 'contacted', 'quoted', 'converted', 'closed']
@@ -413,6 +414,8 @@ export default function AdminPanel({ apiUrl = '/api' }) {
         </button>
         <button className={activeTab === 'international' ? 'admin-nav-item is-active' : 'admin-nav-item'}
           onClick={() => setActiveTab('international')}><Globe size={18} /> International</button>
+        <button className={activeTab === 'tourism' ? 'admin-nav-item is-active' : 'admin-nav-item'}
+          onClick={() => setActiveTab('tourism')}><FileText size={18} /> Tourism SEO</button>
         <div className="admin-sidebar-bottom">
           <span className="admin-online-dot" /> Connected
           <button className="admin-signout" onClick={signOut}><LogOut size={17} /> Sign out</button>
@@ -433,10 +436,11 @@ export default function AdminPanel({ apiUrl = '/api' }) {
         <div className="admin-page-heading">
           <div>
             <h1>{activeTab === 'enquiries' ? 'Enquiries' : activeTab === 'invoices' ? 'Documents & invoices'
-              : activeTab === 'international' ? 'International' : 'Users'}</h1>
+              : activeTab === 'international' ? 'International' : activeTab === 'tourism' ? 'Tourism SEO' : 'Users'}</h1>
             <p>{activeTab === 'enquiries' ? 'Review new trip requests and keep each conversation moving.'
               : activeTab === 'invoices' ? 'Design blank A4 documents or review existing invoices.'
                 : activeTab === 'international' ? 'Manage website languages, currency display, and localized search metadata.'
+                  : activeTab === 'tourism' ? 'Edit destinations, temples, seasonal collections and travel guides.'
                   : 'Manage administrator access and review account requests.'}</p>
           </div>
           {activeTab === 'invoices' && <button className="admin-button admin-button-primary" onClick={() => { setError(''); setInvoiceDraft({}) }}>
@@ -487,7 +491,8 @@ export default function AdminPanel({ apiUrl = '/api' }) {
           )}
         </section>}
 
-        {activeTab === 'international' ? <InternationalAdmin apiRequest={apiRequest} /> : <div className="admin-table-card">
+        {activeTab === 'international' ? <InternationalAdmin apiRequest={apiRequest} />
+          : activeTab === 'tourism' ? <TourismAdmin apiRequest={apiRequest} /> : <div className="admin-table-card">
           <div className="admin-table-toolbar">
             <div><h2>{activeTab === 'enquiries' ? 'All enquiries' : activeTab === 'invoices' ? 'All documents' : 'Admin accounts'}</h2>
               <span>{activeTab === 'enquiries' ? filteredEnquiries.length : activeTab === 'invoices' ? filteredInvoices.length : filteredAdminUsers.length} records</span></div>

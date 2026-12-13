@@ -1,0 +1,35 @@
+.tourism-admin-layout { display: grid; grid-template-columns: minmax(220px, 280px) minmax(0, 1fr); gap: 20px; padding: 20px; }
+.tourism-admin-list, .tourism-admin-form { min-width: 0; }
+.tourism-admin label { display: grid; align-content: start; gap: 5px; color: #283548; font-size: .875rem; font-weight: 700; }
+.tourism-admin input:not([type="checkbox"]), .tourism-admin textarea, .tourism-admin select {
+  min-width: 0; width: 100%; padding: 8px 10px; border: 1px solid #cbd3dc; border-radius: 6px;
+  background: #fff; color: #172638; font: inherit; font-weight: 400;
+}
+.tourism-admin textarea { resize: vertical; }
+.tourism-admin-list > label + label { margin-top: 10px; }
+.tourism-admin-list ul { display: grid; gap: 5px; max-height: 70vh; overflow: auto; margin-top: 14px; padding: 0; list-style: none; }
+.tourism-admin-list button {
+  display: grid; gap: 4px; width: 100%; padding: 10px; border: 1px solid #dbe2eb;
+  border-radius: 6px; background: #fff; text-align: start; overflow-wrap: anywhere;
+}
+.tourism-admin-list button:hover, .tourism-admin-list button[aria-current="true"] { border-color: #5f829f; background: #edf5fa; }
+.tourism-admin-list button span, .tourism-admin-list button small { font-size: .75rem; color: #445a72; }
+.tourism-admin-edit { display: grid; min-width: 0; gap: 16px; }
+.tourism-admin-fields, .tourism-admin-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.tourism-admin-row { align-items: start; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) auto; }
+.tourism-admin-row button { align-self: center; }
+.tourism-admin-group { display: grid; justify-items: stretch; min-width: 0; gap: 12px; padding: 12px; border: 1px solid #dbe2eb; border-radius: 8px; }
+.tourism-admin-group legend { padding-inline: 5px; font-weight: 700; }
+.tourism-admin-group > button, .tourism-admin-edit > button { justify-self: start; }
+.tourism-admin-image { display: grid; gap: 8px; padding-bottom: 10px; border-bottom: 1px solid #dbe2eb; }
+.tourism-admin-image img { width: 180px; max-height: 140px; object-fit: contain; object-position: left top; }
+.tourism-admin-image button { justify-self: start; }
+.tourism-admin .tourism-checkbox { display: flex; align-items: center; gap: 8px; }
+@media (max-width: 840px) {
+  .tourism-admin-layout { grid-template-columns: minmax(0, 1fr); padding: 12px; }
+  .tourism-admin-list ul { max-height: 230px; }
+}
+@media (max-width: 540px) {
+  .tourism-admin-fields, .tourism-admin-row { grid-template-columns: minmax(0, 1fr); }
+  .tourism-admin-row button { justify-self: start; }
+}

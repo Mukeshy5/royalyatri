@@ -1,4 +1,4 @@
-import { normalizePath, pagePaths, redirects } from '../seo/travelPages.js'
+import { normalizePath, pagePaths, redirects, routeVersion } from '../seo/travelPages.js'
 import { builtInPublication } from './translations.js'
 
 export const defaultLanguages = [
@@ -18,6 +18,7 @@ if (copyElement) {
 }
 let publication = mergePublication(globalThis.__ROYAL_YATRI_PUBLICATION__)
 let legacyRedirects
+let legacyRouteVersion
 
 function mergePublication(snapshot) {
   const source = snapshot ?? {}
@@ -84,7 +85,7 @@ export async function loadPageCopy(path, signal) {
 }
 
 export function getLegacyRedirects() {
-  if (legacyRedirects) return legacyRedirects
+  if (legacyRedirects && legacyRouteVersion === routeVersion) return legacyRedirects
   const pages = new Set(pagePaths)
   const aliases = Object.entries(redirects).filter(([, target]) => pages.has(target))
   const rules = new Map(aliases)
@@ -118,6 +119,7 @@ export function getLegacyRedirects() {
     for (const [from, to] of publishedPaths) rules.set(from, to)
   }
   legacyRedirects = rules
+  legacyRouteVersion = routeVersion
   return rules
 }
 

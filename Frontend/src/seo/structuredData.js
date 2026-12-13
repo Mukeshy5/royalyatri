@@ -5,7 +5,6 @@ import { getPageBreadcrumbs } from './seoLandingPages.js'
 import { findTravelPage, packagesPath } from './travelPages.js'
 import { cleanLink, getTranslation } from '../i18n/publication.js'
 import { hotelAmenities } from './hotelPages.js'
-import { planningFaqs } from './planningFaqs.js'
 
 const organization = { '@id': canonicalUrl('/#organization') }
 const website = { '@id': canonicalUrl('/#website') }
@@ -21,7 +20,7 @@ export function getStructuredData(pathname, metadata, language = siteLanguage) {
   const pageId = url + '#webpage'
   const webPage = {
     '@type': pathname === '/about' ? 'AboutPage' : pathname === '/contact' ? 'ContactPage'
-      : pathname === '/faq' ? 'FAQPage' : 'WebPage',
+      : 'WebPage',
     '@id': pageId,
     url,
     name: page ? text(page.title) : metadata.title,
@@ -55,12 +54,6 @@ export function getStructuredData(pathname, metadata, language = siteLanguage) {
     },
     webPage,
   ]
-  if (pathname === '/faq') webPage.mainEntity = planningFaqs.map(([question, answer]) => ({
-    '@type': 'Question',
-    name: text(question),
-    acceptedAnswer: { '@type': 'Answer', text: text(answer) },
-  }))
-
   if (page) {
     const breadcrumbs = getPageBreadcrumbs(page, findTravelPage)
     const breadcrumbId = url + '#breadcrumb'
@@ -134,7 +127,7 @@ export function getStructuredData(pathname, metadata, language = siteLanguage) {
       })
       webPage.mainEntity = { '@id': url + '#article' }
     }
-    if (page.path === packagesPath || ['directory', 'blog', 'hotel-directory'].includes(page.pageType)) webPage['@type'] = 'CollectionPage'
+    if (page.path === packagesPath || ['directory', 'blog', 'collection', 'hotel-directory'].includes(page.pageType)) webPage['@type'] = 'CollectionPage'
     if (page.hotel) {
       const { hotel } = page
       const hotelId = url + '#hotel'

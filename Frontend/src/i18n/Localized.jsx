@@ -1,5 +1,6 @@
 import React, { createContext, useContext } from 'react'
 import { cleanLink, getTranslation } from './publication.js'
+import { isHiddenTourismRoute } from '../seo/travelPages.js'
 
 const LocalizationContext = createContext({ language: 'en', path: '/', t: (message) => message })
 const contentAttributes = ['alt', 'aria-label', 'label', 'placeholder', 'title']
@@ -39,7 +40,12 @@ function localizedElement(tag) {
       }
       children = translateChildren(children, t)
     }
-    if (props.href) props.href = cleanLink(props.href)
+    if (props.href) {
+      props.href = cleanLink(props.href)
+      if (tag === 'a' && isHiddenTourismRoute(props.href.split(/[?#]/, 1)[0])) {
+        return React.createElement('span', { className: props.className }, children)
+      }
+    }
     return React.createElement(tag, props, children)
   }
   LocalizedElement.displayName = 'Localized(' + tag + ')'

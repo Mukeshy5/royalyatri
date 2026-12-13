@@ -30,6 +30,9 @@ Display currency|Devise d’affichage|Anzeigewährung|Moneda de visualización|�
 East India|Est de l’Inde|Ostindien|Este de India|पूर्वी भारत
 Explore|Découvrir|Entdecken|Explorar|जानें
 Explore India|Découvrir l’Inde|Indien entdecken|Descubrir India|भारत की सैर
+India by state and season|L’Inde par région et par saison|Indien nach Region und Jahreszeit|India por región y temporada|भारत के राज्य और यात्रा के मौसम
+Pilgrimage in India|Pèlerinages en Inde|Pilgerreisen in Indien|Peregrinación en India|भारत की तीर्थयात्राएँ
+More travel guides|Autres guides de voyage|Weitere Reiseführer|Más guías de viaje|अन्य यात्रा गाइड
 Explore all destinations|Voir toutes les destinations|Alle Reiseziele ansehen|Ver todos los destinos|सभी गंतव्य देखें
 FAQs|Questions fréquentes|Häufige Fragen|Preguntas frecuentes|अक्सर पूछे जाने वाले सवाल
 Family Tour Packages India|Circuits en famille en Inde|Familienreisen in Indien|Viajes familiares por India|भारत में पारिवारिक टूर पैकेज

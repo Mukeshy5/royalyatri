@@ -41,6 +41,11 @@ const generated = '/images/travel/'
 
 const agraFort = photo(places + 'uttar-pradesh/uttar-pradesh1.jpg', 'Agra Fort', 'The red sandstone ramparts and entrance to Agra Fort', 'Give the fort its own sightseeing block to explore the courtyards and palace rooms at an easy pace.')
 const amber = photo(tours + 'jaipur/jaipur.jpg', 'Amber Fort, Jaipur', 'Amber Fort spreading across the hill above Maota Lake', 'Allow a separate outing for the hilltop fort and its courtyards on the outskirts of Jaipur.')
+const udaipur = {
+  ...photo(homeHero.src, homeHero.descriptions.en.caption, homeHero.descriptions.en.alt,
+    'Compare stays by the walking approach to the City Palace or access to the lake.'),
+  width: homeHero.width, height: homeHero.height, srcSet: homeHero.srcSet,
+}
 const hawa = photo(places + 'rajasthan/rajasthan.jpg', 'Hawa Mahal, Jaipur', 'Rows of latticed windows on the pink sandstone facade of Hawa Mahal', 'See the facade on a walk through the old city, with time for the nearby bazaars.')
 const mehrangarh = photo(places + 'jharkhand/jharkhand.jpg', 'Mehrangarh Fort, Jodhpur', 'Hilltop walls of Mehrangarh Fort overlooking Jodhpur', 'Spend part of the day at the fort and leave time to walk through Jodhpur’s old lanes.')
 const cityPalace = photo(generated + 'jaipur-city-palace.webp', 'Peacock Gate at Jaipur’s City Palace', 'Ornate courtyard doorway with painted peacock and floral motifs', 'Leave time for the palace courtyards and galleries on a visit to Jaipur’s walled city.', true)
@@ -206,12 +211,12 @@ const routes = {
   '/destinations/kerala/munnar': [tea, canal],
   '/destinations/kerala/alleppey': [houseboat, canal],
   '/destinations/varanasi': localPhotos['uttar-pradesh/varanasi'],
-  [homeHero.path]: [photo(homeHero.src, homeHero.descriptions.en.caption, homeHero.descriptions.en.alt,
-    'Compare stays by the walking approach to the City Palace or access to the lake.')],
+  [homeHero.path]: [udaipur],
   '/states/rajasthan': statePhotos.rajasthan,
   '/india': indiaRoutes,
   '/india/states': [hawa, hampi, goa, varanasi],
   '/india/union-territories': [andaman, ladakh, indiaGate],
+  '/places-to-visit-in-ladakh': [ladakh],
   '/india/uttar-pradesh': statePhotos['uttar-pradesh'],
   '/india/uttar-pradesh/agra': [agraFort, guideAtTaj],
   '/india/uttar-pradesh/agra/taj-mahal': [guideAtTaj, agraFort],
@@ -219,7 +224,7 @@ const routes = {
   '/india-travel-packages': [indiaGate, agraFort, houseboat, amber],
   '/india-tours-for-foreigners': [guideAtTaj, hawa, houseboat],
   '/best-tours-in-india': [amber, agraFort, houseboat, himachal],
-  '/places-to-visit-in-india': indiaRoutes,
+  '/places-to-visit-in-india': [udaipur, hawa, houseboat, himachal],
   '/travel-booking-india': travelBooking,
   '/book-a-tour-in-india': travelBooking,
   '/hotel-booking-india': [room, seaRoom, pool],
@@ -282,6 +287,7 @@ function getDestinationPhotos(path) {
 export function getTravelPhotography(path, { city = false } = {}) {
   const [hero, ...gallery] = (routes[path] ?? getDestinationPhotos(path)).map(({ file, ...image }) => ({
     ...image,
+    file,
     src: file.startsWith('/') ? file : getAssetByPath(file),
   })).filter(({ src }) => src)
   const regionalPreview = city && !localPhotos[path.split('/').slice(2).join('/')]

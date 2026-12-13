@@ -1,0 +1,79 @@
+.tourism-page {
+  --tourism-navy: #142638;
+  --tourism-gold: #a87830;
+  --tourism-champagne: #f7f1e7;
+  padding-bottom: 58px;
+  background: #fff;
+}
+.tourism-page .travel-masthead-copy {
+  background: var(--tourism-champagne);
+  border-inline-start: 4px solid var(--tourism-gold);
+}
+.tourism-page .travel-masthead h1, .tourism-page h2, .tourism-page h3 { color: var(--tourism-navy); }
+.tourism-page-text-hero .travel-masthead { grid-template-columns: 1fr; }
+.tourism-page .page-contents { background: #fff; }
+.tourism-card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 242px), 1fr)); gap: clamp(12px, 2vw, 24px); }
+.tourism-card-grid:has(> :nth-child(4)) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tourism-card {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #dfd8ca;
+  border-radius: var(--radius);
+  background: #fff;
+  text-decoration: none;
+}
+.tourism-card:hover { border-color: var(--tourism-gold); box-shadow: 0 6px 20px #14263812; }
+.tourism-card img, .tourism-card-placeholder { width: 100%; aspect-ratio: 1.85; height: auto; object-fit: cover; background: var(--tourism-champagne); }
+.tourism-card-content { padding: clamp(15px, 1.8vw, 24px); }
+.tourism-card-content h3 { margin: 0 0 7px; font: 600 1.22rem/1.25 var(--serif); }
+.tourism-card-content p { margin: 0; font-size: .94rem; line-height: 1.6; color: var(--muted); }
+.tourism-photo-credits { margin-top: 12px; font-size: .82rem; color: var(--muted); }
+.tourism-photo-credits summary { cursor: pointer; }
+.tourism-photo-credits a { text-decoration: underline; }
+.tourism-prose { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 2vw, 26px); }
+.tourism-prose article { padding: clamp(19px, 3vw, 36px); border: 1px solid #e6dfd2; border-top: 3px solid #a8783070; border-radius: var(--radius); background: #fff; }
+.tourism-prose article h2, .tourism-itinerary h2, .tourism-questions h2, .tourism-sources h2, .tourism-card-section h2 {
+  margin: 0 0 .7em;
+  font: 600 clamp(1.4rem, 2.8vw, 2rem)/1.14 var(--serif);
+}
+.tourism-prose p, .tourism-questions p, .tourism-itinerary p { max-width: 72ch; margin: 0; color: var(--muted); line-height: 1.72; }
+.tourism-itinerary ol { margin: 0; padding-inline-start: 2rem; }
+.tourism-itinerary li { padding: 12px; border-bottom: 1px solid var(--line); }
+.tourism-itinerary li::marker { color: #775019; font-weight: 700; }
+.tourism-itinerary li h3 { font-weight: 700; }
+.tourism-questions details { padding: 14px 0; border-bottom: 1px solid var(--line); }
+.tourism-questions summary { cursor: pointer; color: var(--tourism-navy); font-weight: 700; }
+.tourism-questions details p { padding: .7em 0 .3em; }
+.tourism-sources a { color: #6a461b; text-decoration: underline; text-underline-offset: 3px; }
+.tourism-sources ul { padding-inline-start: 1.25rem; list-style: disc; }
+.tourism-page .planning-enquiry-note { background: var(--tourism-navy); }
+.tourism-page .planning-enquiry-note h2 { color: #fff; }
+.tourism-whatsapp {
+  position: fixed;
+  z-index: 15;
+  inset-inline-end: clamp(14px, 3vw, 36px);
+  bottom: max(14px, env(safe-area-inset-bottom));
+  display: inline-grid;
+  min-height: 44px;
+  align-items: center;
+  padding: 8px 16px;
+  border-radius: 100px;
+  background: #136048;
+  box-shadow: 0 3px 13px #14263838;
+  color: white;
+  font-weight: 700;
+  font-size: .875rem;
+}
+.tourism-whatsapp:hover { background: #0a4936; color: white; }
+@media (max-width: 1040px) {
+  .tourism-card-grid:has(> :nth-child(4)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .tourism-card-grid:has(> :nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tourism-prose { grid-template-columns: 1fr; }
+}
+@media (max-width: 440px) {
+  .tourism-card-grid:has(> :nth-child(4)) { grid-template-columns: 1fr; }
+}

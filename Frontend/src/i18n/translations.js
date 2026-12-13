@@ -1,5 +1,6 @@
 import { commonCopy, unchangedNames } from './commonCopy.js'
 import { aboutCopy, blogCopy, catalogueCopy, contactCopy, faqCopy, homeCopy, paymentCopy, seasonCopy } from './pageCopy.js'
+import { hindiTourism } from './tourismHindi.js'
 
 const languages = ['fr', 'de', 'es', 'hi']
 const pages = [
@@ -72,3 +73,7 @@ export const builtInPublication = Object.fromEntries(languages.map((language, in
     return [path, { slug, title, description, messages, published: true, requireCoverage: true }]
   })),
 ]))
+
+Object.assign(builtInPublication.hi, Object.fromEntries(Object.entries(hindiTourism).map(([path, entry]) => [
+  path, { ...entry, messages: { ...messagesFor(commonCopy, 3), ...entry.messages }, published: true },
+])))

@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node index.js",
     "dev": "nodemon index.js",
-    "test": "node --test"
+    "test": "node --test",
+    "tourism:export": "node scripts/tourism.js export"
   },
   "keywords": [],
   "author": "",

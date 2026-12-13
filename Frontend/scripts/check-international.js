@@ -3,6 +3,13 @@ import { readFile, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { hotelEditorialPages } from '../src/seo/hotelPages.js'
 import { siteOrigin as origin } from '../src/seo/canonical.js'
+import { createRequire } from 'node:module'
+import { loadEnv } from 'vite'
+
+const require = createRequire(import.meta.url)
+const { TOURISM_PUBLICATION: publicationPath } = loadEnv('production', process.cwd(), ['TOURISM_PUBLICATION'])
+const tourismPublication = publicationPath && JSON.parse(await readFile(publicationPath, 'utf8'))
+const tourismPages = tourismPublication?.pages ?? require('../../Backend/tourism/seed.js')
 
 const root = new URL('../dist/', import.meta.url)
 const read = (file) => readFile(new URL(file, root), 'utf8')
@@ -128,12 +135,44 @@ console.log('Verified ' + entries.length + ' clean sitemap URLs, ' + legacyTarge
 
 const faq = await read('faq/index.html')
 const faqSchema = JSON.parse(faq.match(/type="application\/ld\+json">([^<]+)<\/script>/)[1])
-const questions = faqSchema['@graph'].find(({ '@type': type }) => type === 'FAQPage')?.mainEntity
-assert(questions?.length)
-for (const question of questions) {
-  assert(unescape(faq).includes(question.name))
-  assert(unescape(faq).includes(question.acceptedAnswer.text))
+assert(!faqSchema['@graph'].some(({ '@type': type }) => type === 'FAQPage'))
+assert.match(faq, /<summary>/)
+
+if (!tourismPublication) {
+  const required = { collection: 14, package: 1, destination: 26, temple: 10, jyotirlinga: 12, state: 31, season: 15, article: 14 }
+  for (const [kind, count] of Object.entries(required)) assert.equal(tourismPages.filter((page) => page.kind === kind).length, count, kind)
 }
+for (const { path, title, kind, faqs = [], aliases = [], index: allowIndex, canonicalPath } of tourismPages) {
+  const canonical = legacyTargets.get(canonicalPath) ?? canonicalPath ?? path
+  const indexable = canonical === path && allowIndex !== false
+  assert.equal(sitemap.has(origin + path), indexable, path)
+  const html = await read(path.slice(1) + '/index.html')
+  assert(unescape(html).includes('<h1>' + title + '</h1>'), path + ' is missing its H1')
+  assert(html.includes('rel="canonical" href="' + origin + canonical + '"'), path)
+  if (allowIndex === false) assert.match(html, /name="robots" content="noindex, follow"/, path)
+  assert.match(html, /https:\/\/wa.me\//, path)
+  assert.doesNotMatch(html, /"@type":"FAQPage"/, path)
+  for (const [question] of faqs) assert(unescape(html).includes(question), path + ' is missing an FAQ')
+  if (indexable) {
+    assert.match(html, /BreadcrumbList/, path)
+    if (kind === 'article') assert.match(html, /"@type":"BlogPosting"/, path)
+    if (kind === 'destination' || kind === 'state') assert.match(html, /"@type":"TouristDestination"/, path)
+    if (kind === 'temple' || kind === 'jyotirlinga') assert.match(html, /"@type":"TouristAttraction"/, path)
+    if (kind === 'package') assert.match(html, /"@type":"TouristTrip"/, path)
+  }
+  for (const from of aliases) assert.equal(legacyTargets.get(from), path)
+}
+for (const path of tourismPublication?.hiddenPaths ?? []) assert(!sitemap.has(origin + path) && !legacyTargets.has(path), path)
+if (!tourismPublication) {
+  const indiaGuide = await read('places-to-visit-in-india/index.html')
+  const jyotirlingaGuide = await read('jyotirlinga-in-india/index.html')
+  for (const { path, kind } of tourismPages) {
+    if (['state', 'season'].includes(kind)) assert(indiaGuide.includes('href="' + path + '"'), path)
+    if (kind === 'jyotirlinga') assert(jyotirlingaGuide.includes('href="' + path + '"'), path)
+  }
+  assert.match(await read('char-dham-yatra/index.html'), /href="https:\/\/registrationandtouristcare.uk.gov.in\//)
+}
+console.log('Verified content, schema and discovery links for ' + tourismPages.length + ' tourism pages.')
 
 const hotelBookingHtml = await read('hotel-booking-india/index.html')
 assert.match(hotelBookingHtml, /Hotel booking enquiry/)
