@@ -44,7 +44,7 @@ Answer-first summaries and crawlable HTML serve standard and AI search. The robo
 - All 32 backend tests passed with the local MongoDB hotel integration enabled. Frontend lint completed with four existing Fast Refresh warnings.
 - The local schema audit checks emitted JSON-LD and FAQ text against the visible page. The Google and Schema.org code submissions timed out during browser testing. External validation remains a release check.
 
-Lighthouse 13.8 mobile navigation tests ran against the local production preview. The home hero now has 39 KB and 91 KB WebP variants, the shared logo fell from 186 KB to 72 KB, and the variable fonts load from the site. The homepage still exceeds the 2.5 s LCP target in the lab. INP requires interaction measurements and field verification.
+The Udaipur social image has 39 KB and 91 KB WebP variants, the shared logo fell from 186 KB to 72 KB, and the variable fonts load from the site. The homepage collage now uses responsive WebP files: 40 KB for a 390 px mobile viewport, 136 KB for an 834 px tablet viewport, and 297 KB for a 1440 px desktop viewport, replacing the 2.6 MB PNG request. The production preview confirmed that each viewport selected the matching image size. The Lighthouse results below are the pre-change baseline; rerun Lighthouse to measure the updated LCP and performance score. INP requires interaction measurements and field verification.
 
 | Page | SEO | Performance | LCP | CLS | Total blocking time |
 | --- | --- | --- | --- | --- | --- |

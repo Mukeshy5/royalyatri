@@ -1,15 +1,19 @@
 import ArrowUpRight from 'lucide-react/icons/arrow-up-right'
 import MapPin from 'lucide-react/icons/map-pin'
 import { Local } from '../i18n/Localized.jsx'
-import { getAssetByPath } from '../assetLibrary.js'
 
 export default function HomeHeroPhoto() {
   const path = '/destinations-in-india'
-  const image = getAssetByPath('HomeHeroImg/HomeHeroImg.png')
+  const image = '/images/home/india-collage-640.webp'
+  const imageSrcSet = [
+    '/images/home/india-collage-640.webp 640w',
+    '/images/home/india-collage-1200.webp 1200w',
+    '/images/home/india-collage-1920.webp 1920w',
+  ].join(', ')
 
   return (
     <figure className="coastal-hero-photo">
-      <Local.img className="coastal-hero-image" src={image}
+      <Local.img className="coastal-hero-image" src={image} srcSet={imageSrcSet} sizes="100vw"
         alt="India travel collage with the Taj Mahal, India Gate, Varanasi ghats, road travel and an airplane"
         width={1967} height={799} fetchPriority="high" />
       <Local.aside className="coastal-hero-feature" aria-label="Featured destination">
