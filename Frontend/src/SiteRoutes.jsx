@@ -28,7 +28,7 @@ export default function SiteRoutes({ pathname, language = 'en', captureLanguage,
           <Route key={page.path} path={page.path} caseSensitive element={
             isHotelPage(page)
               ? <HotelPage key={pathname + locationSearch} page={page} search={search} apiUrl={apiUrl} />
-              : <LandingIntro page={page} {...(page.path === '/destinations-in-india' ? tourResults : {})} />
+              : <LandingIntro page={page} {...(page.path === '/destinations-in-india' || page.catalogueIds?.length ? tourResults : {})} />
           } />
         ))}
         <Route path="*" element={<NotFoundPage />} />

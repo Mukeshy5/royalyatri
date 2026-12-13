@@ -1,5 +1,6 @@
 const mongoose = require('mongoose')
 const TourismPage = require('../models/TourismPage')
+const TourPackage = require('../models/TourPackage')
 const seeds = require('../tourism/seed')
 
 const pathPattern = /^\/(?:[a-z0-9]+(?:-[a-z0-9]+)*)(?:\/[a-z0-9]+(?:-[a-z0-9]+)*){0,2}$/
@@ -113,6 +114,14 @@ async function validatePage(body, existing) {
   }
   const seoTitle = body.seoTitle ? text(body.seoTitle, 130) : text(body.title, 120)
   const description = text(body.description, 200)
+  const catalogueIds = kind === 'tour-collection' ? [...new Set(list(body.catalogueIds ?? [], (value) => {
+    const id = text(value, 100)
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) invalid('Use valid live catalogue IDs.')
+    return id
+  }, 12))] : []
+  if (catalogueIds.length && await TourPackage.countDocuments({ catalogueId: { $in: catalogueIds } }) !== catalogueIds.length) {
+    invalid('Every live catalogue ID must match an existing tour package.')
+  }
   if (published && index && (!canonicalPath || canonicalPath === path)) {
     const duplicate = await TourismPage.exists({
       ...(existing && { _id: { $ne: existing._id } }), published: true, index: true,
@@ -127,6 +136,8 @@ async function validatePage(body, existing) {
     photoKey: existing?.photoPath === (body.photoPath || undefined) ? existing?.photoKey : undefined,
     photoContext: Boolean(body.photoContext),
     directoryGroup: body.directoryGroup || undefined,
+    tourGroup: kind === 'tour-collection' ? body.tourGroup || 'popular' : undefined,
+    catalogueIds,
     links: [...new Set(list(body.links ?? [], internal, 40))].filter((link) => link !== path),
     packages: [...new Set(list(body.packages ?? [], internal, 15))].filter((link) => link !== path),
     sections: pairs(body.sections ?? [], text),
@@ -138,7 +149,7 @@ async function validatePage(body, existing) {
   }
   for (const field of textFields) fields[field] = body[field] ? text(body[field]) : undefined
   if (fields.parentPath === path) invalid('A page cannot be its own breadcrumb parent.')
-  if (published && (!fields.sections.length || (kind === 'package' && !fields.itinerary.length))) {
+  if (published && (!fields.sections.length || (['package', 'tour-collection'].includes(kind) && !fields.itinerary.length))) {
     invalid('Add content sections and, for tour packages, an itinerary before publishing.')
   }
   const aliases = [...new Set([

@@ -10,6 +10,7 @@ const types = {
   collection: 'collection',
   article: 'article',
   package: 'tour',
+  'tour-collection': 'collection',
 }
 
 export function compileTourismPages(snapshot) {

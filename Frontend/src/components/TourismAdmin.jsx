@@ -5,6 +5,7 @@ const endpoint = '/admin/tourism/pages'
 const kinds = {
   destination: 'Destination', temple: 'Temple', jyotirlinga: 'Jyotirlinga', state: 'State or union territory',
   season: 'Season or month', collection: 'Collection', article: 'Travel guide', package: 'Tour package',
+  'tour-collection': 'Tour package collection',
 }
 const emptyPage = {
   kind: 'destination', path: '', title: '', seoTitle: '', description: '', intro: '',
@@ -120,7 +121,8 @@ export default function TourismAdmin({ apiRequest }) {
   function open(page) {
     setError('')
     setNotice('')
-    setDraft({ ...page, linkLines: page.links.join('\n'), packageLines: page.packages.join('\n') })
+    setDraft({ ...page, linkLines: page.links.join('\n'), packageLines: page.packages.join('\n'),
+      catalogueLines: (page.catalogueIds ?? []).join('\n') })
   }
   async function edit(id) {
     setBusy(true)
@@ -140,10 +142,10 @@ export default function TourismAdmin({ apiRequest }) {
     setNotice('')
     setBusy(true)
     try {
-      const { _id, linkLines, packageLines, ...fields } = draft
+      const { _id, linkLines, packageLines, catalogueLines, ...fields } = draft
       const { data } = await apiRequest(_id ? endpointFor(_id) : endpoint, {
         method: _id ? 'PUT' : 'POST',
-        body: JSON.stringify({ ...fields, links: pathLines(linkLines), packages: pathLines(packageLines) }),
+        body: JSON.stringify({ ...fields, links: pathLines(linkLines), packages: pathLines(packageLines), catalogueIds: pathLines(catalogueLines) }),
       })
       const { path, title, kind, published, index, updatedAt } = data
       setPages((current) => [...current.filter((page) => page._id !== data._id),
@@ -188,6 +190,11 @@ export default function TourismAdmin({ apiRequest }) {
               <label>Page type<select value={draft.kind} onChange={(event) => set('kind', event.target.value)}>
                 {Object.entries(kinds).map(([value, label]) => <option value={value} key={value}>{label}</option>)}
               </select></label>
+              {draft.kind === 'tour-collection' && <label>Package directory group<select value={draft.tourGroup ?? 'popular'}
+                onChange={(event) => set('tourGroup', event.target.value)}>
+                <option value="popular">Popular destinations</option><option value="state">State tours</option>
+                <option value="pilgrimage">Pilgrimage destinations</option><option value="style">Travel styles</option>
+              </select></label>}
               <Input draft={draft} set={set} field="path" label="URL path" placeholder="/destinations/example" required />
               <Input draft={draft} set={set} field="title" label="Page name and H1" required />
               <Input draft={draft} set={set} field="seoTitle" label="SEO title" />
@@ -213,6 +220,9 @@ export default function TourismAdmin({ apiRequest }) {
             <div className="tourism-admin-fields">
               <label>Related page paths, one per line<textarea rows={4} value={draft.linkLines} onChange={(event) => set('linkLines', event.target.value)} /></label>
               <label>Tour package paths, one per line<textarea rows={4} value={draft.packageLines} onChange={(event) => set('packageLines', event.target.value)} /></label>
+              {draft.kind === 'tour-collection' && <label>Live catalogue IDs, one per line
+                <textarea rows={3} value={draft.catalogueLines} onChange={(event) => set('catalogueLines', event.target.value)} />
+              </label>}
             </div>
             <fieldset className="tourism-admin-group">
               <legend>Hero and gallery photos</legend>

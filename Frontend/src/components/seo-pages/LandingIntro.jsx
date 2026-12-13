@@ -22,7 +22,7 @@ import { PageContents, PageMasthead } from './PageMasthead.jsx'
 import { TravelGallery } from './TravelPhoto.jsx'
 
 export default function LandingIntro({ page, tours, error, loading }) {
-  if (page.tourism) return <TourismPage page={page} />
+  if (page.tourism) return <TourismPage page={page} tours={tours} error={error} loading={loading} />
   if (['blog', 'article', 'policy'].includes(page.pageType)) return <TravelGuide page={page} />
   if (page.pageType === 'tour') {
     return <TourPackageLanding page={page} />

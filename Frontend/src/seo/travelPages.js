@@ -46,6 +46,18 @@ const baseRedirects = {
   '/tours/family-holidays': familyToursPath,
   '/tours/private-india-tours': privateToursPath,
   '/destinations/rajasthan': '/destinations-in-india/rajasthan',
+  '/destinations/uttarakhand': '/destinations-in-india/uttarakhand',
+  '/destinations/rajasthan/jaipur': '/destinations/jaipur',
+  '/destinations/uttar-pradesh/varanasi': '/destinations-in-india/uttar-pradesh/varanasi',
+  '/destinations/uttar-pradesh/vrindavan': '/destinations-in-india/uttar-pradesh/mathura-vrindavan',
+  '/destinations/uttarakhand/kedarnath': '/destinations/kedarnath',
+  '/domestic-tour-packages': packagesPath,
+  '/international-tour-packages': internationalPath,
+  '/family-tour-packages': familyToursPath,
+  '/buddhist-tour-packages': buddhistToursPath,
+  '/luxury-tour-packages': '/india-luxury-tours',
+  '/private-india-tours': privateToursPath,
+  '/india-wildlife-tours': '/india-wildlife-safari',
 }
 
 export const redirects = { ...baseRedirects }
@@ -189,28 +201,34 @@ const registeredPages = [
   {
     path: internationalPath,
     title: 'International tours',
-    description: 'Explore destination guides for Asia, the Middle East and Europe, with ideas for planning your route.',
+    seoTitle: 'International Tour Packages from India',
+    description: 'Explore international tour ideas from India for Nepal, Thailand, Singapore, Dubai and beyond. Compare gateways, trip lengths, entry requirements and styles.',
     galleryTitle: 'Compare destinations by travel style',
     planning: {
       title: 'Decide what you want from the trip',
       intro: 'A city break can revolve around neighbourhoods and food. If you’d like to connect cities, valleys or islands, compare the travel days before deciding how many bases to include.',
-      items: ['Share your departure city, travel window and group size.', 'Tell us which activities or destinations are fixed and where you can be flexible.'],
+      items: ['Choose a compact city itinerary for a short break. Compare arrival airports, hotel neighbourhoods and the rides to the attractions you want most.',
+        'For a longer holiday, pick one main theme and a second base that has convenient transport. Nepal’s Kathmandu Valley and Pokhara fit a different pace from Thailand’s cities and islands.',
+        'Before booking, confirm entry and transit requirements for each traveller through the relevant official authorities and check your airline’s baggage, connection and change terms.'],
     },
-    links: internationalDestinations.map(({ path }) => path),
+    links: [...internationalDestinations.map(({ path }) => path), '/nepal-kathmandu-tour-packages'],
   },
   ...internationalDestinations.map((page) => ({ ...page, links: [internationalPath] })),
   {
     path: buddhistToursPath,
     title: 'Buddhist Tours in India',
-    description: 'Plan a Buddhist pilgrimage through Bodh Gaya, Sarnath and Kushinagar, with time for monasteries and heritage sites along the way.',
+    seoTitle: 'Buddhist Tour Packages and Pilgrimage in India',
+    description: 'Plan Buddhist tour packages through Bodh Gaya, Sarnath, Nalanda and Kushinagar. Compare monastery visits, guides, transfers and time for worship at each stop.',
     galleryTitle: 'Buddhist heritage on the route and beyond',
     planning: {
       title: 'Allow time at the pilgrimage sites',
       intro: 'Give each main stop time for a quiet visit, then plan road or rail days between them. Tell us which monasteries, museums or sacred sites you’d like to spend longer exploring.',
-      items: ['Choose your arrival city and the pilgrimage sites you most want to visit.', 'Leave room for temple customs, quieter visits and rest between transfers.'],
+      items: ['Choose Bodh Gaya for the Mahabodhi complex and give Nalanda or Rajgir a separate sightseeing block. A dedicated Bihar itinerary works for travellers who want more archaeological context.',
+        'Allow separate road or rail time to reach Varanasi for Sarnath and then Kushinagar. Confirm monastery and museum schedules and choose guides with a language and religious or historical focus that suit your group.',
+        'Compare hotel location, early meals, local transport and guide time before agreeing the written package. Share any temple sessions or quiet time you want to protect.'],
     },
     links: ['/destinations/varanasi', '/destinations-in-india/bihar/bodh-gaya', '/destinations/sarnath',
-      '/destinations/kushinagar', '/travel-guides/buddhist-circuit-india', packagesPath],
+      '/destinations/kushinagar', '/travel-guides/buddhist-circuit-india', '/bihar-tour-packages', packagesPath],
   },
   {
     path: onlinePaymentPath,
@@ -243,7 +261,7 @@ function resolvePageLinks(page) {
     ...page,
     parentPath: isRajasthan ? '/india' : redirects[page.parentPath] ?? page.parentPath,
     breadcrumbLabel: isRajasthan ? 'Rajasthan' : page.breadcrumbLabel,
-    canonicalPath: secondaryGuideCanonicals[page.path] ?? page.canonicalPath,
+    canonicalPath: page.tourism ? page.canonicalPath : secondaryGuideCanonicals[page.path] ?? page.canonicalPath,
     routePlan: suggestedItineraries[page.path],
     links: [...new Set(links)].filter((path) => path !== page.path),
   }
@@ -284,15 +302,37 @@ function refreshPages() {
   for (const page of tourismPages) {
     for (const alias of page.aliases ?? []) redirects[alias] = page.path
   }
+  for (const alias of Object.keys(redirects)) {
+    const seen = new Set([alias])
+    let path = redirects[alias]
+    while (Object.hasOwn(redirects, path)) {
+      if (seen.has(path)) throw new Error('Circular page redirect: ' + alias)
+      seen.add(path)
+      path = redirects[path]
+    }
+    if (hiddenTourismRoutes.has(path)) {
+      hiddenTourismRoutes.add(alias)
+      delete redirects[alias]
+    } else redirects[alias] = path
+  }
   const tourismPaths = new Set(tourismPages.map(({ path }) => path))
   const base = baseTravelPages.filter(({ path }) => !tourismPaths.has(path) && !hiddenTourismRoutes.has(path) && !redirects[path])
   const guides = tourismPages.filter(({ kind }) => kind === 'article').map(({ path }) => path)
+  const offersByGuide = new Map()
+  for (const offer of tourismPages.filter(({ kind, tourGroup }) => kind === 'tour-collection' && tourGroup !== 'style')) {
+    for (const link of offer.links) {
+      const path = redirects[link] ?? link
+      if (!path.startsWith('/destinations') && !path.startsWith('/places-to-visit-in-')) continue
+      if (!offersByGuide.has(path)) offersByGuide.set(path, [])
+      offersByGuide.get(path).push(offer.path)
+    }
+  }
   const combined = [...base.map((page) => page.path === '/travel-guides'
     ? { ...page, links: [...page.links, ...guides] }
     : page.path === packagesPath ? { ...page, links: [...page.links, ...tourismPages.filter(({ kind }) => kind === 'package').map(({ path }) => path)] }
       : page), ...tourismPages, ...hotelListings]
   travelPages.splice(0, travelPages.length, ...combined.map((page) => {
-    const result = resolvePageLinks(page)
+    const result = resolvePageLinks({ ...page, links: [...page.links, ...offersByGuide.get(page.path) ?? []] })
     return {
       ...result,
       links: result.links.filter((path) => !hiddenTourismRoutes.has(path)),
@@ -354,7 +394,7 @@ const cataloguePackages = {
 }
 
 export function getLandingAction(page) {
-  if (page.tourism && page.kind === 'package') return {
+  if (page.tourism && ['package', 'tour-collection'].includes(page.kind)) return {
     href: '/contact?' + new URLSearchParams({ destination: page.title, request: page.title }),
     label: page.requestLabel ?? 'Request a quote',
   }

@@ -3,7 +3,7 @@ import { Navigate, useLocation } from 'react-router-dom'
 import SiteRoutes from './SiteRoutes.jsx'
 import { fetchPackages } from './services/api.js'
 import { applyPageHead } from './seo/head.js'
-import { packagesPath } from './seo/travelPages.js'
+import { findTravelPage, packagesPath } from './seo/travelPages.js'
 import {
   getDefaultLanguage, getSavedLanguage, getTranslation, loadPageCopy, needsPageCopy, resolvePublicPath, saveLanguage,
 } from './i18n/publication.js'
@@ -20,7 +20,8 @@ export default function App() {
   const [loadedCopy, setLoadedCopy] = useState(null)
   const preferredLanguage = savedLanguage ?? getDefaultLanguage()
   const language = getTranslation(preferredLanguage, pathname) ? preferredLanguage : 'en'
-  const needsTours = pathname === '/' || pathname === packagesPath || pathname === '/destinations-in-india'
+  const needsTours = pathname === '/' || pathname === packagesPath || pathname === '/destinations-in-india' ||
+    Boolean(findTravelPage(pathname)?.catalogueIds?.length)
   const [catalog, setCatalog] = useState(null)
   const results = catalog?.language === language ? catalog : null
   const tourResults = {

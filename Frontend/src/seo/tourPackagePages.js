@@ -7,7 +7,8 @@ export const tourPackagePages = [
   {
     path: packagesPath,
     title: 'India Tour Packages',
-    description: 'Explore India holiday and travel packages for families, couples and private groups. Compare itineraries by destination, pace and budget.',
+    seoTitle: 'India Tour Packages for Every Travel Style',
+    description: 'Compare India tour packages by destination, duration and travel style. Explore family, private, heritage and holiday itineraries, then request a tailored quote.',
   },
   {
     path: '/travel-booking-india',
@@ -95,7 +96,8 @@ export const tourPackagePages = [
   {
     path: privateToursPath,
     title: 'Private India Tours: Multi-City Itineraries',
-    description: 'Build a private route between cities with accommodation choices, travel days and activities planned around your own group.',
+    seoTitle: 'Private India Tours for Flexible Itineraries',
+    description: 'Plan a private India tour around your dates, route and group. Compare drivers, guides, hotels and transfers; request an itinerary with clear inclusions.',
     requestLabel: 'Request a private tour',
     planning: {
       title: 'Build a private itinerary',
@@ -167,7 +169,8 @@ export const tourPackagePages = [
   {
     path: familyToursPath,
     title: 'Family Tour Packages India',
-    description: 'Plan an India family holiday with manageable travel days, flexible activities and time together between stops.',
+    seoTitle: 'India Family Tours with Flexible Itineraries',
+    description: 'Plan an India family holiday with flexible outings, practical transfers and stays. Compare routes, child-friendly activities, room needs and time to rest.',
     requestLabel: 'Plan a family tour',
     planning: {
       title: 'Make the route work for everyone',

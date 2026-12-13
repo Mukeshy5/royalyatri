@@ -673,5 +673,110 @@ export default {
       "source": "https://commons.wikimedia.org/wiki/File:Mahabodhi_Temple_Bodh_Gaya_Bihar_India.jpg",
       "modifications": "Resized and converted to WebP"
     }
+  },
+  "mathura": {
+    "src": "/images/tourism/editorial/commons/mathura-960.webp",
+    "srcSet": "/images/tourism/editorial/commons/mathura-480.webp 480w, /images/tourism/editorial/commons/mathura-960.webp 960w",
+    "width": 960,
+    "height": 640,
+    "caption": "Shri Krishna Janmabhoomi temple complex in Mathura",
+    "alt": "Shri Krishna Janmabhoomi temple complex in Mathura",
+    "credit": {
+      "author": "Diego Delso",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Mathura_Temple-Mathura-India0002.JPG",
+      "modifications": "Resized and converted to WebP"
+    }
+  },
+  "vrindavan": {
+    "src": "/images/tourism/editorial/commons/vrindavan-960.webp",
+    "srcSet": "/images/tourism/editorial/commons/vrindavan-480.webp 480w, /images/tourism/editorial/commons/vrindavan-960.webp 960w",
+    "width": 960,
+    "height": 348,
+    "caption": "Prem Mandir in Vrindavan, Uttar Pradesh",
+    "alt": "Prem Mandir in Vrindavan, Uttar Pradesh",
+    "credit": {
+      "author": "AX JKP",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Prem_Mandir_Vrindavan.jpg",
+      "modifications": "Resized and converted to WebP"
+    }
+  },
+  "prayagraj": {
+    "src": "/images/tourism/editorial/commons/prayagraj-960.webp",
+    "srcSet": "/images/tourism/editorial/commons/prayagraj-480.webp 480w, /images/tourism/editorial/commons/prayagraj-960.webp 960w",
+    "width": 960,
+    "height": 640,
+    "caption": "Boats carrying pilgrims on the Triveni Sangam, Prayagraj",
+    "alt": "Boats carrying pilgrims on the Triveni Sangam, Prayagraj",
+    "credit": {
+      "author": "This Photo was taken by Timothy A. Gonsalves . Feel free to use my photos, but please mention me as the author. I would much appreciate if you send me an email tagooty@yahoo.com or write on my talk page , for my information. Please contact me before commercial use. Please do not upload an edited image here without consulting me. I would like to make corrections only at my own source to ensure that the changes improve the image and are preserved. Otherwise you may upload an edited image with a new name. Please use one of the templates derivative or extract .",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Boat_Pilgrims_Triveni_Sangam_Allahabad_Jan24_A7C_08513.jpg",
+      "modifications": "Resized and converted to WebP"
+    }
+  },
+  "pushkar": {
+    "src": "/images/tourism/editorial/commons/pushkar-960.webp",
+    "srcSet": "/images/tourism/editorial/commons/pushkar-480.webp 480w, /images/tourism/editorial/commons/pushkar-960.webp 960w",
+    "width": 960,
+    "height": 1280,
+    "caption": "Bathing ghats and buildings on Pushkar Lake, Rajasthan",
+    "alt": "Bathing ghats and buildings on Pushkar Lake, Rajasthan",
+    "credit": {
+      "author": "https://www.flickr.com/photos/zedzap/",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Ghats_at_Pushkar_lake,_Rajasthan.jpg",
+      "modifications": "Resized and converted to WebP"
+    }
+  },
+  "haridwar": {
+    "src": "/images/tourism/editorial/commons/haridwar-960.webp",
+    "srcSet": "/images/tourism/editorial/commons/haridwar-480.webp 480w, /images/tourism/editorial/commons/haridwar-960.webp 960w",
+    "width": 960,
+    "height": 454,
+    "caption": "Har Ki Pauri ghat on the Ganga at Haridwar",
+    "alt": "Har Ki Pauri ghat on the Ganga at Haridwar",
+    "credit": {
+      "author": "Rajkumar",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "source": "https://commons.wikimedia.org/wiki/File:Har_Ki_Pauri_Ghat.jpg",
+      "modifications": "Resized and converted to WebP"
+    }
+  },
+  "puri": {
+    "src": "/images/tourism/editorial/commons/puri-960.webp",
+    "srcSet": "/images/tourism/editorial/commons/puri-480.webp 480w, /images/tourism/editorial/commons/puri-960.webp 960w",
+    "width": 960,
+    "height": 724,
+    "caption": "Jagannath Temple in Puri, Odisha",
+    "alt": "Jagannath Temple in Puri, Odisha",
+    "credit": {
+      "author": "Subashdas123",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "source": "https://commons.wikimedia.org/wiki/File:Jagannath_temple_Puri.jpg",
+      "modifications": "Resized and converted to WebP"
+    }
+  },
+  "ayodhya": {
+    "src": "/images/tourism/editorial/commons/ayodhya-960.webp",
+    "srcSet": "/images/tourism/editorial/commons/ayodhya-480.webp 480w, /images/tourism/editorial/commons/ayodhya-960.webp 960w",
+    "width": 960,
+    "height": 640,
+    "caption": "Shri Ram Janmabhoomi Mandir in Ayodhya",
+    "alt": "Shri Ram Janmabhoomi Mandir in Ayodhya",
+    "credit": {
+      "author": "Prime Minister's Office",
+      "license": "GODL-India",
+      "licenseUrl": "https://data.gov.in/sites/default/files/Gazette_Notification_OGDL.pdf",
+      "source": "https://commons.wikimedia.org/wiki/File:Shri_Ram_Janambhoomi_Mandir,_Ayodhya.jpg",
+      "modifications": "Resized and converted to WebP"
+    }
   }
 }

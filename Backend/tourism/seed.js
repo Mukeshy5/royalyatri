@@ -248,4 +248,4 @@ const hubs = [
 ]
 
 module.exports = [...hubs, ...destinations, ...shrines, ...states, ...seasons,
-  ...travelStories('collections', 'collection'), ...travelStories('guides', 'article')]
+  ...travelStories('collections', 'collection'), ...travelStories('guides', 'article'), ...require('./tourOffers')]

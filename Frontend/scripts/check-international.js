@@ -139,7 +139,8 @@ assert(!faqSchema['@graph'].some(({ '@type': type }) => type === 'FAQPage'))
 assert.match(faq, /<summary>/)
 
 if (!tourismPublication) {
-  const required = { collection: 14, package: 1, destination: 26, temple: 10, jyotirlinga: 12, state: 31, season: 15, article: 14 }
+  const required = { collection: 14, package: 1, destination: 26, temple: 10, jyotirlinga: 12, state: 31, season: 15,
+    article: 14, 'tour-collection': 40 }
   for (const [kind, count] of Object.entries(required)) assert.equal(tourismPages.filter((page) => page.kind === kind).length, count, kind)
 }
 for (const { path, title, kind, faqs = [], aliases = [], index: allowIndex, canonicalPath } of tourismPages) {
@@ -166,9 +167,56 @@ for (const path of tourismPublication?.hiddenPaths ?? []) assert(!sitemap.has(or
 if (!tourismPublication) {
   const indiaGuide = await read('places-to-visit-in-india/index.html')
   const jyotirlingaGuide = await read('jyotirlinga-in-india/index.html')
+  const offerDirectory = await read('india-tour-packages/index.html')
+  const keywordTargets = require('../../Backend/tourism/tourKeywordTargets.json')
+  assert.equal(Object.keys(keywordTargets).length, 51)
+  for (const [path, keywords] of Object.entries(keywordTargets)) {
+    assert.equal(new Set(keywords).size, 10, path)
+    const canonicalPath = legacyTargets.get(path) ?? path
+    assert(sitemap.has(origin + canonicalPath), path + ' resolves to a missing canonical page')
+  }
+  for (const path of [
+    '/india-tour-packages', '/domestic-tour-packages', '/international-tour-packages', '/family-tour-packages',
+    '/honeymoon-tour-packages', '/religious-tour-packages', '/pilgrimage-tour-packages', '/buddhist-tour-packages',
+    '/luxury-tour-packages', '/group-tour-packages', '/private-india-tours', '/india-holiday-packages',
+    '/india-cultural-tours', '/india-heritage-tours', '/india-wildlife-tours',
+  ]) {
+    const canonicalPath = legacyTargets.get(path) ?? path
+    const html = await read(canonicalPath.slice(1) + '/index.html')
+    const title = unescape(html.match(/<title>([^<]+)<\/title>/)[1])
+    const description = unescape(html.match(/name="description" content="([^"]+)"/)[1])
+    assert(title.length >= 50 && title.length <= 60, path + ' title is ' + title.length + ' characters')
+    assert(description.length >= 150 && description.length <= 160, path + ' description is ' + description.length + ' characters')
+  }
+  const catalogueIds = new Set(require('../../Backend/tourCatalogue.json').map(({ id }) => id))
   for (const { path, kind } of tourismPages) {
     if (['state', 'season'].includes(kind)) assert(indiaGuide.includes('href="' + path + '"'), path)
     if (kind === 'jyotirlinga') assert(jyotirlingaGuide.includes('href="' + path + '"'), path)
+  }
+  for (const { path, catalogueIds: listings } of tourismPages.filter(({ kind }) => kind === 'tour-collection')) {
+    assert(offerDirectory.includes('href="' + path + '"'), path)
+    const html = await read(path.slice(1) + '/index.html')
+    const title = unescape(html.match(/<title>([^<]+)<\/title>/)[1])
+    assert(title.length >= 50 && title.length <= 60, path + ' title is ' + title.length + ' characters')
+    assert.match(html, /"@type":"CollectionPage"/, path)
+    assert.match(html, /class="[^"<>]*travel-masthead-photo[^"<>]*"[\s\S]*?<img[^>]+alt="[^\"]+"/, path)
+    assert.match(html, /href="\/contact\?destination=/, path)
+    assert.match(html, /Compare suggested itineraries/, path)
+    assert.equal(html.includes('id="live-tour-rates"'), Boolean(listings?.length), path)
+    assert(listings?.every((id) => catalogueIds.has(id)), path)
+  }
+  for (const [from, to] of [
+    ['/domestic-tour-packages', '/india-tour-packages'], ['/international-tour-packages', '/international-tours'],
+    ['/family-tour-packages', '/family-tour-packages-india'], ['/religious-tour-packages', '/pilgrimage-tour-packages'],
+    ['/buddhist-tour-packages', '/buddhist-tours-in-india'], ['/luxury-tour-packages', '/india-luxury-tours'],
+    ['/private-india-tours', '/india-private-tours'], ['/india-wildlife-tours', '/india-wildlife-safari'],
+    ['/golden-triangle-tour-india', '/golden-triangle-tour'], ['/honeymoon-packages-india', '/honeymoon-tour-packages'],
+    ['/destinations-in-india/kerala/tour-packages', '/kerala-tour-packages'],
+    ['/destinations/uttarakhand/kedarnath', '/destinations/kedarnath'],
+  ]) {
+    assert.equal(legacyTargets.get(from), to, from)
+    assert(sitemap.has(origin + to), to)
+    assert(!sitemap.has(origin + from), from)
   }
   assert.match(await read('char-dham-yatra/index.html'), /href="https:\/\/registrationandtouristcare.uk.gov.in\//)
 }

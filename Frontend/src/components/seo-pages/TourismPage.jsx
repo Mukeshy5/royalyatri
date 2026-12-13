@@ -6,6 +6,8 @@ import { responsiveTourismPhoto, tourismPhotography } from '../../seo/tourismPag
 import Breadcrumbs from './Breadcrumbs.jsx'
 import { PageContents, PageMasthead } from './PageMasthead.jsx'
 import { PhotoCredit, TravelGallery } from './TravelPhoto.jsx'
+import { TourGrid } from '../TravelSite.jsx'
+import InternationalToursNotice from '../InternationalToursNotice.jsx'
 
 const byKind = (kind) => travelPages.filter((page) => page.kind === kind)
 const packageTitle = 'Suggested tour packages'
@@ -63,17 +65,22 @@ function resolveLinks(paths) {
   return [...new Map(paths.map(findTravelPage).filter(Boolean).map((page) => [page.path, page])).values()]
 }
 
-export default function TourismPage({ page }) {
+export default function TourismPage({ page, tours = [], error, loading }) {
   const { hero, gallery } = tourismPhotography(page, getTravelPhotography)
   const action = getLandingAction(page)
   const whatsapp = supportWhatsAppUrl + '?text=' + encodeURIComponent('Hello Royal Yatri, I would like help planning: ' + page.title)
   const groups = tourismCards(page).filter(([, , entries]) => entries.length)
   const packages = resolveLinks(page.packages)
   const related = resolveLinks(page.links).filter((entry) => !packages.includes(entry))
+  const collection = page.kind === 'tour-collection'
+  const international = page.parentPath === '/international-tours'
+  const enquiryLabel = international ? 'Register your interest' : action.label
+  const liveTours = page.catalogueIds?.length ? tours.filter(({ id }) => page.catalogueIds.includes(id)) : []
   const contents = [
     ...groups.map(([id, title]) => [id, title]),
-    ['trip-guide', page.kind === 'package' ? 'Trip planning' : 'Travel guide'],
+    ['trip-guide', page.kind === 'package' || collection ? 'Trip planning' : 'Travel guide'],
     ...(page.itinerary?.length ? [['itinerary', 'Suggested itinerary']] : []),
+    ...(page.catalogueIds?.length ? [['live-tour-rates', 'Live catalogue rates']] : []),
     ...(packages.length ? [['suggested-packages', packageTitle]] : []),
     ...(page.faqs?.length ? [['visitor-questions', 'FAQs']] : []),
     ...(related.length ? [['related-places', relatedTitle]] : []),
@@ -83,28 +90,36 @@ export default function TourismPage({ page }) {
       <Breadcrumbs page={page} />
       <PageMasthead title={page.title} intro={page.intro} photo={hero} variant="tourism">
         <Local.div className="travel-masthead-actions">
-          <Local.a className="button button-dark" href={action.href}>{page.requestLabel ? action.label : 'Plan your trip'}</Local.a>
+          <Local.a className="button button-dark" href={action.href}>{page.requestLabel || collection ? enquiryLabel : 'Plan your trip'}</Local.a>
           <Local.a className="button button-ghost" href={whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp enquiry</Local.a>
         </Local.div>
       </PageMasthead>
       <PageContents links={contents} />
+      {international && <Local.div className="section"><InternationalToursNotice /></Local.div>}
       {groups.map(([id, title, entries]) => <TourismCards key={id} id={id} title={title} pages={entries} photos={id !== 'seasons'} stateLabels={id === 'states'} />)}
       <Local.section id="trip-guide" className="section tourism-prose" aria-label="Trip guide">
         {page.sections.map(([heading, copy]) => (
           <Local.article key={heading}>
             <Local.h2>{heading}</Local.h2>
-            <Local.p>{copy}</Local.p>
+            {copy.split('\n\n').map((paragraph) => <Local.p key={paragraph}>{paragraph}</Local.p>)}
           </Local.article>
         ))}
       </Local.section>
       {page.itinerary?.length > 0 && (
         <Local.section id="itinerary" className="section tourism-itinerary">
-          <Local.h2>Suggested road itinerary</Local.h2>
+          <Local.h2>{collection ? 'Compare suggested itineraries' : 'Suggested road itinerary'}</Local.h2>
           <Local.ol className="planning-detail-grid">
             {page.itinerary.map(([title, copy]) => <Local.li key={title}><Local.h3>{title}</Local.h3><Local.p>{copy}</Local.p></Local.li>)}
           </Local.ol>
         </Local.section>
       )}
+      {page.catalogueIds?.length > 0 && <Local.section id="live-tour-rates" className="section tourism-rates">
+        <Local.div className="section-heading">
+          <Local.div><Local.h2>Live catalogue rates</Local.h2>
+            <Local.p>These indicative rates apply to the listed routes. Request a quote for your travel dates, group size and preferred hotels.</Local.p></Local.div>
+        </Local.div>
+        <TourGrid tours={liveTours} loading={loading} error={error} showLiveDetails={false} showPrices />
+      </Local.section>}
       <TravelGallery photos={gallery} title="Travel photography" />
       <TourismCards id="suggested-packages" title={packageTitle} pages={packages} photos />
       {page.faqs?.length > 0 && (
@@ -125,7 +140,7 @@ export default function TourismPage({ page }) {
       )}
       <Local.aside className="planning-enquiry-note">
         <Local.div><Local.h2>Plan your trip with Royal Yatri</Local.h2><Local.p>Share your dates, group size and the stops you want to visit for a tailored itinerary.</Local.p></Local.div>
-        <Local.a className="button button-light" href={action.href}>{page.requestLabel ? action.label : 'Request a quote'}</Local.a>
+        <Local.a className="button button-light" href={action.href}>{page.requestLabel || collection ? enquiryLabel : 'Request a quote'}</Local.a>
       </Local.aside>
       <Local.a className="tourism-whatsapp" href={whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp enquiry</Local.a>
     </Local.div>

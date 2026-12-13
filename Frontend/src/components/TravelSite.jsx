@@ -41,6 +41,7 @@ import {
   onlinePaymentPath,
   packagesPath,
   priorityTourPackagePages,
+  travelPages,
 } from '../seo/travelPages.js'
 
 const currentYear = new Date().getFullYear()
@@ -233,7 +234,7 @@ function DestinationCard({ place, index }) {
   )
 }
 
-function PackageCard({ tour, showLiveDetails }) {
+function PackageCard({ tour, showLiveDetails, showPrices }) {
   const { language, t } = useLocalization()
   const { name, tag, region, duration, summary } = localizedTour(tour, language) ?? tour
   const enquiryHref = '/contact?' + new URLSearchParams({ tour: name, package: tour.id })
@@ -253,6 +254,9 @@ function PackageCard({ tour, showLiveDetails }) {
           <Local.div><Local.dt>Trip length</Local.dt><dd>{duration}</dd></Local.div>
         </dl>
         {summary && <p>{summary}</p>}
+        {showPrices && Number.isFinite(tour.price) && tour.price > 0 && <Local.p className="tour-catalogue-price">
+          <Local.span>Indicative price from</Local.span>{' '}<strong>{money(tour.price, 'INR', language)}</strong>
+        </Local.p>}
         <Local.div className="tour-card-bottom">
           <Local.a className="text-link" href={enquiryHref}>Request a quote</Local.a>
         </Local.div>
@@ -261,7 +265,7 @@ function PackageCard({ tour, showLiveDetails }) {
   )
 }
 
-function TourGrid({ tours, error, loading, limit, showLiveDetails = true }) {
+export function TourGrid({ tours, error, loading, limit, showLiveDetails = true, showPrices = false }) {
   const { language } = useLocalization()
   const available = tours.filter((tour) => localizedTour(tour, language))
   if (loading) return <Local.p className="api-state" role="status">Finding journeys for you…</Local.p>
@@ -271,7 +275,7 @@ function TourGrid({ tours, error, loading, limit, showLiveDetails = true }) {
   return (
     <Local.div className="tour-grid">
       {available.slice(0, limit ?? available.length).map((tour) => (
-        <PackageCard key={tour.id} tour={tour} showLiveDetails={showLiveDetails} />
+        <PackageCard key={tour.id} tour={tour} showLiveDetails={showLiveDetails} showPrices={showPrices} />
       ))}
     </Local.div>
   )
@@ -713,7 +717,15 @@ export function ToursPage({ tours, error, loading, search }) {
     : tours
   const page = findTravelPage(packagesPath)
   const { hero, gallery } = getTravelPhotography(page.path)
-  const relatedTrips = page.links.filter((path) => !packageTopicPaths.has(path)).map(findTravelPage)
+  const collections = travelPages.filter(({ kind }) => kind === 'tour-collection')
+  const collectionPaths = new Set(collections.map(({ path }) => path))
+  const relatedTrips = page.links.filter((path) => !packageTopicPaths.has(path) && !collectionPaths.has(path)).map(findTravelPage)
+  const collectionGroups = [
+    ['popular', 'Popular destination packages'], ['state', 'State tour packages'], ['pilgrimage', 'Pilgrimage destination packages'],
+    ['style', 'Travel styles and groups'],
+  ]
+  const styleLinks = [internationalPath, '/family-tour-packages-india', '/buddhist-tours-in-india', '/india-luxury-tours',
+    '/india-private-tours', '/india-cultural-tours', '/india-heritage-tours', '/india-wildlife-safari'].map(findTravelPage).filter(Boolean)
   const enquiryQuery = new URLSearchParams()
 
   for (const field of ['destination', 'month', 'date', 'travellers', 'request']) {
@@ -726,6 +738,7 @@ export function ToursPage({ tours, error, loading, search }) {
     ['published-journeys', 'Live catalogue'],
   ]
   if (!browsing) contents.reverse()
+  if (collections.length) contents.push(['package-collections', 'Packages by destination'])
   contents.push(['package-topics', 'Travel styles'])
 
   const catalogue = (
@@ -772,6 +785,20 @@ export function ToursPage({ tours, error, loading, search }) {
         <FeaturedPackageCards />
       </Local.section>
       {browsing && catalogue}
+      {collections.length > 0 && <Local.section className="section travel-links-section package-topics-section" id="package-collections">
+        <Local.h2>Tour packages by destination and travel style</Local.h2>
+        {collectionGroups.map(([key, title]) => {
+          const entries = collections.filter(({ tourGroup }) => tourGroup === key)
+          return entries.length > 0 && <Local.div className="tour-package-collection" key={key}>
+            <Local.h3>{title}</Local.h3>
+            <Local.ul className="category-links">
+              {[...entries, ...(key === 'style' ? styleLinks : [])].map(({ path, title }) => <Local.li key={path}>
+                <Local.a href={path}>{title}</Local.a>
+              </Local.li>)}
+            </Local.ul>
+          </Local.div>
+        })}
+      </Local.section>}
       <TravelGallery photos={gallery} title="What kind of trip are you looking for?"
         copy="The places below work well as starting points for heritage, backwater or hill-country trips. Compare the travel days and overnight stops as you look through the itineraries." />
       <Local.section className="section travel-links-section package-topics-section" id="package-topics" aria-labelledby="package-topics-heading">
