@@ -174,6 +174,12 @@ if (!tourismPublication) {
     assert.equal(new Set(keywords).size, 10, path)
     const canonicalPath = legacyTargets.get(path) ?? path
     assert(sitemap.has(origin + canonicalPath), path + ' resolves to a missing canonical page')
+    const html = await read(canonicalPath.slice(1) + '/index.html')
+    const visible = html.replace(/<(script|style|nav|header|footer|aside)\b[^>]*>[\s\S]*?<\/\1>/gi, ' ')
+      .replace(/<[^>]+>/g, ' ').replace(/&(?:nbsp|amp|quot|#39|#x27|lt|gt);/g, ' ').replace(/\s+/g, ' ').trim()
+    const words = visible.split(/\s+/).length
+    assert(words >= 800 && words <= 1500, path + ' has ' + words + ' rendered content words')
+    assert.match(html, /Frequently asked questions/i, path + ' is missing visible FAQs')
   }
   for (const path of [
     '/india-tour-packages', '/domestic-tour-packages', '/international-tour-packages', '/family-tour-packages',
@@ -199,7 +205,7 @@ if (!tourismPublication) {
     const title = unescape(html.match(/<title>([^<]+)<\/title>/)[1])
     assert(title.length >= 50 && title.length <= 60, path + ' title is ' + title.length + ' characters')
     assert.match(html, /"@type":"CollectionPage"/, path)
-    assert.match(html, /class="[^"<>]*travel-masthead-photo[^"<>]*"[\s\S]*?<img[^>]+alt="[^\"]+"/, path)
+    assert.match(html, /class="[^"<>]*travel-masthead-photo[^"<>]*"[\s\S]*?<img[^>]+alt="[^"]+"/, path)
     assert.match(html, /href="\/contact\?destination=/, path)
     assert.match(html, /Compare suggested itineraries/, path)
     assert.equal(html.includes('id="live-tour-rates"'), Boolean(listings?.length), path)

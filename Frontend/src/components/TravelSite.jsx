@@ -24,6 +24,7 @@ import { destinationRegionPath, destinationRegions } from '../seo/destinationDir
 import HomeSupport from './HomeSupport.jsx'
 import HomeHeroPhoto from './HomeHeroPhoto.jsx'
 import InternationalToursNotice from './InternationalToursNotice.jsx'
+import SeoCategoryContent from './seo-pages/SeoCategoryContent.jsx'
 import DestinationMenu from './layout/DestinationMenu.jsx'
 import IndiaMenu from './layout/IndiaMenu.jsx'
 import useScrollReveal from './layout/useScrollReveal.js'
@@ -779,6 +780,7 @@ export function ToursPage({ tours, error, loading, search }) {
         </Local.div>
       </PageMasthead>
       <PageContents links={contents} />
+      <SeoCategoryContent path={page.path} />
       {!browsing && catalogue}
       <Local.section className="section coastal-packages catalogue-featured" id="featured-packages">
         <SectionHeading title="Featured itineraries" copy="See where each itinerary goes and how to spend your time along the way." />

@@ -16,6 +16,7 @@ import DestinationDirectoryPage from './DestinationDirectory.jsx'
 import TourPackageLanding from './TourPackageLanding.jsx'
 import TravelGuide from './TravelGuide.jsx'
 import TourismPage from './TourismPage.jsx'
+import SeoCategoryContent from './SeoCategoryContent.jsx'
 import InternationalToursNotice from '../InternationalToursNotice.jsx'
 import { getTravelPhotography } from '../../travelPhotography.js'
 import { PageContents, PageMasthead } from './PageMasthead.jsx'
@@ -45,7 +46,7 @@ export default function LandingIntro({ page, tours, error, loading }) {
       guide: DestinationIntentLandingPage,
     }[page.pageType]
 
-    if (PageComponent) return <PageComponent page={page} />
+    if (PageComponent) return <><PageComponent page={page} /><SeoCategoryContent path={page.path} /></>
   }
 
   const action = getLandingAction(page)
@@ -91,6 +92,7 @@ export default function LandingIntro({ page, tours, error, loading }) {
           ))}
         </Local.div>
       </Local.section>
+      <SeoCategoryContent path={page.path} />
       <TravelGallery photos={gallery} title={page.galleryTitle ?? 'What your trip could include'} />
       {page.links.length > 0 && (
         <Local.section className="section travel-links-section" id="related-travel">

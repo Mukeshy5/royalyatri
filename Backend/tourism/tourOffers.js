@@ -39,10 +39,12 @@ function headingAndCopy(block) {
   return [block.slice(0, newline), block.slice(newline + 1).trim()]
 }
 
-const details = new Map(entries('tourOfferDetails').map((entry) => {
+const details = entries('tourOfferDetails').reduce((result, entry) => {
   const [path, ...sections] = entry.trim().split(/^### /m)
-  return [path.trim(), sections.map(headingAndCopy)]
-}))
+  const key = path.trim()
+  result.set(key, [...result.get(key) ?? [], ...sections.map(headingAndCopy)])
+  return result
+}, new Map())
 
 function readOffers(file) {
   return entries(file).map((entry) => {
