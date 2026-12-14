@@ -1,4 +1,4 @@
-const imageModules = import.meta.env ? import.meta.glob('./assets/**/*.{avif,jpg,jpeg,png,webp}', {
+const imageModules = import.meta.env ? import.meta.glob(['./assets/**/*.{avif,jpg,jpeg,png,webp}', '!./assets/Invoice */**'], {
   eager: true,
   query: '?url',
   import: 'default',
@@ -7,6 +7,7 @@ const imageModules = import.meta.env ? import.meta.glob('./assets/**/*.{avif,jpg
 function listAssets(modules) {
   return Object.entries(modules)
     .map(([path, src]) => ({ path: path.replaceAll('\\', '/').replace(/^\.\//, ''), src }))
+    .filter(({ path }) => !path.startsWith('assets/Invoice '))
     .sort((left, right) => left.path.localeCompare(right.path))
 }
 

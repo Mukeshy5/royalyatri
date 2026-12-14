@@ -24,8 +24,39 @@ const invoiceItemSchema = new mongoose.Schema({
   total: { type: Number, min: 0, default: 0 },
 }, { _id: false })
 
+const paymentStatuses = ['pending', 'partially_paid', 'paid']
+const historyEntry = new mongoose.Schema({
+  action: { type: String, enum: ['created', 'edited', 'payment', 'deleted'], required: true },
+  at: { type: Date, default: Date.now },
+  admin: { type: String, required: true },
+  changes: [String],
+  customerName: String,
+  total: Number,
+  status: String,
+  amountReceived: Number,
+  balance: Number,
+  paymentDate: Date,
+  paymentMethod: String,
+  transactionReference: String,
+}, { _id: false })
+
 const invoiceSchema = new mongoose.Schema({
-  invoiceNumber: { type: String, required: true, unique: true },
+  invoiceNumber: { type: String, required: true, unique: true, immutable: true },
+  billingVersion: Number,
+  agentName: { type: String, maxlength: 100 },
+  totalPersons: { type: Number, min: 1, max: 99999 },
+  recipient: { type: String, maxlength: 160 },
+  branchAddress: { type: String, maxlength: 300 },
+  gstNumber: { type: String, maxlength: 15 },
+  amountReceived: { type: Number, min: 0 },
+  balance: { type: Number, min: 0 },
+  amountInWords: String,
+  paymentDate: Date,
+  paymentMethod: { type: String, maxlength: 60 },
+  transactionReference: { type: String, maxlength: 120 },
+  paymentAccount: { holder: String, number: String, ifsc: String, bank: String },
+  history: { type: [historyEntry], default: undefined },
+  deletedAt: Date,
   documentMode: { type: String, enum: ['invoice', 'freeform'], default: 'invoice' },
   documentType: { type: String, enum: ['invoice', 'quotation', 'receipt', 'proforma', 'other'], default: 'invoice' },
   documentTitle: { type: String, trim: true, maxlength: 80, default: 'Invoice' },
@@ -38,7 +69,7 @@ const invoiceSchema = new mongoose.Schema({
   customerAddress: { type: String, trim: true, maxlength: 500, default: '' },
   customerGstin: { type: String, trim: true, uppercase: true, maxlength: 15, default: '' },
   dueDate: { type: Date, default: null },
-  status: { type: String, enum: ['draft', 'sent', 'paid', 'overdue'], default: 'draft' },
+  status: { type: String, enum: ['draft', 'sent', 'overdue', ...paymentStatuses], default: 'draft' },
   items: {
     type: [invoiceItemSchema],
     required: true,
@@ -62,6 +93,8 @@ const invoiceSchema = new mongoose.Schema({
   blocks: { type: [mongoose.Schema.Types.Mixed], default: [] },
   pages: { type: [mongoose.Schema.Types.Mixed], default: [] },
   currency: { type: String, default: 'INR' },
-}, { timestamps: true })
+}, { timestamps: true, optimisticConcurrency: true })
+
+invoiceSchema.index({ deletedAt: 1, invoiceDate: -1 })
 
 module.exports = mongoose.models.Invoice || mongoose.model('Invoice', invoiceSchema)

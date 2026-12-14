@@ -16,7 +16,7 @@ const {
 } = require('../controllers/authController')
 const { requireTrustedOrigin } = require('../middleware/requireAdmin')
 const {
-  createInvoice, deleteInvoice, listInvoices, updateInvoice,
+  createInvoice, deleteInvoice, getInvoice, listInvoices, updateInvoice, invoiceHistory, downloadInvoice,
 } = require('../controllers/invoiceController')
 const {
   createInvoiceTemplate, deleteInvoiceTemplate, listInvoiceTemplates, updateInvoiceTemplate,
@@ -55,10 +55,17 @@ router.get('/enquiries', databaseRequired, requireAdmin, listEnquiries)
 router.patch('/enquiries/:id', databaseRequired, requireAdmin, updateEnquiry)
 router.delete('/enquiries/:id', databaseRequired, requireAdmin, deleteEnquiry)
 
-router.get('/invoices', databaseRequired, requireAdmin, listInvoices)
-router.post('/invoices', databaseRequired, requireAdmin, createInvoice)
-router.put('/invoices/:id', databaseRequired, requireAdmin, updateInvoice)
-router.delete('/invoices/:id', databaseRequired, requireAdmin, deleteInvoice)
+router.use('/invoices', databaseRequired, requireAdmin, (_request, response, next) => {
+  response.set('Cache-Control', 'private, no-store')
+  next()
+})
+router.get('/invoices', listInvoices)
+router.post('/invoices', createInvoice)
+router.get('/invoices/history', invoiceHistory)
+router.get('/invoices/:id', getInvoice)
+router.get('/invoices/:id/pdf', downloadInvoice)
+router.put('/invoices/:id', updateInvoice)
+router.delete('/invoices/:id', deleteInvoice)
 
 router.get('/templates', databaseRequired, requireAdmin, listInvoiceTemplates)
 router.post('/templates', databaseRequired, requireAdmin, createInvoiceTemplate)
