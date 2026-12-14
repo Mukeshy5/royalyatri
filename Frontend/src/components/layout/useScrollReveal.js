@@ -3,7 +3,7 @@ import { useEffect } from 'react'
 const revealTargets = [
   '.section-heading', '.section > h2', '.section > .faq-heading', '.story-copy',
   '.home-destination-copy', '.coastal-search-wrap', '.coastal-trust-item', '.coastal-testimonials',
-  '.newsletter-copy', '.callout', '.planning-enquiry-note', '.international-coming-soon',
+  '.newsletter-copy', '.planning-enquiry-note', '.international-coming-soon',
   '.coastal-destination-card', '.coastal-experience-card', '.coastal-offer-card', '.service-highlight-card',
   '.featured-tour-card', '.tour-card', '.destination-card', '.destination-directory-card', '.destination-region-card',
   '.directory-package-card', '.seo-highlight-card', '.world-destinations > a', '.coastal-gallery-grid > figure',

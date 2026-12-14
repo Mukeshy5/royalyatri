@@ -17,7 +17,7 @@ export default function SiteRoutes({ pathname, language = 'en', captureLanguage,
     <LocalizationProvider path={pathname} language={language} captureLanguage={captureLanguage} onMessage={onMessage}>
       <VisitorPreferences apiUrl={apiUrl} preferredLanguage={preferredLanguage}
         hasSavedLanguage={hasSavedLanguage} onLanguageChange={onLanguageChange}>
-        <SiteLayout pathname={pathname}>
+        <SiteLayout pathname={pathname} apiUrl={apiUrl}>
           <Routes location={pathname}>
         <Route path="/" element={<HomePage {...tourResults} apiUrl={apiUrl} />} />
         <Route path={packagesPath} caseSensitive element={<ToursPage {...tourResults} search={search} />} />

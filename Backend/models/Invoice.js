@@ -1,8 +1,9 @@
 const mongoose = require('mongoose')
+const { companyAddress } = require('../config/company')
 
 const invoiceCompanySchema = new mongoose.Schema({
   name: { type: String, trim: true, required: true, maxlength: 100, default: 'Royal Yatri' },
-  address: { type: String, trim: true, maxlength: 500, default: 'Uttam Nagar East, New Delhi 110059' },
+  address: { type: String, trim: true, maxlength: 500, default: companyAddress },
   email: { type: String, trim: true, lowercase: true, maxlength: 254, default: '' },
   phone: { type: String, trim: true, maxlength: 24, default: '' },
   website: { type: String, trim: true, maxlength: 200, default: 'https://royalyatri.com' },

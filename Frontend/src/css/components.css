@@ -233,12 +233,6 @@
   border-top: 1px solid var(--line-soft);
 }
 
-.callout h2 {
-  margin: 0 0 12px;
-  font: 500 clamp(32px, 4.65vw, 54px)/1.1 var(--serif);
-  letter-spacing: -.031em;
-}
-.callout p { margin: 0; max-width: 52ch; }
 .world-destinations { display: grid; }
 .world-destinations a {
   min-width: 0;
@@ -248,19 +242,6 @@
   font-size: 14px;
   font-weight: 700;
 }
-
-.callout {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 20px 32px;
-  padding: clamp(31px, 5vw, 68px) var(--rail);
-  background: var(--sand);
-  color: var(--forest-deep);
-}
-.callout p { color: var(--muted); }
-.callout .button { flex-shrink: 0; background: var(--forest-deep); color: #fff; }
-.callout .button:hover { background: var(--orange-dark); }
 
 .story-section {
   display: grid;
@@ -290,6 +271,7 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
+  scroll-margin-top: calc(var(--contents-height) - 12px);
 }
 
 .story-copy h2 {
@@ -306,6 +288,14 @@
   font-size: 16px;
   line-height: 1.7;
 }
+
+.story-founder {
+  display: grid;
+  padding-inline-start: 14px;
+  border-inline-start: 3px solid var(--orange);
+}
+.story-founder strong { color: var(--forest-deep); font-size: 1.125rem; }
+.story-founder span { font-size: .875rem; }
 
 .values-strip {
   display: grid;
@@ -369,6 +359,8 @@
   padding: 11px 0;
   border-top: 1px solid #c4d4c7;
 }
+
+.contact-detail address { font-style: normal; }
 
 .contact-detail span {
   font-size: .8125rem;
@@ -595,10 +587,10 @@
 
 @media (max-width: 900px) {
   .contact-section { grid-template-columns: minmax(0, 1fr); }
+  .contact-form { grid-row: 1; }
   .travel-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 710px) {
   .faq-section { grid-template-columns: minmax(0, 1fr); }
-  .callout { align-items: flex-start; flex-direction: column; }
 }
 @media (max-width: 510px) { .travel-links { grid-template-columns: minmax(0, 1fr); } }

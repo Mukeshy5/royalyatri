@@ -14,6 +14,14 @@ function validInvoice(overrides = {}) {
   }
 }
 
+test('defaults to the Noida office and preserves a supplied company address', () => {
+  const address = 'Noida, Uttar Pradesh, India'
+  assert.equal(new Invoice().company.address, address)
+  assert.equal(normalizeInvoice(validInvoice()).value.company.address, address)
+  const custom = validInvoice({ company: { address: 'Custom billing address' } })
+  assert.equal(normalizeInvoice(custom).value.company.address, 'Custom billing address')
+})
+
 test('calculates discount and GST per invoice line', () => {
   const result = normalizeInvoice(validInvoice({
     items: [

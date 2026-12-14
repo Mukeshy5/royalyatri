@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFile, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
+import { companyAddress, founderName, officeCity, officeState, supportPhoneUrl, supportWhatsAppUrl } from '../src/contactDetails.js'
 import { hotelEditorialPages } from '../src/seo/hotelPages.js'
 import { siteOrigin as origin } from '../src/seo/canonical.js'
 import { createRequire } from 'node:module'
@@ -93,6 +94,13 @@ for (const url of sitemap) {
   assert.equal([...html.matchAll(/name="robots"/g)].length, 1, url)
   assert.equal([...html.matchAll(/type="application\/ld\+json"/g)].length, 1, url)
   assert.equal([...html.matchAll(/<h1(?:\s|>)/g)].length, 1, url)
+  assert.match(html, /<a [^>]*\bheader-booking\b[^>]*href="#enquiry"[^>]*>Plan Your Trip<\/a>/, url)
+  assert.equal([...html.matchAll(/id="enquiry"/g)].length, 1, url)
+  assert.equal([...html.matchAll(/<form [^>]*aria-labelledby="enquiry-heading"/g)].length, 1, url)
+  assert(html.includes('href="' + supportPhoneUrl + '"'), url)
+  assert(html.includes('href="' + supportWhatsAppUrl + '"'), url)
+  assert(html.includes('<address>' + companyAddress + '</address>'), url)
+  assert(html.includes('href="/about#founder">' + founderName + '</a>'), url)
   assert.match(html, /name="robots" content="index, follow/)
   const title = html.match(/<title>([^<]+)<\/title>/)?.[1]
   const description = html.match(/name="description" content="([^"]+)"/)?.[1]
@@ -117,6 +125,8 @@ for (const url of sitemap) {
 
   for (const [, href] of html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)) {
     const link = new URL(unescape(href), url)
+    if (link.protocol === 'tel:') assert.equal(link.href, supportPhoneUrl, url)
+    if (link.hostname === 'wa.me') assert.equal(link.origin + link.pathname, supportWhatsAppUrl, url)
     if (link.origin !== origin) continue
     assert(routePaths.has(link.pathname) || files.has(decodeURIComponent(link.pathname.slice(1))),
       url + ' links to missing ' + href)
@@ -128,6 +138,13 @@ for (const url of sitemap) {
   assert(json, url + ' is missing structured data')
   const schema = JSON.parse(json)
   assert.equal(schema['@context'], 'https://schema.org', url)
+  const agency = schema['@graph'].find((entity) => entity['@id'] === origin + '/#organization')
+  assert.equal(agency.founder['@type'], 'Person', url)
+  assert.equal(agency.founder.name, founderName, url)
+  assert.equal(agency.founder['@id'], origin + '/about#founder', url)
+  assert.deepEqual(agency.address, {
+    '@type': 'PostalAddress', addressLocality: officeCity, addressRegion: officeState, addressCountry: 'IN',
+  }, url)
   assert(schema['@graph'].some(({ '@id': id, url: pageUrl }) => id === url + '#webpage' && pageUrl === url), url)
 }
 

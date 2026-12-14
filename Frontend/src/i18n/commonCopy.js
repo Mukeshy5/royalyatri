@@ -1,6 +1,9 @@
 export const unchangedNames = 'Andaman|Andhra Pradesh|Bihar|Goa|Gujarat|Himachal Pradesh|Instagram|Jaipur|Jharkhand|Karnataka|Kashmir|Kerala|LINE|Madhya Pradesh|Maharashtra|Nagaland|Rajasthan|Royal Yatri|Royal Yatri.|Sikkim|Tamil Nadu|Uttar Pradesh|Uttarakhand|WhatsApp|WHATSAPP'
 
 export const commonCopy = `
+Address|Adresse|Adresse|Dirección|पता
+Founded by|Fondée par|Gegründet von|Fundada por|संस्थापक
+Founder of Royal Yatri|Fondateur de Royal Yatri|Gründer von Royal Yatri|Fundador de Royal Yatri|Royal Yatri के संस्थापक
 Privacy policy|Politique de confidentialité|Datenschutzerklärung|Política de privacidad|गोपनीयता नीति
 Terms and conditions|Conditions générales|Allgemeine Geschäftsbedingungen|Términos y condiciones|नियम और शर्तें
 Booking and cancellation policy|Conditions de réservation et d’annulation|Buchungs- und Stornobedingungen|Política de reserva y cancelación|बुकिंग और रद्द करने की नीति
@@ -63,6 +66,7 @@ Open menu|Ouvrir le menu|Menü öffnen|Abrir menú|मेनू खोलें
 Our story|Notre histoire|Unsere Geschichte|Nuestra historia|हमारी कहानी
 Packages|Circuits|Reisepakete|Paquetes|पैकेज
 Plan a trip|Préparer un voyage|Reise planen|Planear un viaje|यात्रा की योजना बनाएँ
+Plan Your Trip|Planifier mon voyage|Reise planen|Planea tu viaje|यात्रा प्लान करें
 Private India Tours: Multi-City Itineraries|Circuits privés en Inde : plusieurs villes|Private Indienreisen mit mehreren Stationen|Viajes privados por India: rutas por varias ciudades|भारत में निजी टूर: कई शहरों की यात्रा
 Private Tours in India: Guides and Day Routes|Circuits privés en Inde : guides et excursions|Private Reisen in Indien: Reiseleitung und Tagestouren|Viajes privados en India: guías y rutas de un día|भारत में निजी टूर: गाइड और एक दिन के कार्यक्रम
 Private tours, family holidays and tailor-made journeys through India.|Circuits privés, vacances en famille et voyages sur mesure en Inde.|Private Touren, Familienurlaub und maßgeschneiderte Reisen durch Indien.|Viajes privados, vacaciones familiares y rutas a medida por India.|भारत में निजी टूर, पारिवारिक छुट्टियाँ और आपकी पसंद के मुताबिक यात्राएँ।

@@ -120,7 +120,8 @@ export function LanguageButton() {
   const { changeLanguage, preferredLanguage } = usePricing()
   const current = getLanguages().find(({ code }) => code === preferredLanguage)
   return <Local.button type="button" className="preference-button" onClick={changeLanguage} aria-label="Change language">
-    <span aria-hidden="true">{current?.flag}</span> <span lang={preferredLanguage}>{current?.name}</span>
+    <span className="language-name"><span aria-hidden="true">{current?.flag}</span> <span lang={preferredLanguage}>{current?.name}</span></span>
+    <span className="language-code">{preferredLanguage}</span>
   </Local.button>
 }
 

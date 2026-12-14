@@ -1,5 +1,7 @@
 import { getBrandLogoUrl } from '../assetLibrary.js'
-import { instagramUrl, supportEmail, supportWhatsAppNumber, supportWhatsAppUrl } from '../contactDetails.js'
+import {
+  founderName, instagramUrl, officeCity, officeState, supportEmail, supportPhoneNumber, supportWhatsAppUrl,
+} from '../contactDetails.js'
 import { canonicalUrl, siteLanguage, siteName } from './canonical.js'
 import { getPageBreadcrumbs } from './seoLandingPages.js'
 import { findTravelPage, packagesPath } from './travelPages.js'
@@ -30,6 +32,7 @@ export function getStructuredData(pathname, metadata, language = siteLanguage) {
     publisher: organization,
     inLanguage: language,
   }
+  if (pathname === '/about' || pathname === '/contact') webPage.mainEntity = organization
   const graph = [
     {
       '@type': ['Organization', 'TravelAgency'],
@@ -37,9 +40,16 @@ export function getStructuredData(pathname, metadata, language = siteLanguage) {
       name: siteName,
       url: canonicalUrl('/'),
       description: 'Royal Yatri provides customized India tours, private trips, luxury holidays and travel experiences.',
+      founder: { '@type': 'Person', '@id': canonicalUrl('/about#founder'), name: founderName },
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: officeCity,
+        addressRegion: officeState,
+        addressCountry: 'IN',
+      },
       logo: { '@type': 'ImageObject', url: canonicalUrl(getBrandLogoUrl()) },
       email: supportEmail,
-      telephone: supportWhatsAppNumber.replaceAll(' ', ''),
+      telephone: supportPhoneNumber.replaceAll(' ', ''),
       areaServed: { '@type': 'Country', name: 'India' },
       contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: supportEmail, url: supportWhatsAppUrl },
       sameAs: [instagramUrl],

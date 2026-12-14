@@ -11,7 +11,9 @@ import Search from 'lucide-react/icons/search'
 import ShieldCheck from 'lucide-react/icons/shield-check'
 import Sparkles from 'lucide-react/icons/sparkles'
 import Users from 'lucide-react/icons/users'
-import { supportEmail, supportEmailUrl, supportWhatsAppNumber, supportWhatsAppUrl } from '../contactDetails.js'
+import {
+  companyAddress, founderName, supportEmail, supportEmailUrl, supportPhoneNumber, supportPhoneUrl, supportWhatsAppUrl,
+} from '../contactDetails.js'
 import { fetchIndicativePrice, submitEnquiry } from '../services/api.js'
 import { analyticsAllowed, analyticsConfigured, setAnalyticsAllowed, trackLead } from '../services/analytics.js'
 import { planningFaqs } from '../seo/planningFaqs.js'
@@ -128,7 +130,10 @@ function Header({ pathname }) {
       </Local.nav>
       <Local.div className="header-actions">
         <LanguageButton />
-        <Local.a className="button button-dark header-booking" href="/contact">Plan a trip</Local.a>
+        <Local.a className="button button-dark header-booking" href="#enquiry" onClick={() => {
+          setMenuOpen(false)
+          setActivePanel(null)
+        }}>Plan Your Trip</Local.a>
       </Local.div>
     </Local.header>
   )
@@ -143,6 +148,7 @@ function Footer() {
         <Local.div className="footer-about">
           <Local.a className="brand brand-footer" href="/"><Local.img className="brand-logo" src={brandImage} width={360} height={120} alt="Royal Yatri" /></Local.a>
           <Local.p>Private tours, family holidays and tailor-made journeys through India.</Local.p>
+          <p className="footer-founder"><Local.span>Founded by</Local.span> <a href="/about#founder">{founderName}</a></p>
           <HomeSupport />
         </Local.div>
         <Local.div className="footer-column">
@@ -168,9 +174,11 @@ function Footer() {
         </Local.div>
         <Local.div className="footer-column">
           <Local.h3>Contact</Local.h3>
-          <Local.a href="/contact">Plan a trip</Local.a>
+          <Local.a href="/contact">Plan Your Trip</Local.a>
           <Local.a href={supportEmailUrl}>{supportEmail}</Local.a>
-          <Local.a href={supportWhatsAppUrl} target="_blank" rel="noopener noreferrer">WhatsApp {supportWhatsAppNumber}</Local.a>
+          <Local.a href={supportPhoneUrl}>Phone {supportPhoneNumber}</Local.a>
+          <Local.a href={supportWhatsAppUrl} target="_blank" rel="noopener noreferrer">WhatsApp {supportPhoneNumber}</Local.a>
+          <address>{companyAddress}</address>
         </Local.div>
       </Local.div>
       <Local.div className="footer-bottom">
@@ -193,16 +201,40 @@ function Footer() {
   )
 }
 
-export function SiteLayout({ pathname, children }) {
+export function SiteLayout({ pathname, apiUrl, children }) {
   const mainRef = React.useRef(null)
   useScrollReveal(mainRef, pathname)
+
+  React.useEffect(() => {
+    // The new DOM and web fonts can move the target after the initial browser jump.
+    const { hash } = window.location
+    if (hash !== '#founder' && hash !== '#enquiry') return
+    const target = document.getElementById(hash.slice(1))
+    document.fonts.ready.then(() => {
+      if (target?.isConnected && window.location.hash === hash) target.scrollIntoView({ behavior: 'instant' })
+    })
+  }, [pathname])
+
+  React.useEffect(() => {
+    const main = mainRef.current
+    const enquiry = main.querySelector('#enquiry')
+    if (!enquiry || !window.IntersectionObserver) return
+    const observer = new IntersectionObserver(([entry]) => {
+      main.classList.toggle('enquiry-in-view', entry.isIntersecting)
+    })
+    observer.observe(enquiry)
+    return () => observer.disconnect()
+  }, [pathname])
 
   return (
     <>
       <Local.a className="skip-link" href="#main-content">Skip to content</Local.a>
       <Header key={pathname} pathname={pathname} />
       <Local.main id="main-content" ref={mainRef} tabIndex={-1}>
-        <Local.div className="route-page-enter" key={pathname}>{children}</Local.div>
+        <Local.div className="route-page-enter" key={pathname}>
+          {children}
+          {pathname !== '/contact' && <TripEnquiry apiUrl={apiUrl} />}
+        </Local.div>
       </Local.main>
       <Footer />
     </>
@@ -669,20 +701,7 @@ export function HomePage({ tours, error, loading, apiUrl = '/api' }) {
 
       <HomeFaqSection />
       <NewsletterSignup apiUrl={apiUrl} />
-      <Callout />
     </Local.div>
-  )
-}
-
-function Callout() {
-  return (
-    <Local.section className="callout">
-      <Local.div>
-        <Local.h2>Let’s plan your trip.</Local.h2>
-        <Local.p>Tell us where you want to go, when you’re thinking of travelling and what you’d love to do.</Local.p>
-      </Local.div>
-      <Local.a className="button button-light" href="/contact">Start an enquiry</Local.a>
-    </Local.section>
   )
 }
 
@@ -697,7 +716,6 @@ export function DestinationsPage() {
           {destinations.map((place, index) => <DestinationCard key={place.name} place={place} index={index} />)}
         </Local.div>
       </Local.section>
-      <Callout />
     </>
   )
 }
@@ -764,7 +782,6 @@ export function ToursPage({ tours, error, loading, search }) {
         <div className="travel-masthead-actions"><Local.a className="button button-light" href="#published-journeys">Browse itineraries</Local.a></div>
       </PageMasthead>
       {catalogue}
-      <Callout />
     </article>
   )
 
@@ -814,7 +831,6 @@ export function ToursPage({ tours, error, loading, search }) {
           ))}
         </Local.div>
       </Local.section>
-      <Callout />
     </Local.article>
   )
 }
@@ -831,8 +847,12 @@ export function AboutPage() {
       <PageContents links={[['our-story', 'Our story'], ['our-approach', 'Our approach']]} />
       <Local.section className="story-section about-story" id="our-story">
         <TravelPhoto className="about-story-photo" photo={gallery[0]} detail />
-        <Local.div className="story-copy">
+        <Local.div className="story-copy" id="founder">
           <Local.h2>How we plan <Local.em>your trip.</Local.em></Local.h2>
+          <p className="story-founder">
+            <strong>{founderName}</strong>
+            <Local.span>Founder of Royal Yatri</Local.span>
+          </p>
           <Local.p>Royal Yatri started with a simple idea: travel should open doors, not just tick boxes. Today, we bring together local hosts, thoughtful planners and travellers ready to look a little closer.</Local.p>
           <Local.p>A guided walk through Jaipur’s old city is a good example. We can plan time for the architecture, the markets and a chai stop, and work out which other sights fit comfortably into the same day.</Local.p>
           <Local.a className="text-link" href="/contact">Plan a trip with us</Local.a>
@@ -843,15 +863,31 @@ export function AboutPage() {
         <Local.div><Local.strong>Thoughtful always</Local.strong><Local.span>Good for you, kinder to the places you visit.</Local.span></Local.div>
         <Local.div><Local.strong>Made for you</Local.strong><Local.span>Just good conversations.</Local.span></Local.div>
       </Local.section>
-      <Callout />
     </Local.article>
   )
 }
 
 export function ContactPage({ search, apiUrl = '/api' }) {
+  const { hero, gallery } = getTravelPhotography('/contact')
+  return (
+    <Local.article className="contact-page">
+      <PageMasthead label="Contact Royal Yatri" title="Plan your India trip."
+        intro="Send us your travel dates, the places you have in mind and who’s coming. We’ll help you work out a route, stays and transfers for your group." photo={hero} variant="service">
+        <Local.div className="travel-masthead-actions">
+          <Local.a className="button button-dark" href="#enquiry">Send an enquiry</Local.a>
+          <Local.a className="button button-ghost" href={supportWhatsAppUrl} target="_blank" rel="noopener noreferrer">Chat on WhatsApp</Local.a>
+        </Local.div>
+      </PageMasthead>
+      <TripEnquiry search={search} apiUrl={apiUrl} />
+      <TravelGallery photos={gallery} title="Questions about an existing booking?"
+        copy="Have your booking reference handy when you email or message the team about an itinerary or transfer you’ve already arranged." />
+    </Local.article>
+  )
+}
+
+function TripEnquiry({ search = new URLSearchParams(), apiUrl = '/api' }) {
   const { language, t } = useLocalization()
   const { currency, effectiveCurrency } = usePricing()
-  const { hero, gallery } = getTravelPhotography('/contact')
   const requestedPackage = search.get('package')
   const hotelRequest = search.get('hotelRequest') === '1' && !requestedPackage
   const hotelSlug = hotelRequest ? search.get('hotel') : null
@@ -934,7 +970,7 @@ export function ContactPage({ search, apiUrl = '/api' }) {
       '',
       t('Trip message') + ': ' + enquiry.message,
     ].join('\n')
-    const whatsappUrl = `https://wa.me/${supportWhatsAppNumber.replace(/\D/g, '')}?text=${encodeURIComponent(whatsappMessage)}`
+    const whatsappUrl = supportWhatsAppUrl + '?text=' + encodeURIComponent(whatsappMessage)
 
     try {
       await submitEnquiry(apiUrl, {
@@ -971,82 +1007,73 @@ export function ContactPage({ search, apiUrl = '/api' }) {
   }
 
   return (
-    <Local.article className="contact-page">
-      <PageMasthead label="Contact Royal Yatri" title="Plan your India trip."
-        intro="Send us your travel dates, the places you have in mind and who’s coming. We’ll help you work out a route, stays and transfers for your group." photo={hero} variant="service">
-        <Local.div className="travel-masthead-actions">
-          <Local.a className="button button-dark" href="#enquiry">Send an enquiry</Local.a>
-          <Local.a className="button button-ghost" href={supportWhatsAppUrl} target="_blank" rel="noopener noreferrer">Chat on WhatsApp</Local.a>
+    <Local.section className="section contact-section" id="enquiry">
+      <Local.div className="contact-intro">
+        <Local.h2>Contact details</Local.h2>
+        <Local.p>Tell us where you want to go, when you’re thinking of travelling and what you’d love to do.</Local.p>
+        <Local.div className="contact-detail"><Local.span>Address</Local.span><address>{companyAddress}</address></Local.div>
+        <Local.div className="contact-detail"><Local.span>Phone</Local.span><Local.a href={supportPhoneUrl}>{supportPhoneNumber}</Local.a></Local.div>
+        <Local.div className="contact-detail"><Local.span>EMAIL</Local.span><Local.a href={supportEmailUrl}>{supportEmail}</Local.a></Local.div>
+        <Local.div className="contact-detail">
+          <Local.span>WHATSAPP</Local.span>
+          <Local.a href={supportWhatsAppUrl} target="_blank" rel="noopener noreferrer">Message us at {supportPhoneNumber}</Local.a>
         </Local.div>
-      </PageMasthead>
-      <Local.section className="section contact-section" id="enquiry">
-        <Local.div className="contact-intro">
-          <Local.h2>Contact details</Local.h2>
-          <Local.p>A rough idea is enough to get started. Tell us where you’ll arrive, how long you have and which stops matter most to you. Include any room, dietary or accessibility needs that would affect the plans.</Local.p>
-          <Local.div className="contact-detail"><Local.span>EMAIL</Local.span><Local.a href={supportEmailUrl}>{supportEmail}</Local.a></Local.div>
-          <Local.div className="contact-detail">
-            <Local.span>WHATSAPP</Local.span>
-            <Local.a href={supportWhatsAppUrl} target="_blank" rel="noopener noreferrer">Message us at {supportWhatsAppNumber}</Local.a>
-          </Local.div>
-          <Local.div className="contact-detail"><Local.span>OFFICE HOURS</Local.span><Local.strong>Monday to Saturday, 9am&ndash;6pm IST</Local.strong></Local.div>
+        <Local.div className="contact-detail"><Local.span>OFFICE HOURS</Local.span><Local.strong>Monday to Saturday, 9am&ndash;6pm IST</Local.strong></Local.div>
+      </Local.div>
+      <Local.form className="contact-form" aria-labelledby="enquiry-heading" onSubmit={handleEnquirySubmit}>
+        <Local.h2 id="enquiry-heading">{hotelRequest ? 'Request a hotel quote' : 'Plan Your Trip'}</Local.h2>
+        {hotelRequest && hotelName && <p><strong>{hotelName}</strong></p>}
+        {catalogueId && <div className="contact-price">
+          {tourName && <strong>{t(tourName)}</strong>}
+          <div aria-live="polite">
+            {price?.token ? <><Local.strong>Indicative package price</Local.strong>{' '}
+              {money(price.displayAmount, price.displayCurrency, language)}<PriceNote snapshotDate={price.rateDate} /></>
+              : price?.unavailable ? <Local.p>The current price is unavailable. You can still request a quote.</Local.p>
+                : <Local.p>Checking the indicative price…</Local.p>}
+          </div>
+          <CurrencySelector />
+        </div>}
+        <Local.div className="form-row">
+          <Local.label>Your name<Local.input name="name" autoComplete="name" required minLength="2" maxLength="80" placeholder="Full name" /></Local.label>
+          <Local.label>Email address<Local.input name="email" type="email" autoComplete="email" defaultValue={email} required maxLength="254" placeholder="you@example.com" /></Local.label>
         </Local.div>
-        <Local.form className="contact-form" aria-labelledby="enquiry-heading" onSubmit={handleEnquirySubmit}>
-          <Local.h2 id="enquiry-heading">{hotelRequest ? 'Request a hotel quote' : 'Tell us about your trip'}</Local.h2>
-          {hotelRequest && hotelName && <p><strong>{hotelName}</strong></p>}
-          {catalogueId && <div className="contact-price">
-            {tourName && <strong>{t(tourName)}</strong>}
-            <div aria-live="polite">
-              {price?.token ? <><Local.strong>Indicative package price</Local.strong>{' '}
-                {money(price.displayAmount, price.displayCurrency, language)}<PriceNote snapshotDate={price.rateDate} /></>
-                : price?.unavailable ? <Local.p>The current price is unavailable. You can still request a quote.</Local.p>
-                  : <Local.p>Checking the indicative price…</Local.p>}
-            </div>
-            <CurrencySelector />
-          </div>}
-          <Local.div className="form-row">
-            <Local.label>Your name<Local.input name="name" autoComplete="name" required minLength="2" maxLength="80" placeholder="Full name" /></Local.label>
-            <Local.label>Email address<Local.input name="email" type="email" autoComplete="email" defaultValue={email} required maxLength="254" placeholder="you@example.com" /></Local.label>
-          </Local.div>
-          <Local.div className="form-row">
-            <Local.label>Phone number<Local.input name="phone" type="tel" autoComplete="tel" required minLength="7" maxLength="24" pattern="[+()0-9\s.-]{7,24}" placeholder="+91 98765 43210" /></Local.label>
-            <Local.label>{hotelRequest ? 'Number of guests' : 'Number of tourists'}
-              <Local.input name="tourists" type="number" min="1" max="100" step="1" required placeholder="2"
-                defaultValue={hotelRequest ? search.get('guests') || '2' : undefined} />
-            </Local.label>
-          </Local.div>
-          {hotelRequest && <Local.div className="form-row hotel-stay-row">
-            <Local.label>Check-in<Local.input name="checkIn" type="date" defaultValue={search.get('checkIn') || ''} /></Local.label>
-            <Local.label>Check-out<Local.input name="checkOut" type="date" defaultValue={search.get('checkOut') || ''} /></Local.label>
-            <Local.label>Rooms<Local.input name="rooms" type="number" min="1" max="30" required defaultValue={search.get('rooms') || '1'} /></Local.label>
-          </Local.div>}
-          <Local.div className="form-row">
-            <Local.label>Travelling from (starting place)<Local.input name="from" defaultValue={travellingFrom} required minLength="2" maxLength="100" placeholder="Your city or airport" /></Local.label>
-            <Local.label>Travelling to (destination)
-              <Local.input name="destination" list="trip-destinations" defaultValue={destination} required minLength="2" maxLength="100" placeholder="Where do you want to go?" />
-              <datalist id="trip-destinations">
-                {places.map((place) => <Local.option key={place} value={place} />)}
-              </datalist>
-            </Local.label>
-          </Local.div>
-          <Local.label>Type your trip message
-            <Local.textarea name="message" defaultValue={draft} rows="5" required minLength="10" maxLength="2000"
-              placeholder="Share travel dates, trip duration, preferred hotels, budget and any special requirements." />
+        <Local.div className="form-row">
+          <Local.label>Phone number<Local.input name="phone" type="tel" autoComplete="tel" required minLength="7" maxLength="24" pattern="[+\(\)0-9\s.\-]{7,24}" placeholder="+91 98765 43210" /></Local.label>
+          <Local.label>{hotelRequest ? 'Number of guests' : 'Number of tourists'}
+            <Local.input name="tourists" type="number" min="1" max="100" step="1" required placeholder="2"
+              defaultValue={hotelRequest ? search.get('guests') || '2' : undefined} />
           </Local.label>
-          {message && <Local.div className={'form-message form-message-' + (status === 'error' ? 'error' : 'success')}
-            role={status === 'error' ? 'alert' : 'status'} aria-live={status === 'error' ? 'assertive' : 'polite'}>
-            {status === 'success' && <Local.strong>Enquiry submitted successfully!</Local.strong>}
-            <Local.span>{message}{whatsappLink && <> <Local.a href={whatsappLink} target="_blank" rel="noopener noreferrer">Open WhatsApp</Local.a></>}</Local.span>
-          </Local.div>}
-          <Local.button className="button button-dark form-submit" type="submit"
-            disabled={status === 'submitting' || (hotelRequest && status === 'success') || Boolean(catalogueId && !price)}>
-            {status === 'submitting' ? 'Sending enquiry…' : 'Send enquiry'}
-          </Local.button>
-          <Local.small className="form-privacy">Your details are only used to help plan your trip. <Local.a href="/privacy-policy">Privacy policy</Local.a></Local.small>
-        </Local.form>
-      </Local.section>
-      <TravelGallery photos={gallery} title="Questions about an existing booking?"
-        copy="Have your booking reference handy when you email or message the team about an itinerary or transfer you’ve already arranged." />
-    </Local.article>
+        </Local.div>
+        {hotelRequest && <Local.div className="form-row hotel-stay-row">
+          <Local.label>Check-in<Local.input name="checkIn" type="date" defaultValue={search.get('checkIn') || ''} /></Local.label>
+          <Local.label>Check-out<Local.input name="checkOut" type="date" defaultValue={search.get('checkOut') || ''} /></Local.label>
+          <Local.label>Rooms<Local.input name="rooms" type="number" min="1" max="30" required defaultValue={search.get('rooms') || '1'} /></Local.label>
+        </Local.div>}
+        <Local.div className="form-row">
+          <Local.label>Travelling from (starting place)<Local.input name="from" defaultValue={travellingFrom} required minLength="2" maxLength="100" placeholder="Your city or airport" /></Local.label>
+          <Local.label>Travelling to (destination)
+            <Local.input name="destination" list="trip-destinations" defaultValue={destination} required minLength="2" maxLength="100" placeholder="Where do you want to go?" />
+            <datalist id="trip-destinations">
+              {places.map((place) => <Local.option key={place} value={place} />)}
+            </datalist>
+          </Local.label>
+        </Local.div>
+        <Local.label>Type your trip message
+          <Local.textarea name="message" defaultValue={draft} rows="5" required minLength="10" maxLength="2000"
+            placeholder="Share travel dates, trip duration, preferred hotels, budget and any special requirements." />
+        </Local.label>
+        {message && <Local.div className={'form-message form-message-' + (status === 'error' ? 'error' : 'success')}
+          role={status === 'error' ? 'alert' : 'status'} aria-live={status === 'error' ? 'assertive' : 'polite'}>
+          {status === 'success' && <Local.strong>Enquiry submitted successfully!</Local.strong>}
+          <Local.span>{message}{whatsappLink && <> <Local.a href={whatsappLink} target="_blank" rel="noopener noreferrer">Open WhatsApp</Local.a></>}</Local.span>
+        </Local.div>}
+        <Local.button className="button button-dark form-submit" type="submit"
+          disabled={status === 'submitting' || (hotelRequest && status === 'success') || Boolean(catalogueId && !price)}>
+          {status === 'submitting' ? 'Sending enquiry…' : 'Send enquiry'}
+        </Local.button>
+        <Local.small className="form-privacy">Your details are only used to help plan your trip. <Local.a href="/privacy-policy">Privacy policy</Local.a></Local.small>
+      </Local.form>
+    </Local.section>
   )
 }
 
@@ -1083,7 +1110,6 @@ export function FAQPage() {
       </Local.section>
       <TravelGallery photos={gallery} title="Details to check before you book"
         copy="Once you’ve chosen a route, check where each transfer begins and what facilities are included with your stay." />
-      <Callout />
     </Local.article>
   )
 }

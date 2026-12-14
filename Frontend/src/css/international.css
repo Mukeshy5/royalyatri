@@ -80,7 +80,9 @@
 .admin-international textarea { resize: vertical; }
 .admin-international .admin-international-row { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
 .admin-international .admin-inline-check { display: flex; align-items: center; gap: 5px; }
-@media (max-width: 650px) {
-  .header-actions .header-booking { display: none; }
-  .header-actions .preference-button { font-size: .72rem; }
+.language-code { display: none; }
+@media (max-width: 480px) {
+  .header-actions .preference-button { min-width: 40px; min-height: 42px; padding-inline: 5px; }
+  .header-actions .language-name { display: none; }
+  .header-actions .language-code { display: inline; font-weight: 700; text-transform: uppercase; }
 }

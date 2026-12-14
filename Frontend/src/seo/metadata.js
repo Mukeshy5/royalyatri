@@ -1,4 +1,5 @@
 import { getBrandLogoUrl } from '../assetLibrary.js'
+import { companyAddress, founderName, officeCity } from '../contactDetails.js'
 import { canonicalUrl, siteName } from './canonical.js'
 import { findTravelPage } from './travelPages.js'
 import { getTravelPhotography, homeHero } from '../travelPhotography.js'
@@ -17,12 +18,12 @@ const sitePages = {
     },
   },
   '/about': {
-    title: 'About Royal Yatri | Thoughtful India Journeys',
-    description: 'Learn how Royal Yatri plans thoughtful India journeys around the places travellers are curious about and the way they like to travel.',
+    title: `About Royal Yatri | Founder ${founderName}`,
+    description: `${founderName} founded Royal Yatri, a travel agency based in ${companyAddress}. We plan private tours and family holidays across India.`,
   },
   '/contact': {
-    title: 'Contact Royal Yatri for an India Tour Quote',
-    description: 'Talk to Royal Yatri about your India itinerary. Send an enquiry, email the travel team, or message us on WhatsApp to discuss dates, routes and group size.',
+    title: `Contact Royal Yatri in ${officeCity} | India Tour Quotes`,
+    description: `Contact Royal Yatri in ${companyAddress}. Call, email or message us on WhatsApp to plan your India trip and request a quote.`,
   },
   '/faq': {
     title: 'India Tour Planning FAQs',

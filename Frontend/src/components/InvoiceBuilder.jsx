@@ -1,11 +1,10 @@
 import { useRef, useState } from 'react'
 import { Download, ImagePlus, Plus, Printer, Share2, Trash2, X } from 'lucide-react'
 import { getBrandLogoUrl } from '../assetLibrary.js'
-import { supportWhatsAppNumber } from '../contactDetails.js'
+import { companyAddress, supportPhoneNumber } from '../contactDetails.js'
 import { siteOrigin } from '../seo/canonical.js'
 import '../css/invoice-builder.css'
 
-const companyAddress = 'Uttam Nagar East, New Delhi 110059'
 const defaultLayout = {
   fontFamily: 'Inter',
   fontSize: 11,
@@ -138,7 +137,7 @@ function DocumentPage({
         <img src={getBrandLogoUrl()} alt="Royal Yatri logo" />
         <div>
           <strong>ROYAL YATRI</strong>
-          <span>Phone: {supportWhatsAppNumber}</span>
+          <span>Phone: {supportPhoneNumber}</span>
           <span>{companyAddress}</span>
           <a href={siteOrigin}>{siteOrigin}</a>
         </div>

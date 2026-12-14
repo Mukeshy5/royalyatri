@@ -1,4 +1,5 @@
 const crypto = require('node:crypto')
+const { companyAddress } = require('../config/company')
 
 const fontFamilies = ['Arial', 'Georgia', 'Inter', 'Times New Roman']
 const blockTypes = ['text', 'table', 'image', 'signature', 'stamp', 'field', 'divider']
@@ -23,7 +24,7 @@ function normalizeCompany(value = {}) {
   const logoDataUrl = typeof source.logoDataUrl === 'string' ? source.logoDataUrl : ''
   const company = {
     name: cleanString(source.name) || 'Royal Yatri',
-    address: cleanString(source.address) || 'Uttam Nagar East, New Delhi 110059',
+    address: cleanString(source.address) || companyAddress,
     email: cleanString(source.email).toLowerCase(),
     phone: cleanString(source.phone),
     website: cleanString(source.website) || 'https://royalyatri.com',

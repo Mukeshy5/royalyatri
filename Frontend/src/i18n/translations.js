@@ -16,7 +16,7 @@ const pages = [
     ['/quienes-somos', 'Quiénes somos | Royal Yatri', 'Conoce cómo Royal Yatri prepara viajes a India según tus intereses, con guías locales e itinerarios a medida.'],
     ['/hamare-baare-mein', 'Royal Yatri के बारे में | भारत यात्राएँ', 'जानें कि Royal Yatri आपकी रुचि के अनुसार स्थानीय गाइड और ठहराव के साथ भारत यात्रा कैसे तय करता है।'],
   ]],
-  ['/contact', contactCopy, [
+  ['/contact', '', [
     ['/contact', 'Demander un devis pour un voyage en Inde | Royal Yatri', 'Parlez-nous de vos dates, destinations et besoins. Demandez un devis pour votre voyage en Inde ou contactez Royal Yatri sur WhatsApp.'],
     ['/kontakt', 'Kontakt und Reiseanfrage für Indien | Royal Yatri', 'Teilen Sie uns Ihre Termine und Reiseziele mit. Fragen Sie ein Angebot an oder kontaktieren Sie Royal Yatri über WhatsApp.'],
     ['/contacto', 'Contacto y presupuesto para tu viaje a India | Royal Yatri', 'Cuéntanos tus fechas, destinos y preferencias. Solicita un presupuesto para India o escribe a Royal Yatri por WhatsApp.'],
@@ -28,7 +28,7 @@ const pages = [
     ['/preguntas-frecuentes', 'Preguntas frecuentes sobre viajes a India | Royal Yatri', 'Resuelve tus dudas sobre viajes privados, alojamiento, servicios incluidos, cambios de itinerario y confirmación de reservas.'],
     ['/aam-sawal', 'भारत यात्रा पर अक्सर पूछे जाने वाले सवाल | Royal Yatri', 'निजी यात्रा, होटल, शामिल सेवाओं, कार्यक्रम में बदलाव और बुकिंग की पुष्टि से जुड़े सवालों के जवाब पाएँ।'],
   ]],
-  ['/online-payment', contactCopy + paymentCopy, [
+  ['/online-payment', paymentCopy, [
     ['/paiement-en-ligne', 'Instructions de paiement | Royal Yatri', 'Pour une réservation confirmée, utilisez votre référence pour obtenir les instructions de paiement de Royal Yatri.'],
     ['/onlinezahlung', 'Zahlungsanweisungen für bestätigte Reisen | Royal Yatri', 'Kontaktieren Sie Royal Yatri mit Ihrer Buchungsreferenz, um die Zahlungsinformationen für Ihre bestätigte Reise zu erhalten.'],
     ['/pago-en-linea', 'Instrucciones de pago | Royal Yatri', 'Si tu reserva está confirmada, contacta con Royal Yatri y facilita tu referencia para recibir las instrucciones de pago.'],
@@ -66,14 +66,16 @@ function messagesFor(copy, index) {
   return Object.fromEntries([...same, ...translated])
 }
 
+const sharedMessages = languages.map((_, index) => messagesFor(commonCopy + contactCopy, index))
+
 export const builtInPublication = Object.fromEntries(languages.map((language, index) => [
   language, Object.fromEntries(pages.map(([path, copy, metadata]) => {
     const [slug, title, description] = metadata[index]
-    const messages = messagesFor(commonCopy + copy, index)
+    const messages = { ...sharedMessages[index], ...messagesFor(copy, index) }
     return [path, { slug, title, description, messages, published: true, requireCoverage: true }]
   })),
 ]))
 
 Object.assign(builtInPublication.hi, Object.fromEntries(Object.entries(hindiTourism).map(([path, entry]) => [
-  path, { ...entry, messages: { ...messagesFor(commonCopy, 3), ...entry.messages }, published: true },
+  path, { ...entry, messages: { ...sharedMessages[3], ...entry.messages }, published: true },
 ])))
