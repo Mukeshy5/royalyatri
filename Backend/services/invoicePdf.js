@@ -150,7 +150,8 @@ function layout(doc, invoice) {
   y = table(y)
   for (const { index, item, description, height } of rows) {
     const last = index === rows.length - 1
-    if (y + height > 786 || (last && y + height + summaryHeight + 16 > paymentY && y > 165)) {
+    if (y + height > paymentY - 24 ||
+        (last && y + height + summaryHeight + 16 > paymentY - 8)) {
       y = table(header())
     }
     text(index + 1, 44, y + 7, 9, false, muted)

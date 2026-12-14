@@ -32,5 +32,8 @@ On startup, the backend creates the initial admin account from `ADMIN_NAME`, `AD
 - `GET /api/admin/enquiries`
 - `PATCH` or `DELETE /api/admin/enquiries/:id`
 - `GET`, `POST`, `PUT`, or `DELETE /api/admin/invoices/:id` (omit `:id` for list/create)
+- `GET /api/admin/invoices/:id/pdf` downloads the A4 invoice PDF.
+
+Invoice numbers are generated atomically by the backend and remain unchanged on edits. Invoice totals, GST, amount received, remaining balance, and payment status are validated/calculated server-side before invoice records are saved to MongoDB.
 
 The public health check is `GET /api/health`; it reports the current database connection state.

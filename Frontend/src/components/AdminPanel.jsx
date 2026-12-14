@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { BarChart3, FileText, Globe, LogOut, Plus, Search, Trash2, UserPlus, Users, X } from 'lucide-react'
+import { BarChart3, FileText, Globe, LogOut, Plus, Receipt, Search, Trash2, UserPlus, Users, X } from 'lucide-react'
 import {
   adminLogin,
   adminLogout,
@@ -10,6 +10,7 @@ import {
   updateAdminAccount,
 } from '../services/api.js'
 import InvoiceBuilder from './InvoiceBuilder.jsx'
+import InvoiceManagement from './InvoiceManagement.jsx'
 import InternationalAdmin from './InternationalAdmin.jsx'
 import TourismAdmin from './TourismAdmin.jsx'
 import '../css/admin.css'
@@ -407,6 +408,10 @@ export default function AdminPanel({ apiUrl = '/api' }) {
           onClick={() => { setActiveTab('invoices'); setQuery('') }}>
           <FileText size={18} /> Documents <span>{invoices.length}</span>
         </button>
+        <button className={activeTab === 'billing' ? 'admin-nav-item is-active' : 'admin-nav-item'}
+          onClick={() => { setActiveTab('billing'); setQuery('') }}>
+          <Receipt size={18} /> Invoices <span>{invoices.filter((invoice) => invoice.billingVersion === 1).length}</span>
+        </button>
         <button className={activeTab === 'users' ? 'admin-nav-item is-active' : 'admin-nav-item'}
           onClick={() => { setActiveTab('users'); setQuery('') }}>
           <UserPlus size={18} /> Users <span>{adminUsers.length}{adminAccountRequests.filter((request) => request.status === 'pending').length
@@ -436,9 +441,11 @@ export default function AdminPanel({ apiUrl = '/api' }) {
         <div className="admin-page-heading">
           <div>
             <h1>{activeTab === 'enquiries' ? 'Enquiries' : activeTab === 'invoices' ? 'Documents & invoices'
+              : activeTab === 'billing' ? 'Invoices'
               : activeTab === 'international' ? 'International' : activeTab === 'tourism' ? 'Tourism SEO' : 'Users'}</h1>
             <p>{activeTab === 'enquiries' ? 'Review new trip requests and keep each conversation moving.'
               : activeTab === 'invoices' ? 'Design blank A4 documents or review existing invoices.'
+                : activeTab === 'billing' ? 'Create branded client invoices and manage payment status.'
                 : activeTab === 'international' ? 'Manage website languages, currency display, and localized search metadata.'
                   : activeTab === 'tourism' ? 'Edit destinations, temples, seasonal collections and travel guides.'
                   : 'Manage administrator access and review account requests.'}</p>
@@ -448,11 +455,11 @@ export default function AdminPanel({ apiUrl = '/api' }) {
           </button>}
         </div>
 
-        <section className="admin-stats" aria-label="Business overview">
+        {activeTab !== 'billing' && <section className="admin-stats" aria-label="Business overview">
           <article><span><Users size={18} /> Total enquiries</span><strong>{enquiries.length}</strong><small>{pendingCount} need follow-up</small></article>
           <article><span><FileText size={18} /> Documents & invoices</span><strong>{invoices.length}</strong><small>{invoices.filter((invoice) => invoice.status !== 'paid').length} awaiting payment</small></article>
           <article><span><BarChart3 size={18} /> Payments received</span><strong>{formatCurrency(paidTotal)}</strong><small>From paid invoices</small></article>
-        </section>
+        </section>}
 
         {(error || notice) && <div className={'admin-alert ' + (error ? 'admin-alert-error' : 'admin-alert-success')} role="status">
           {error || notice}<button aria-label="Dismiss message" onClick={() => { setError(''); setNotice('') }}><X size={16} /></button>
@@ -491,7 +498,9 @@ export default function AdminPanel({ apiUrl = '/api' }) {
           )}
         </section>}
 
-        {activeTab === 'international' ? <InternationalAdmin apiRequest={apiRequest} />
+        {activeTab === 'billing' ? <InvoiceManagement invoices={invoices} loading={loading}
+          apiRequest={apiRequest} apiUrl={apiUrl} onRefresh={loadData} />
+          : activeTab === 'international' ? <InternationalAdmin apiRequest={apiRequest} />
           : activeTab === 'tourism' ? <TourismAdmin apiRequest={apiRequest} /> : <div className="admin-table-card">
           <div className="admin-table-toolbar">
             <div><h2>{activeTab === 'enquiries' ? 'All enquiries' : activeTab === 'invoices' ? 'All documents' : 'Admin accounts'}</h2>
