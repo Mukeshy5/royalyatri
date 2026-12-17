@@ -15,6 +15,19 @@ After upgrading, sign in again: existing bearer tokens are no longer accepted.
 
 On startup, the backend creates the initial admin account from `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` if that email is not already registered. Additional admin accounts can only be created by an authenticated admin in the admin dashboard; passwords are hashed before they are stored.
 
+## Agents and NotesPoint
+
+Deploy the updated API before publishing the admin frontend. The existing MongoDB connection stores contacts and notebook entries. All administrators share the directory, notes and payment history.
+
+- `GET /api/admin/notebook` loads agents and entries, including their saved payment slips.
+- `POST /api/admin/agents` assigns an agent ID. `PATCH /api/admin/agents/:id` updates contact details while preserving that ID.
+- `POST /api/admin/notes` creates a normal note, an amount payable to an agent, or an amount collectible from an agent. `PATCH /api/admin/notes/:id` edits normal notes. `DELETE /api/admin/notes/:id` only removes entries with no payment history.
+- `POST /api/admin/notes/:id/payments` records a completed payment or receipt in integer paise. The API checks the expected outstanding balance and the request ID before applying the payment and storing the slip in a single write.
+
+**Confirm & print** records a payment you have already made or received. It does not transfer funds. Cancelling printing keeps the payment on record. Use **Payment slips** to print another copy without changing the balance.
+
+Set `NOTEBOOK_TEST_MONGO_URI` to a local test MongoDB URI to include the NotesPoint integration test in `npm test`. It creates a temporary database with a random name and removes it after testing.
+
 ## Backend structure
 
 - `index.js` loads environment settings, connects to MongoDB, and starts the server.

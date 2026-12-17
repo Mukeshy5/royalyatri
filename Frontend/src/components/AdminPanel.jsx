@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { BarChart3, FileText, Globe, LogOut, Plus, Receipt, Search, Trash2, UserPlus, Users, X } from 'lucide-react'
+import {
+  ArrowLeft, ArrowRight, ArrowUpRight, BarChart3, BookOpenText, CalendarDays, ChevronRight, Compass,
+  ContactRound, Eye, EyeOff, FileText, Globe, LogOut, Map, MapPin, Menu, Plus, Receipt, Search,
+  Trash2, UserPlus, Users, X,
+} from 'lucide-react'
 import {
   adminLogin,
   adminLogout,
@@ -13,7 +17,24 @@ import InvoiceBuilder from './InvoiceBuilder.jsx'
 import InvoiceManagement from './InvoiceManagement.jsx'
 import InternationalAdmin from './InternationalAdmin.jsx'
 import TourismAdmin from './TourismAdmin.jsx'
+import NotesPoint from './NotesPoint.jsx'
 import '../css/admin.css'
+
+const sections = {
+  enquiries: [Users, 'Enquiries', 'Review trip requests, follow up and update each traveller’s status.'],
+  agents: [ContactRound, 'Agents', 'Find contacts and open an agent’s account in NotesPoint.'],
+  notes: [BookOpenText, 'NotesPoint', 'Keep notes, track agent balances and print payment slips.'],
+  billing: [Receipt, 'Invoices', 'Create branded client invoices and track payments.'],
+  invoices: [FileText, 'Documents', 'Design A4 documents or review existing invoices.'],
+  international: [Globe, 'International', 'Manage website languages, currency display and search metadata.'],
+  tourism: [Map, 'Tourism SEO', 'Edit destinations, temples, seasonal collections and travel guides.'],
+  users: [UserPlus, 'Users', 'Manage administrator access and review account requests.'],
+}
+
+function AdminBrand() {
+  return <a className="admin-brand" href="/"><Compass size={33} strokeWidth={1.6} />
+    <span>Royal Yatri<small>Admin workspace</small></span></a>
+}
 
 const enquiryStatuses = ['new', 'contacted', 'quoted', 'converted', 'closed']
 const expiredSessionMessage = 'Your admin session has expired. Please sign in again.'
@@ -49,6 +70,12 @@ export default function AdminPanel({ apiUrl = '/api' }) {
   const [adminEmail, setAdminEmail] = useState('')
   const [adminId, setAdminId] = useState('')
   const [activeTab, setActiveTab] = useState('enquiries')
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
+  const [workspaceDate] = useState(() => formatDate(new Date()))
+  const [agentFilter, setAgentFilter] = useState('')
+  const notebookOpen = activeTab === 'notes' || activeTab === 'agents'
+
   const [enquiries, setEnquiries] = useState([])
   const [invoices, setInvoices] = useState([])
   const [adminUsers, setAdminUsers] = useState([])
@@ -62,8 +89,22 @@ export default function AdminPanel({ apiUrl = '/api' }) {
   const [invoiceDraft, setInvoiceDraft] = useState(null)
   const [preview, setPreview] = useState(null)
   const [saving, setSaving] = useState(false)
+
+  function navigate(tab, agent = '') {
+    setActiveTab(tab)
+    setAgentFilter(agent)
+    setMenuOpen(false)
+    setQuery('')
+    setNotice('')
+    setError('')
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }
+
   const invalidateAdminSession = useCallback((message) => {
     setIsAuthenticated(false)
+    setMenuOpen(false)
+    setAgentFilter('')
+    setNotice('')
     setAdminEmail('')
     setAdminId('')
     setEnquiries([])
@@ -233,6 +274,7 @@ export default function AdminPanel({ apiUrl = '/api' }) {
       setAdminEmail(result.data.email)
       setError('')
       signedIn = true
+      setShowPassword(false)
       setLogin((current) => ({ ...current, password: '' }))
     } catch (requestError) {
       setError(requestError.status === undefined || requestError.status >= 500
@@ -247,14 +289,8 @@ export default function AdminPanel({ apiUrl = '/api' }) {
   async function signOut() {
     try {
       await adminLogout(apiUrl)
-      setIsAuthenticated(false)
-      setAdminId('')
-      setAdminEmail('')
-      setEnquiries([])
-      setInvoices([])
-      setAdminUsers([])
-      setAdminAccountRequests([])
-      setError('')
+      invalidateAdminSession('')
+      navigate('enquiries')
     } catch (requestError) {
       if (requestError.status === undefined || requestError.status >= 500) {
         invalidateAdminSession(backendRequiredMessage)
@@ -367,25 +403,33 @@ export default function AdminPanel({ apiUrl = '/api' }) {
   if (!isAuthenticated) {
     return (
       <main className="admin-login-page">
+        <section className="admin-login-photo" aria-label="Royal Yatri">
+          <AdminBrand />
+          <span><MapPin size={15} /> City Palace, Jaipur</span>
+        </section>
         <form className="admin-login-card" onSubmit={submitLogin}>
-          <a className="admin-brand" href="/">ROYAL YATRI <span>ADMIN</span></a>
-          <p className="admin-eyebrow">ADMINISTRATION</p>
+          <AdminBrand />
+          <p className="admin-eyebrow">ADMIN SIGN IN</p>
           <h1>Welcome back</h1>
-          <p className="admin-muted">Sign in to manage enquiries and billing.</p>
+          <p className="admin-muted">Sign in to your Royal Yatri workspace.</p>
           {error && <p className="admin-alert admin-alert-error" role="alert">{error}</p>}
           {notice && <p className="admin-alert admin-alert-success" role="status">{notice}</p>}
           <label>Email address
-            <input autoComplete="username" type="email" required value={login.email}
+            <input autoComplete="username" placeholder="name@example.com" type="email" required value={login.email}
               onChange={(event) => setLogin({ ...login, email: event.target.value })} />
           </label>
-          <label>Password
-            <input autoComplete="current-password" type="password" required value={login.password}
+          <div className="admin-password">
+            <label htmlFor="admin-password">Password</label>
+            <input id="admin-password" autoComplete="current-password" type={showPassword ? 'text' : 'password'}
+              placeholder="Enter your password" required value={login.password}
               onChange={(event) => setLogin({ ...login, password: event.target.value })} />
-          </label>
+            <button type="button" aria-label={showPassword ? 'Hide password' : 'Show password'}
+              onClick={() => setShowPassword(!showPassword)}>{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button>
+          </div>
           <button className="admin-button admin-button-primary" type="submit" disabled={saving}>
-            {saving ? 'Signing in…' : 'Sign in'}
+            {saving ? 'Signing in…' : 'Sign in'} <ArrowRight size={17} />
           </button>
-          <a className="admin-back-link" href="/">← Back to website</a>
+          <a className="admin-back-link" href="/"><ArrowLeft size={15} /> Back to website</a>
         </form>
       </main>
     )
@@ -395,67 +439,60 @@ export default function AdminPanel({ apiUrl = '/api' }) {
     .reduce((sum, invoice) => sum + invoice.total, 0)
   const pendingCount = enquiries.filter((enquiry) => ['new', 'contacted'].includes(enquiry.status)).length
 
+  const accountRequests = adminAccountRequests.filter((request) => request.status === 'pending').length
+  const counts = { enquiries: enquiries.length, invoices: invoices.length,
+    billing: invoices.filter((invoice) => invoice.billingVersion === 1).length,
+    users: adminUsers.length + (accountRequests ? ' · ' + accountRequests : '') }
+  function navItem(tab) {
+    const [Icon, label] = sections[tab]
+    return <button key={tab} className={'admin-nav-item' + (activeTab === tab ? ' is-active' : '')}
+      aria-current={activeTab === tab ? 'page' : undefined} onClick={() => navigate(tab)}>
+      <Icon size={18} /> {label}{counts[tab] !== undefined && <span>{counts[tab]}</span>}
+    </button>
+  }
+
   return (
     <main className="admin-shell">
-      <aside className="admin-sidebar">
-        <a className="admin-brand" href="/">ROYAL YATRI <span>ADMIN</span></a>
-        <div className="admin-nav-label">WORKSPACE</div>
-        <button className={activeTab === 'enquiries' ? 'admin-nav-item is-active' : 'admin-nav-item'}
-          onClick={() => { setActiveTab('enquiries'); setQuery('') }}>
-          <Users size={18} /> Enquiries <span>{enquiries.length}</span>
-        </button>
-        <button className={activeTab === 'invoices' ? 'admin-nav-item is-active' : 'admin-nav-item'}
-          onClick={() => { setActiveTab('invoices'); setQuery('') }}>
-          <FileText size={18} /> Documents <span>{invoices.length}</span>
-        </button>
-        <button className={activeTab === 'billing' ? 'admin-nav-item is-active' : 'admin-nav-item'}
-          onClick={() => { setActiveTab('billing'); setQuery('') }}>
-          <Receipt size={18} /> Invoices <span>{invoices.filter((invoice) => invoice.billingVersion === 1).length}</span>
-        </button>
-        <button className={activeTab === 'users' ? 'admin-nav-item is-active' : 'admin-nav-item'}
-          onClick={() => { setActiveTab('users'); setQuery('') }}>
-          <UserPlus size={18} /> Users <span>{adminUsers.length}{adminAccountRequests.filter((request) => request.status === 'pending').length
-            ? ' · ' + adminAccountRequests.filter((request) => request.status === 'pending').length : ''}</span>
-        </button>
-        <button className={activeTab === 'international' ? 'admin-nav-item is-active' : 'admin-nav-item'}
-          onClick={() => setActiveTab('international')}><Globe size={18} /> International</button>
-        <button className={activeTab === 'tourism' ? 'admin-nav-item is-active' : 'admin-nav-item'}
-          onClick={() => setActiveTab('tourism')}><FileText size={18} /> Tourism SEO</button>
-        <div className="admin-sidebar-bottom">
-          <span className="admin-online-dot" /> Connected
-          <button className="admin-signout" onClick={signOut}><LogOut size={17} /> Sign out</button>
-        </div>
+      <aside className={'admin-sidebar' + (menuOpen ? ' is-open' : '')}>
+        <AdminBrand />
+        <button className="admin-nav-toggle" aria-expanded={menuOpen} aria-controls="admin-nav"
+          aria-label="Toggle navigation" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</button>
+        <nav id="admin-nav" aria-label="Admin navigation">
+          <div className="admin-nav-label">Workspace</div>
+          {['enquiries', 'agents', 'notes', 'billing', 'invoices'].map(navItem)}
+          <div className="admin-nav-label">Website & access</div>
+          {['international', 'tourism', 'users'].map(navItem)}
+          <div className="admin-sidebar-bottom">
+            <span>{adminEmail.slice(0, 1).toUpperCase()}</span>
+            <div>Administrator<small title={adminEmail}>{adminEmail}</small></div>
+            <button className="admin-signout" title="Sign out" aria-label="Sign out" onClick={signOut}><LogOut size={18} /></button>
+          </div>
+        </nav>
       </aside>
 
       <section className="admin-content">
         <header className="admin-topbar">
-          <div><span className="admin-eyebrow">ROYAL YATRI / MANAGEMENT</span><p>{adminEmail}</p></div>
+          <div>Workspace <ChevronRight size={14} /> <strong>{sections[activeTab][1]}</strong></div>
           <div className="admin-topbar-actions">
+            <span className="admin-date"><CalendarDays size={15} /> {workspaceDate}</span>
             {activeTab === 'users' && <button className="admin-button admin-button-light"
               onClick={() => { setError(''); setAccountDraft({ displayName: '', email: '', password: '' }) }}>
               <UserPlus size={16} /> Create admin account
             </button>}
-            <a className="admin-back-link" href="/">View website ↗</a>
+            <a className="admin-back-link" href="/">View website <ArrowUpRight size={15} /></a>
           </div>
         </header>
-        <div className="admin-page-heading">
+        {!notebookOpen && <div className="admin-page-heading">
           <div>
-            <h1>{activeTab === 'enquiries' ? 'Enquiries' : activeTab === 'invoices' ? 'Documents & invoices'
-              : activeTab === 'billing' ? 'Invoices'
-              : activeTab === 'international' ? 'International' : activeTab === 'tourism' ? 'Tourism SEO' : 'Users'}</h1>
-            <p>{activeTab === 'enquiries' ? 'Review new trip requests and keep each conversation moving.'
-              : activeTab === 'invoices' ? 'Design blank A4 documents or review existing invoices.'
-                : activeTab === 'billing' ? 'Create branded client invoices and manage payment status.'
-                : activeTab === 'international' ? 'Manage website languages, currency display, and localized search metadata.'
-                  : activeTab === 'tourism' ? 'Edit destinations, temples, seasonal collections and travel guides.'
-                  : 'Manage administrator access and review account requests.'}</p>
+            <h1>{sections[activeTab][1]}</h1>
+            <p>{sections[activeTab][2]}</p>
           </div>
           {activeTab === 'invoices' && <button className="admin-button admin-button-primary" onClick={() => { setError(''); setInvoiceDraft({}) }}>
             <Plus size={17} /> New document
           </button>}
-        </div>
+        </div>}
 
-        {activeTab !== 'billing' && <section className="admin-stats" aria-label="Business overview">
+        {['enquiries', 'invoices'].includes(activeTab) && <section className="admin-stats" aria-label="Business overview">
           <article><span><Users size={18} /> Total enquiries</span><strong>{enquiries.length}</strong><small>{pendingCount} need follow-up</small></article>
           <article><span><FileText size={18} /> Documents & invoices</span><strong>{invoices.length}</strong><small>{invoices.filter((invoice) => invoice.status !== 'paid').length} awaiting payment</small></article>
           <article><span><BarChart3 size={18} /> Payments received</span><strong>{formatCurrency(paidTotal)}</strong><small>From paid invoices</small></article>
@@ -498,7 +535,10 @@ export default function AdminPanel({ apiUrl = '/api' }) {
           )}
         </section>}
 
-        {activeTab === 'billing' ? <InvoiceManagement invoices={invoices} loading={loading}
+        {notebookOpen ? <NotesPoint key={activeTab + agentFilter} directory={activeTab === 'agents'} initialAgent={agentFilter}
+          heading={sections[activeTab][1]} subtitle={sections[activeTab][2]} apiRequest={apiRequest}
+          openLedger={(id) => navigate('notes', id)} />
+          : activeTab === 'billing' ? <InvoiceManagement invoices={invoices} loading={loading}
           apiRequest={apiRequest} apiUrl={apiUrl} onRefresh={loadData} />
           : activeTab === 'international' ? <InternationalAdmin apiRequest={apiRequest} />
           : activeTab === 'tourism' ? <TourismAdmin apiRequest={apiRequest} /> : <div className="admin-table-card">
@@ -610,7 +650,7 @@ export default function AdminPanel({ apiUrl = '/api' }) {
         <form className="admin-modal admin-account-form" onSubmit={saveAdminAccount}>
           <header><div><span className="admin-eyebrow">ADMIN ACCESS</span><h2>{accountDraft.id ? 'Manage admin account' : 'Create admin account'}</h2></div>
             <button type="button" className="admin-icon-button" aria-label="Close" onClick={() => setAccountDraft(null)}><X size={19} /></button></header>
-          <p className="admin-muted">{accountDraft.id ? 'Update account details or set a new password.' : 'This account will be able to manage all enquiries and invoices.'}</p>
+          <p className="admin-muted">{accountDraft.id ? 'Update account details or set a new password.' : 'This account will have full admin access, including agent contacts, notes and payments.'}</p>
           <div className="admin-account-fields">
             <label>Full name<input required minLength="2" maxLength="80" autoComplete="name" value={accountDraft.displayName}
               onChange={(event) => setAccountDraft({ ...accountDraft, displayName: event.target.value })} /></label>

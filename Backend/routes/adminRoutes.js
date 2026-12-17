@@ -26,6 +26,7 @@ const {
 } = require('../controllers/enquiryController')
 const international = require('../controllers/internationalAdminController')
 const tourism = require('../controllers/tourismAdminController')
+const notebook = require('../controllers/notebookController')
 
 const router = express.Router()
 
@@ -54,6 +55,22 @@ router.patch('/account-requests/:id', databaseRequired, requireAdmin, reviewAdmi
 router.get('/enquiries', databaseRequired, requireAdmin, listEnquiries)
 router.patch('/enquiries/:id', databaseRequired, requireAdmin, updateEnquiry)
 router.delete('/enquiries/:id', databaseRequired, requireAdmin, deleteEnquiry)
+
+router.use(['/agents', '/notes', '/notebook'], databaseRequired, requireAdmin, (_request, response, next) => {
+  response.set('Cache-Control', 'private, no-store')
+  next()
+})
+router.get('/notebook', notebook.readNotebook)
+router.post('/agents', notebook.saveAgent)
+router.patch('/agents/:id', notebook.saveAgent)
+router.post('/notes', notebook.createEntry)
+router.use('/notes/:id', (request, response, next) => {
+  if (!/^[0-9a-f]{24}$/i.test(request.params.id)) return response.status(400).json({ message: 'Invalid entry ID.' })
+  next()
+})
+router.patch('/notes/:id', notebook.editNote)
+router.delete('/notes/:id', notebook.deleteEntry)
+router.post('/notes/:id/payments', notebook.recordPayment)
 
 router.use('/invoices', databaseRequired, requireAdmin, (_request, response, next) => {
   response.set('Cache-Control', 'private, no-store')
