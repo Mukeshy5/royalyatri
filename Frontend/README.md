@@ -18,7 +18,7 @@ npm run dev
 
 Vite proxies `/api` requests to `http://localhost:5000`. The API reads the tour catalogue and saves contact enquiries in MongoDB.
 
-Production builds use `https://royalyatri.onrender.com/api` by default; local development keeps using the Vite `/api` proxy. Set `VITE_API_BASE_URL` in the frontend environment to override the production API URL. The backend must allow the exact frontend origin in `CORS_ORIGIN`.
+Production builds use `https://royalyatri-wm1w.onrender.com/api` by default. Set `VITE_API_BASE_URL` in the frontend environment to override the API URL, including the `/api` path. The backend must allow the exact frontend origin in `CORS_ORIGIN`.
 
 Run `npm run build` in the frontend directory to create a production build.
 

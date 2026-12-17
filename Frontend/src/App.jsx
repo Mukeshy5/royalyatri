@@ -10,7 +10,7 @@ import {
 import { trackPageView } from './services/analytics.js'
 
 const apiUrl = import.meta.env.VITE_API_BASE_URL ||
-  (import.meta.env.PROD ? 'https://royalyatri.onrender.com/api' : '/api')
+  (import.meta.env.PROD ? 'https://royalyatri-wm1w.onrender.com/api' : '/api')
 const AdminPanel = lazy(() => import('./components/AdminPanel.jsx'))
 
 export default function App() {
