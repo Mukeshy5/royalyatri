@@ -66,8 +66,7 @@
 .admin-form-grid input,
 .admin-form-grid select,
 .admin-line-item input,
-.admin-notes-field textarea,
-.admin-message textarea {
+.admin-notes-field textarea {
   width: 100%;
   min-width: 0;
   padding: 11px 12px;
@@ -81,8 +80,7 @@
 .admin-form-grid input:focus,
 .admin-form-grid select:focus,
 .admin-line-item input:focus,
-.admin-notes-field textarea:focus,
-.admin-message textarea:focus {
+.admin-notes-field textarea:focus {
   border-color: var(--forest-soft);
   outline: 2px solid rgb(53 100 85 / .18);
 }
@@ -225,11 +223,6 @@ select.admin-status { padding-right: 20px; cursor: pointer; }
 .admin-actions { display: flex; align-items: center; gap: 5px; }
 .admin-text-button { display: inline-flex; align-items: center; gap: 4px; padding: 4px 0; border: 0; background: transparent; color: var(--forest); cursor: pointer; font-size: 12px; font-weight: 700; white-space: nowrap; }
 .admin-text-button:hover { text-decoration: underline; }
-.admin-message { margin-top: 9px; }
-.admin-message summary { color: var(--forest); cursor: pointer; font-size: 12px; font-weight: 700; }
-.admin-message > p { max-height: 150px; overflow: auto; margin: 8px 0; color: #48584e; font-size: 13px; white-space: pre-wrap; }
-.admin-message label { display: grid; gap: 5px; margin-top: 8px; color: #69766d; font-size: 12px; font-weight: 650; }
-.admin-message textarea { resize: vertical; font-size: 13px; }
 .admin-empty { padding: 30px 18px; color: #758178; font-size: 12px; text-align: center; }
 .admin-footer { padding: 22px 0 0; color: #88928a; font-size: 12px; }
 .admin-modal-backdrop { position: fixed; z-index: 20; inset: 0; display: grid; overflow-y: auto; place-items: center; padding: 24px; background: rgb(17 34 27 / .54); }

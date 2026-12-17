@@ -18,6 +18,7 @@ import InvoiceManagement from './InvoiceManagement.jsx'
 import InternationalAdmin from './InternationalAdmin.jsx'
 import TourismAdmin from './TourismAdmin.jsx'
 import NotesPoint from './NotesPoint.jsx'
+import EnquiryInbox from './EnquiryInbox.jsx'
 import '../css/admin.css'
 
 const sections = {
@@ -36,7 +37,6 @@ function AdminBrand() {
     <span>Royal Yatri<small>Admin workspace</small></span></a>
 }
 
-const enquiryStatuses = ['new', 'contacted', 'quoted', 'converted', 'closed']
 const expiredSessionMessage = 'Your admin session has expired. Please sign in again.'
 const backendRequiredMessage = 'The admin API and database must be running to sign in or request an account.'
 const sessionCheckIntervalMs = 15000
@@ -58,10 +58,6 @@ function formatCurrency(value) {
 function formatDate(value) {
   if (!value) return '—'
   return new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium' }).format(new Date(value))
-}
-
-function isHotelEnquiry(enquiry) {
-  return Boolean(enquiry.hotelAddress || enquiry.hotelStay)
 }
 
 export default function AdminPanel({ apiUrl = '/api' }) {
@@ -224,15 +220,6 @@ export default function AdminPanel({ apiUrl = '/api' }) {
     return () => { active = false }
   }, [fetchData, isAuthenticated])
 
-  const filteredEnquiries = useMemo(() => {
-    const needle = query.trim().toLowerCase()
-    if (!needle) return enquiries
-    return enquiries.filter((enquiry) => [
-      enquiry.name, enquiry.email, enquiry.phone, enquiry.destination, enquiry.hotelAddress,
-      enquiry.hotelStay?.hotel, enquiry.hotelStay?.market, enquiry.message,
-    ].some((value) => value?.toLowerCase().includes(needle)))
-  }, [enquiries, query])
-
   const filteredInvoices = useMemo(() => {
     const needle = query.trim().toLowerCase()
     if (!needle) return invoices
@@ -300,17 +287,20 @@ export default function AdminPanel({ apiUrl = '/api' }) {
     }
   }
 
-  async function updateEnquiry(id, fields) {
+  async function updateEnquiry(id, field, value) {
     setError('')
+    setNotice('')
     try {
-      await apiRequest('/admin/enquiries/' + id, {
+      const { data } = await apiRequest('/admin/enquiries/' + id, {
         method: 'PATCH',
-        body: JSON.stringify(fields),
+        body: JSON.stringify({ [field]: value }),
       })
-      setNotice('Enquiry updated.')
-      await loadData()
+      // A status change can finish while the internal note is still saving.
+      setEnquiries((items) => items.map((item) => item._id === id ? { ...item, [field]: data[field] } : item))
+      return true
     } catch (requestError) {
       setError(requestError.message)
+      return false
     }
   }
 
@@ -319,8 +309,19 @@ export default function AdminPanel({ apiUrl = '/api' }) {
     setError('')
     try {
       await apiRequest('/admin/enquiries/' + enquiry._id, { method: 'DELETE' })
+      setEnquiries((items) => items.filter((item) => item._id !== enquiry._id))
       setNotice('Enquiry deleted.')
-      await loadData()
+    } catch (requestError) {
+      setError(requestError.message)
+    }
+  }
+
+  async function refreshEnquiries() {
+    setError('')
+    setNotice('')
+    try {
+      const { data } = await apiRequest('/admin/enquiries')
+      setEnquiries(data)
     } catch (requestError) {
       setError(requestError.message)
     }
@@ -492,7 +493,7 @@ export default function AdminPanel({ apiUrl = '/api' }) {
           </button>}
         </div>}
 
-        {['enquiries', 'invoices'].includes(activeTab) && <section className="admin-stats" aria-label="Business overview">
+        {activeTab === 'invoices' && <section className="admin-stats" aria-label="Business overview">
           <article><span><Users size={18} /> Total enquiries</span><strong>{enquiries.length}</strong><small>{pendingCount} need follow-up</small></article>
           <article><span><FileText size={18} /> Documents & invoices</span><strong>{invoices.length}</strong><small>{invoices.filter((invoice) => invoice.status !== 'paid').length} awaiting payment</small></article>
           <article><span><BarChart3 size={18} /> Payments received</span><strong>{formatCurrency(paidTotal)}</strong><small>From paid invoices</small></article>
@@ -538,55 +539,19 @@ export default function AdminPanel({ apiUrl = '/api' }) {
         {notebookOpen ? <NotesPoint key={activeTab + agentFilter} directory={activeTab === 'agents'} initialAgent={agentFilter}
           heading={sections[activeTab][1]} subtitle={sections[activeTab][2]} apiRequest={apiRequest}
           openLedger={(id) => navigate('notes', id)} />
+          : activeTab === 'enquiries' ? <EnquiryInbox enquiries={enquiries} loading={loading}
+            onUpdate={updateEnquiry} onDelete={deleteEnquiry} onRefresh={refreshEnquiries} />
           : activeTab === 'billing' ? <InvoiceManagement invoices={invoices} loading={loading}
           apiRequest={apiRequest} apiUrl={apiUrl} onRefresh={loadData} />
           : activeTab === 'international' ? <InternationalAdmin apiRequest={apiRequest} />
           : activeTab === 'tourism' ? <TourismAdmin apiRequest={apiRequest} /> : <div className="admin-table-card">
           <div className="admin-table-toolbar">
-            <div><h2>{activeTab === 'enquiries' ? 'All enquiries' : activeTab === 'invoices' ? 'All documents' : 'Admin accounts'}</h2>
-              <span>{activeTab === 'enquiries' ? filteredEnquiries.length : activeTab === 'invoices' ? filteredInvoices.length : filteredAdminUsers.length} records</span></div>
+            <div><h2>{activeTab === 'invoices' ? 'All documents' : 'Admin accounts'}</h2>
+              <span>{activeTab === 'invoices' ? filteredInvoices.length : filteredAdminUsers.length} records</span></div>
             <label className="admin-search"><Search size={16} /><input value={query} onChange={(event) => setQuery(event.target.value)}
-              placeholder={activeTab === 'enquiries' ? 'Search name, email or hotel address'
-                : activeTab === 'invoices' ? 'Search invoice or customer' : 'Search accounts or requests'} /></label>
+              placeholder={activeTab === 'invoices' ? 'Search invoice or customer' : 'Search accounts or requests'} /></label>
           </div>
-          {loading ? <p className="admin-empty">Loading records…</p> : activeTab === 'enquiries' ? (
-            <div className="admin-table-wrap">
-              <table className="admin-table">
-                <thead><tr><th>Traveller</th><th>Trip details</th><th>Received</th><th>Status</th><th aria-label="Actions" /></tr></thead>
-                <tbody>
-                  {filteredEnquiries.map((enquiry) => (
-                    <tr key={enquiry._id}>
-                      <td><strong>{enquiry.name}</strong><a href={'mailto:' + enquiry.email}>{enquiry.email}</a>{enquiry.phone && <small>{enquiry.phone}</small>}</td>
-                      <td><strong>{enquiry.destination || 'Destination not specified'}</strong>
-                        {isHotelEnquiry(enquiry) && <span className="admin-status status-hotel">Hotel enquiry</span>}
-                        {enquiry.hotelAddress && <small>Hotel address · {enquiry.hotelAddress}</small>}
-                        <small>{enquiry.tourists ? enquiry.tourists + ' travellers' : 'Traveller count not specified'}{enquiry.travellingFrom ? ' · From ' + enquiry.travellingFrom : ''}</small>
-                        {enquiry.hotelStay && <small>Hotel stay · {enquiry.hotelStay.rooms} room(s)
-                          {enquiry.hotelStay.hotel ? ' · ' + enquiry.hotelStay.hotel : ''}
-                          {enquiry.hotelStay.checkIn ? ' · ' + enquiry.hotelStay.checkIn + ' to ' + enquiry.hotelStay.checkOut : ''}</small>}
-                        {enquiry.priceSnapshot && <small>{enquiry.priceSnapshot.displayCurrency} {enquiry.priceSnapshot.displayAmount.toFixed(2)}
-                          {' · Indicative · '}{enquiry.priceSnapshot.catalogueId}{enquiry.priceSnapshot.rateDate ? ' · ' + enquiry.priceSnapshot.rateDate : ''}</small>}
-                        <details className="admin-message"><summary>Read message</summary><p>{enquiry.message}</p>
-                          <label>Internal note<textarea defaultValue={enquiry.adminNote || ''} maxLength="1000" rows="2"
-                            onBlur={(event) => {
-                              if (event.target.value !== (enquiry.adminNote || '')) updateEnquiry(enquiry._id, { adminNote: event.target.value })
-                            }} /></label>
-                        </details>
-                      </td>
-                      <td>{formatDate(enquiry.createdAt)}</td>
-                      <td><select className={'admin-status status-' + enquiry.status} aria-label={'Status for ' + enquiry.name}
-                        value={enquiry.status} onChange={(event) => updateEnquiry(enquiry._id, { status: event.target.value })}>
-                        {enquiryStatuses.map((status) => <option key={status} value={status}>{status}</option>)}
-                      </select></td>
-                      <td><button className="admin-icon-button is-danger" aria-label={'Delete enquiry from ' + enquiry.name}
-                        onClick={() => deleteEnquiry(enquiry)}><Trash2 size={17} /></button></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              {!filteredEnquiries.length && <p className="admin-empty">{enquiries.length ? 'No enquiries match your search.' : 'No enquiries have arrived yet.'}</p>}
-            </div>
-          ) : activeTab === 'invoices' ? (
+          {loading ? <p className="admin-empty">Loading records…</p> : activeTab === 'invoices' ? (
             <div className="admin-table-wrap">
               <table className="admin-table">
                 <thead><tr><th>Invoice</th><th>Customer</th><th>Due date</th><th>Amount</th><th>Status</th><th aria-label="Actions" /></tr></thead>
